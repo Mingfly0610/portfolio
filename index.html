@@ -6805,8 +6805,8 @@ window.__heroDemo = function (v) {
     function init(){
       const img = document.querySelector('#hero-section img[src*="hero-icon-1"]');
       if (!img) return setTimeout(init, 300);
-      // 播放順序：求職島第一、TSRC RACING 第二，其他動態設計作品依序在後（台橡 ELT 除外）
-      const items = [document.querySelector('.portfolio-item[data-video*="prog-job-island"]'), document.querySelector('.portfolio-item[data-video*="prog-tsrc-racing"]'), ...document.querySelectorAll('.portfolio-item[data-category="animation"]')]
+      // 播放順序：求職島第一、TSRC RACING 第二、OX 生存戰第三，其他動態設計作品依序在後（台橡 ELT 除外）
+      const items = [document.querySelector('.portfolio-item[data-video*="prog-job-island"]'), document.querySelector('.portfolio-item[data-video*="prog-tsrc-racing"]'), document.querySelector('.portfolio-item[data-video*="prog-ox-survival"]'), ...document.querySelectorAll('.portfolio-item[data-category="animation"]')]
         .filter(it => it && !/tsrc-elt/.test(it.dataset.video || ''))
         .map(it => { const v = it.querySelector('video'), t = it.querySelector('.modal-title-src'); return [v && (v.getAttribute('src') || v.dataset.src), t ? t.textContent.trim() : '']; })
         .filter(x => x[0]);
@@ -7860,7 +7860,7 @@ html body #mobile-menu:not(.opacity-0) .mfm-foot { animation-delay: .18s; }
   const mq = matchMedia('(max-width: 767px)'), root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.getElementById('hero-section'); if (!hero) return;
-  const list = [document.querySelector('.portfolio-item[data-video*="prog-job-island"]'), document.querySelector('.portfolio-item[data-video*="prog-tsrc-racing"]'), ...document.querySelectorAll('.portfolio-item[data-category="animation"]')]   // 求職島第一、TSRC RACING 第二
+  const list = [document.querySelector('.portfolio-item[data-video*="prog-job-island"]'), document.querySelector('.portfolio-item[data-video*="prog-tsrc-racing"]'), document.querySelector('.portfolio-item[data-video*="prog-ox-survival"]'), ...document.querySelectorAll('.portfolio-item[data-category="animation"]')]   // 求職島第一、TSRC RACING 第二、OX 生存戰第三
     .filter(it => it && !/tsrc-elt/.test(it.dataset.video || ''))
     .map(it => { const v = it.querySelector('video'); return v && (v.getAttribute('src') || v.dataset.src); })
     .filter(Boolean);
