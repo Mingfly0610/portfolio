@@ -239,6 +239,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .pd-media { display: grid; gap: 14px; margin-top: 26px; }
 .pd-media video, .pd-media img { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
 .pd-media img { background: #eee; }
+.pd-vid video { cursor: pointer; }
+.pd-vid video::-webkit-media-controls, .pd-vid video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.pd-vc { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.pd-vc button { appearance: none; border: 0; background: transparent; padding: 6px 4px; cursor: pointer; font: 500 13px/1 "Geist Mono", ui-monospace, Menlo, monospace; letter-spacing: .04em; color: #3B82F6; -webkit-tap-highlight-color: transparent; }
+.pd-vc button:hover { color: #111; }
+.pd-vc button::before { content: '['; margin-right: 4px; opacity: .7; } .pd-vc button::after { content: ']'; margin-left: 4px; opacity: .7; }
 .pd-body { margin-top: 30px; font-size: 15px; line-height: 1.85; color: #4b5563; }
 .pd-body h4 { margin: 28px 0 8px; font-size: 17px; font-weight: 700; color: #111; } .pd-body h4:first-child { margin-top: 0; }
 .pd-body p { margin: 0 0 16px; } .pd-body ul { margin: 0 0 16px; padding-left: 20px; } .pd-body li { margin: 6px 0; } .pd-body strong { color: #111; }
@@ -358,7 +364,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   // ---------- 作品頁：類別、標題、客戶與負責項目、影片與圖片、專案說明、試玩 ----------
   const fixPaths = html => (html || '').replace(/(src|href|poster)="(images|videos|embeds)\//g, '$1="../$2/');
   function buildProject(p, host, onPlay) {
-    const vids = (p.videos || []).map(v => `<video src="${root(v)}" controls playsinline preload="metadata" style="aspect-ratio:${p.ar || 16 / 9}"></video>`).join('');
+    // 影片比照正式版：不顯示播放器的進度條與按鈕，下方只有 [ 暫停 ] [ 開啟聲音 ]；點影片畫面也能暫停／播放
+    const vids = (p.videos || []).map((v, i) => `<div class="pd-vid"><video src="${root(v)}" muted loop playsinline webkit-playsinline disablepictureinpicture ${i === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} style="aspect-ratio:${p.ar || 16 / 9}"></video><div class="pd-vc"><button type="button" data-k="play">${i === 0 ? '暫停' : '播放'}</button><button type="button" data-k="mute">開啟聲音</button></div></div>`).join('');
     const imgs = (p.images || []).map(v => `<img src="${root(v)}" alt="" loading="lazy">`).join('');
     const meta = [['客戶', p.client], ['負責項目', p.role]].filter(x => x[1] && x[1] !== '—').map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
     const acts = (p.embed ? `<button class="pd-btn" data-play>立即試玩</button>` : '') + (p.link ? `<a class="pd-btn ghost" href="${p.link}" target="_blank" rel="noopener">開啟網站 ↗</a>` : '');
@@ -369,6 +376,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       <div class="pd-body">${fixPaths(p.detailsHTML)}</div>`;
     host.appendChild(el);
     const b = el.querySelector('[data-play]'); if (b) b.addEventListener('click', () => onPlay && onPlay(p));
+    el.querySelectorAll('.pd-vid').forEach(w => {
+      const v = w.querySelector('video'), bp = w.querySelector('[data-k=play]'), bm = w.querySelector('[data-k=mute]');
+      v.controls = false; v.removeAttribute('controls');
+      const sync = () => { bp.textContent = v.paused ? '播放' : '暫停'; bm.textContent = v.muted ? '開啟聲音' : '關閉聲音'; };
+      const toggle = () => { v.paused ? v.play().catch(() => {}) : v.pause(); };
+      bp.addEventListener('click', toggle); v.addEventListener('click', toggle);
+      bm.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(() => {}); });
+      ['play', 'pause', 'volumechange', 'loadeddata'].forEach(t => v.addEventListener(t, sync));
+    });
     return el;
   }
   // ---------- 立即試玩：所有可以直接操作的作品 ----------
@@ -785,6 +801,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   }
   function closeApp(fromHistory) {
     if (!fromHistory && histApp) { histApp = false; try { history.back(); } catch (e) {} }
+    sc.querySelectorAll('video').forEach(v => v.pause());   // 回主畫面時影片停下（開了聲音也不會繼續響）
     if (!sheet.classList.contains('is-open')) return;
     sheet.classList.remove('is-open'); ios.classList.remove('app-open');
     if (fromEl) sheet.style.transform = iconTransform(fromEl);
