@@ -80,7 +80,17 @@
     </script>
 
 <title>MingFly. 作品集｜MingFly OS</title>
-<meta name="description" content="MingFly 的作品集：活動視覺、動態設計與運用 AI 協作開發的互動網頁。">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<!-- 社群分享：描述放一個看不見的字元，LINE、FB 就不會顯示灰色小字（和正式版相同做法） -->
+<meta name="description" content="&#8203;">
+<meta property="og:description" content="&#8203;">
+<meta property="og:title" content="MingFly. 作品集｜MingFly OS">
+<meta property="og:image" content="https://mingfly0610.github.io/portfolio/images/share-thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://mingfly0610.github.io/portfolio/os/">
+<meta property="og:type" content="website">
 <style>
 /* MingFly OS demo：分類當 App，點開後是正式版的索引清單 */
 @font-face { font-family: 'Syne'; font-weight: 400 800; src: url(../fonts/Syne.ttf) format('truetype'); }
@@ -270,9 +280,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(17,17,17,.25); } .dots i:first-child { background: #111; }
   .pdock { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 92px; border-radius: 32px; display: flex; justify-content: space-evenly; align-items: center; }
   .pdock img { margin: 0; cursor: pointer; position: relative; z-index: 1; }
-  .home { position: absolute; z-index: 40; left: 50%; bottom: 8px; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: #111; transition: background .3s; }
+  .home { position: absolute; z-index: 40; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); pointer-events: none; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: #111; transition: background .3s; }
   .ios.app-open:not(.is-light) .home { background: rgba(255,255,255,.9); }
-  .home-hit { position: absolute; z-index: 41; left: 0; right: 0; bottom: 0; height: 34px; cursor: pointer; display: none; }
+  .home-hit { position: absolute; z-index: 41; left: 0; right: 0; bottom: 0; height: calc(56px + env(safe-area-inset-bottom)); cursor: pointer; display: none; touch-action: none; -webkit-tap-highlight-color: transparent; }   /* 底部整條都可以點或往上滑回主畫面 */
   .ios.app-open .home-hit { display: block; }
   /* App 開啟：從圖示位置放大成全螢幕 */
   .sheet { position: absolute; z-index: 20; inset: 0; background: #3B82F6; color: #fff; border-radius: 48px; overflow: hidden; transform-origin: 0 0; opacity: 0; pointer-events: none;
@@ -764,19 +774,29 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     sc.innerHTML = ''; sc.appendChild(navBar(fromProject ? '作品介紹' : APPS[backId].name, () => fromProject ? renderProject(fromProject, backId) : render(backId)));
     buildTrial(p, sc);
   }
+  // 手機「上一頁」（Android 返回鍵、iPhone 從左邊緣滑回）也能關掉 App
+  let histApp = false;
+  addEventListener('popstate', () => { if (histApp) { histApp = false; closeApp(true); } });
   function openApp(id, img) {
+    if (!histApp) { try { history.pushState({ mfApp: id }, ''); histApp = true; } catch (e) {} }
     fromEl = img; render(id);
     sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.offsetWidth;
     sheet.style.transition = ''; sheet.classList.add('is-open'); sheet.style.transform = 'none'; ios.classList.add('app-open');
   }
-  function closeApp() {
+  function closeApp(fromHistory) {
+    if (!fromHistory && histApp) { histApp = false; try { history.back(); } catch (e) {} }
     if (!sheet.classList.contains('is-open')) return;
     sheet.classList.remove('is-open'); ios.classList.remove('app-open');
     if (fromEl) sheet.style.transform = iconTransform(fromEl);
     setTimeout(() => { sheet.style.opacity = '0'; }, 380);
   }
   ios.addEventListener('click', e => { const t = e.target.closest('[data-app]'); if (t && !ios.classList.contains('app-open')) openApp(t.dataset.app, t.tagName === 'IMG' ? t : t.querySelector('img')); });
-  document.getElementById('home-hit').addEventListener('click', closeApp);
+  // 底部橫條：點一下或往上滑都回主畫面（用 pointer 事件，iPhone、Android 都收得到）
+  const hh = document.getElementById('home-hit'); let hy0 = null;
+  hh.addEventListener('pointerdown', e => { hy0 = e.clientY; try { hh.setPointerCapture(e.pointerId); } catch (_) {} });
+  hh.addEventListener('pointerup', e => { if (hy0 === null) return; hy0 = null; closeApp(); });
+  hh.addEventListener('pointercancel', () => { hy0 = null; });
+  hh.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // 不讓瀏覽器把往上滑當成捲動
   // 從底部往上滑關閉 App（iOS 手勢）
   let sy0 = null;
   sheet.addEventListener('touchstart', e => { const y = e.touches[0].clientY; sy0 = y > innerHeight - 60 ? y : null; }, { passive: true });
