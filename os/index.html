@@ -107,6 +107,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .menubar .r { margin-left: auto; align-self: stretch; display: flex; align-items: baseline; gap: 16px; font-variant-numeric: tabular-nums; }
 .menubar .r span { line-height: 30px; }
 .slogan { position: fixed; left: 7vw; top: 18vh; font: 800 clamp(56px, 8.4vw, 150px)/.9 'Syne', sans-serif; letter-spacing: -.05em; pointer-events: none; }
+.slogan.no-room { visibility: hidden; }
 .slogan em { font-style: normal; color: #3B82F6; display: block; }
 
 /* ---------- 電腦：Dock（間距比照 macOS；只有滑到的 App 跳起，左右不動） ---------- */
@@ -147,6 +148,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 .dock .tip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(110,110,110,.62); border-bottom: 0; }
 .dock .it:hover .tip { opacity: 1; }
+.dock .it.min-it img { object-fit: cover; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.18); }
 .dock .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(0,0,0,.16); }
 
 /* ---------- 電腦：macOS 視窗 ---------- */
@@ -311,7 +313,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 
 /* ---------- 手機：iOS 主畫面 ---------- */
 .ios { display: none; }
-@media (max-width: 700px), (pointer: coarse) and (max-height: 520px) {   /* 手機（含橫放）一律是 iOS 主畫面 */
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {   /* 手機（含橫放）一律是 iOS 主畫面 */
   .menubar, .dock, .slogan, .win, #desk-files, #launchpad { display: none !important; }
   .ios { display: block; position: fixed; inset: 0; --sbh: 50px; }
   /* 真的手機上方已經有自己的狀態列：藏起畫出來的那條，畫面往上靠 */
@@ -372,7 +374,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .ab.is-col .ab-right { width: 100%; min-height: 0; } .ab.is-col .ab-pt { margin-top: 0; }
 .ab.is-col .ab-sk-list { flex-direction: column; align-items: flex-start; gap: 10px; padding-left: 16px; }
 /* 手機橫放：主畫面 6 欄、Dock 置中不拉滿 */
-@media (pointer: coarse) and (max-height: 520px) and (min-width: 701px) {
+@media (hover: none) and (pointer: coarse) and (min-width: 701px) {   /* 平板與手機橫放 */
+  .sheet .large, .sheet .ix, .sheet .pd, .sheet .pl, .sheet .lib, .sheet-nav > * { max-width: 860px; margin-left: auto; margin-right: auto; width: 100%; }
+  .sheet .ix .ix-pic { left: 40%; width: 36%; }
   .grid { grid-template-columns: repeat(6, 1fr); max-width: 760px; margin: 0 auto; gap: 14px 0; }
   .pdock { left: 50%; right: auto; width: min(520px, 80vw); margin-left: calc(min(520px, 80vw) / -2); height: 80px; bottom: 16px; }
 }
@@ -402,7 +406,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 <script>
 (function () {
   const P = window.MF_PROJECTS || [];
-  const PHONE_Q = '(max-width: 700px), (pointer: coarse) and (max-height: 520px)', isPhone = () => matchMedia(PHONE_Q).matches;   // 手機版的判斷（CSS 用同一組條件）
+  const PHONE_Q = '(max-width: 700px), (hover: none) and (pointer: coarse)', isPhone = () => matchMedia(PHONE_Q).matches;   // 手機版的判斷（CSS 用同一組條件）
   const root = p => p ? (p.startsWith('http') ? p : '../' + p) : '';
   const CAT = { event: '活動視覺', animation: '動態設計', programming: '程式設計' };
   // App 清單：三個分類＋全部作品，其餘為之後要做的 App
@@ -424,7 +428,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   // ---------- 嵌入正式版頁面（同網域，可以藏掉正式版的導覽列與頁尾） ----------
   // ---------- 作品頁：類別、標題、客戶與負責項目、影片與圖片、專案說明、試玩 ----------
   const fixPaths = html => (html || '').replace(/(src|href|poster)="(images|videos|embeds)\//g, '$1="../$2/');
-  function buildProject(p, host, onPlay) {
+  // 作品說明裡的互相連結（data-goto＝「分類：作品名稱」）→ 找到那件作品
+  const norm = t => cleanTitle(t || '').replace(/\s+/g, '').replace(/[（）()]/g, '').toLowerCase();
+  function findGoto(goto) {
+    const i = goto.indexOf('：'), cat = i > 0 ? goto.slice(0, i) : '', name = norm(i > 0 ? goto.slice(i + 1) : goto);
+    const pool = P.filter(q => !cat || CAT[q.category] === cat);
+    return pool.find(q => norm(q.title) === name) || pool.find(q => norm(q.title).includes(name) || name.includes(norm(q.title)));
+  }
+  function buildProject(p, host, onPlay, onGoto) {
     // 影片比照正式版：不顯示播放器的進度條與按鈕，下方只有 [ 暫停 ] [ 開啟聲音 ]；點影片畫面也能暫停／播放
     const vids = (p.videos || []).map((v, i) => `<div class="pd-vid"><video src="${root(v)}" muted loop playsinline webkit-playsinline disablepictureinpicture ${i === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} style="aspect-ratio:${p.ar || 16 / 9}"></video><div class="pd-vc"><button type="button" data-k="play">${i === 0 ? '暫停' : '播放'}</button><button type="button" data-k="mute">開啟聲音</button></div></div>`).join('');
     const imgs = (p.images || []).map(v => `<img src="${root(v)}" alt="" loading="lazy">`).join('');
@@ -437,6 +448,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       <div class="pd-body">${fixPaths(p.detailsHTML)}</div>`;
     host.appendChild(el);
     const b = el.querySelector('[data-play]'); if (b) b.addEventListener('click', () => onPlay && onPlay(p));
+    el.querySelector('.pd-body').addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (a.dataset.goto) { e.preventDefault(); const q = findGoto(a.dataset.goto); if (q && onGoto) onGoto(q); return; }
+      if (href === '#' || href === '') e.preventDefault();   // 空連結不改網址（避免打亂手機的返回）
+      else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    });
     el.querySelectorAll('.pd-vid').forEach(w => {
       const v = w.querySelector('video'), bp = w.querySelector('[data-k=play]'), bm = w.querySelector('[data-k=mute]');
       v.controls = false; v.removeAttribute('controls');
@@ -462,8 +480,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     el.querySelectorAll('.pl-card').forEach(c => { const v = c.querySelector('video'); if (!v) return; c.addEventListener('mouseenter', () => { v.play().catch(() => {}); }); c.addEventListener('mouseleave', () => v.pause()); });
   }
   function buildTrial(p, host) {
-    const f = document.createElement('iframe'); f.className = 'app-frame trial'; f.src = root(p.embed); f.title = cleanTitle(p.title);
-    f.allow = 'autoplay; fullscreen; clipboard-write'; f.setAttribute('allowfullscreen', ''); host.appendChild(f);
+    const f = document.createElement('iframe'); f.className = 'app-frame trial'; f.title = cleanTitle(p.title);
+    f.allow = 'autoplay; fullscreen; clipboard-write'; host.appendChild(f);
+    // 手機：電腦＋手機雙畫面的試玩頁（embeds/）改成直接開「手機版」那個畫面，滿版可操作
+    if (isPhone() && /^embeds\//.test(p.embed || '')) {
+      fetch(root(p.embed)).then(r => r.text()).then(html => {
+        const d = new DOMParser().parseFromString(html, 'text/html');
+        const fr = [...d.querySelectorAll('iframe[src]')], m = fr.find(x => /手機/.test(x.title || '')) || fr[fr.length - 1];
+        f.src = m ? m.getAttribute('src') : root(p.embed);
+      }).catch(() => { f.src = root(p.embed); });
+    } else f.src = root(p.embed);
   }
   // ---------- 履歷（內容準備中） ----------
   function buildResume(host) {
@@ -777,6 +803,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   });
 
   const wins = {}; let zTop = 100, cascade = 0;
+  // 視窗不能整個拖出畫面：標題列至少留 120px 在畫面內，也不能鑽到選單列上面
+  function clampWin(el) {
+    const w = el.offsetWidth, l = parseFloat(el.style.left) || 0, t = parseFloat(el.style.top) || 0;
+    el.style.left = Math.max(120 - w, Math.min(innerWidth - 120, l)) + 'px';
+    el.style.top = Math.max(30, Math.min(innerHeight - 70, t)) + 'px';
+  }
+  addEventListener('resize', () => document.querySelectorAll('.win').forEach(clampWin));
+  // 關閉或縮小後，最上層的視窗變成目前的視窗（選單列跟著換名字）
+  function frontTop() {
+    const live = Object.values(wins).filter(w => !w.min && w.el.isConnected).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0));
+    Object.values(wins).forEach(x => x.el.classList.remove('is-front'));
+    if (live[0]) front(live[0]); else document.getElementById('mb-app').textContent = '';
+  }
   function front(w) { Object.values(wins).forEach(x => x.el.classList.remove('is-front')); w.el.classList.add('is-front'); w.el.style.zIndex = ++zTop; document.getElementById('mb-app').textContent = APPS[w.id].name; }
   function dockRect(id) { const it = dock.querySelector(`[data-app="${id}"]`); return it ? it.getBoundingClientRect() : null; }
   function genie(el, id, into) {   // 從 Dock 圖示放大出來／縮回去
@@ -795,9 +834,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     const a = APPS[id], it = dock.querySelector(`[data-app="${id}"]`);
     if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; genie(w.el, id, false); } front(w); return; }
     if (it) { it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); }
-    const W = a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = a.about ? 420 : a.resume ? 420 : Math.min(a.contact ? 620 : 680, innerHeight - 150);
+    const W = a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
     const el = document.createElement('div'); el.className = 'win';
-    el.style.left = ((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = ((a.about || a.resume) ? (innerHeight - H) / 2 - 40 : 48 + cascade * 24) + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
+    el.style.left = ((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = ((a.about || a.resume) ? (innerHeight - H) / 2 - 40 : a.aboutMe ? 38 : 48 + cascade * 24) + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
     cascade = (cascade + 1) % 5;
     const n = a.cat ? listFor(a.cat).length : 0;
     el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${a.about ? '' : a.name}${a.cat ? `<small>${n} 個專案</small>` : ''}</div></div><div class="body"><canvas class="ascii"></canvas></div>`;
@@ -812,8 +851,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     el.addEventListener('pointerdown', () => front(w));
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
-      if (act === 'close') { genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; if (it) it.classList.remove('run'); document.getElementById('mb-app').textContent = ''; }
-      if (act === 'min') { w.min = true; genie(el, id, true); }
+      if (act === 'close') { genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; if (it) it.classList.remove('run'); frontTop(); }
+      if (act === 'min') { w.min = true; genie(el, id, true); frontTop(); }
       if (act === 'zoom' && !a.about) {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
         else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
@@ -824,15 +863,31 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = Math.max(30, ev.clientY - sy) + 'px'; };
+      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
       const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
       bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
   }
+  // 縮小的作品／試玩／預覽視窗：比照 macOS 放到 Dock 最右邊（分隔線後面），點一下還原
+  function dockMinAdd(id, w) {
+    if (dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`)) return;
+    if (!dock.querySelector('.sep.min-sep')) dock.insertAdjacentHTML('beforeend', '<span class="sep min-sep"></span>');
+    const th = w.el.querySelector('.body img, .body video'), ttl = w.el.querySelector('.ttl').textContent;
+    const it = document.createElement('div'); it.className = 'it min-it'; it.dataset.app = id;
+    const icon = th && th.tagName === 'IMG' ? th.getAttribute('src') : (APPS[id] && APPS[id].icon) || (id.startsWith('t:') ? APPS.play.icon : id.startsWith('f:') ? APPS.works.icon : APPS.works.icon);
+    it.innerHTML = `<span class="tip">${ttl}</span><img src="${icon}" alt="${ttl}" draggable="false">`;
+    dock.appendChild(it);
+  }
+  function dockMinRemove(id) {
+    const it = dock.querySelector(`.it.min-it[data-app="${CSS.escape(id)}"]`); if (it) it.remove();
+    if (!dock.querySelector('.it.min-it')) { const sp = dock.querySelector('.sep.min-sep'); if (sp) sp.remove(); }
+  }
+  function restoreMin(id) { const w = wins[id]; if (!w) return dockMinRemove(id); w.min = false; dockMinRemove(id); genie(w.el, id, false); front(w); }
+
   // =================== 作品視窗、試玩視窗（從索引清單、立即試玩、桌面檔案打開） ===================
   function openPanel(id, appName, title, W, H, cls, build) {
-    if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; genie(w.el, id, false); } front(w); return w; }
+    if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; genie(w.el, id, false); dockMinRemove(id); } front(w); return w; }
     APPS[id] = { name: appName };
     W = Math.round(Math.min(W, innerWidth - 60)); H = Math.round(Math.min(H, innerHeight - 140));
     const el = document.createElement('div'); el.className = 'win ' + cls;
@@ -848,8 +903,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     const stopMedia = () => el.querySelectorAll('video').forEach(v => v.pause());
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
-      if (act === 'close') { stopMedia(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; document.getElementById('mb-app').textContent = ''; }
-      if (act === 'min') { stopMedia(); w.min = true; genie(el, id, true); }
+      if (act === 'close') { stopMedia(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; dockMinRemove(id); frontTop(); }
+      if (act === 'min') { stopMedia(); w.min = true; dockMinAdd(id, w); genie(el, id, true); frontTop(); }
       if (act === 'zoom') {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
         else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
@@ -859,7 +914,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = Math.max(30, ev.clientY - sy) + 'px'; };
+      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
       const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
       bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
     });
@@ -867,7 +922,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     return w;
   }
   function openProject(p) {
-    openPanel('p:' + p.id, CAT[p.category], cleanTitle(p.title), 980, 720, 'is-light is-proj', body => { body.classList.add('scrolly'); buildProject(p, body, openTrial); });
+    openPanel('p:' + p.id, CAT[p.category], cleanTitle(p.title), 980, 720, 'is-light is-proj', body => { body.classList.add('scrolly'); buildProject(p, body, openTrial, openProject); });
   }
   function openTrial(p) {   // 視窗比例跟著作品：手機版作品是直式視窗
     const ar = p.ar || 16 / 9, BAR = 46;
@@ -883,7 +938,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   const FILES = P.map((p, k) => ({ p, k, vid: isVid(p), name: cleanTitle(p.title) + (isVid(p) ? '.mp4' : '.jpg'), pos: null }));
   FILES.forEach(f => {
     const el = document.createElement('div'); el.className = 'df'; el.title = f.name; f.el = el;
-    el.innerHTML = `<div class="df-th">${f.vid ? `<video muted playsinline preload="metadata" src="${root(f.p.thumb)}#t=1"></video>` : `<img src="${root(f.p.thumb)}" alt="" draggable="false">`}</div><span class="df-nm">${f.name}</span>`;
+    el.innerHTML = `<div class="df-th">${f.vid ? `<video muted playsinline preload="metadata" data-src="${root(f.p.thumb)}#t=1"></video>` : `<img data-src="${root(f.p.thumb)}" alt="" draggable="false">`}</div><span class="df-nm">${f.name}</span>`;
     deskFiles.appendChild(el);
   });
   function layoutFiles() {   // 和 macOS 一樣：從右上角開始，一欄一欄往左排
@@ -896,12 +951,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     // 標語縮到桌面檔案的左邊，兩者不重疊（Syne 的 experiences. 寬度約為字級的 9.5 倍）
     const sl = document.querySelector('.slogan'); if (!sl) return;
     const minL = Math.min(...FILES.map(f => parseFloat(f.el.style.left) || innerWidth));
-    sl.style.fontSize = Math.max(34, Math.min(innerWidth * .084, 150, (minL - sl.offsetLeft - 48) / 9.5)) + 'px';
+    const fit = Math.min(innerWidth * .084, 150, (minL - sl.offsetLeft - 48) / 9.5);
+    sl.style.fontSize = Math.max(30, fit) + 'px';
+    sl.classList.toggle('no-room', fit < 30);   // 螢幕太窄放不下：標語先藏起來，不跟桌面檔案疊在一起
   }
+  // 縮圖等到電腦版才載入（手機不顯示桌面檔案，不浪費流量）
+  function loadDeskMedia() { if (isPhone()) return; deskFiles.querySelectorAll('[data-src]').forEach(m => { m.src = m.dataset.src; m.removeAttribute('data-src'); }); }
+  loadDeskMedia(); matchMedia(PHONE_Q).addEventListener('change', loadDeskMedia);
   layoutFiles(); addEventListener('resize', layoutFiles);
   let sel = null;
   function select(f) { if (sel) sel.el.classList.remove('is-sel'); sel = f; if (f) f.el.classList.add('is-sel'); }
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.df') && !e.target.closest('.win') && !e.target.closest('.dock')) select(null); });
+  // 只有最後一次點的是桌面（不是視窗、Dock、選單列）時，空白鍵才拿來預覽檔案
+  let deskFocus = false;
+  document.addEventListener('pointerdown', e => {
+    deskFocus = !e.target.closest('.win, .dock, .menubar, #launchpad');
+    if (!e.target.closest('.df') && !e.target.closest('.win') && !e.target.closest('.dock')) select(null);
+  });
   FILES.forEach(f => {
     const el = f.el;
     el.addEventListener('pointerdown', e => {
@@ -920,12 +985,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     el.addEventListener('dblclick', () => openFile(f));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openFile(f); });
   });
-  addEventListener('keydown', e => { if (e.key === ' ' && sel && !e.target.closest('input')) { e.preventDefault(); openFile(sel); } });   // 空白鍵快速預覽
+  addEventListener('keydown', e => { if (e.key === ' ' && sel && deskFocus && !isPhone() && !e.target.closest('input, textarea, button, a, [contenteditable]')) { e.preventDefault(); openFile(sel); } });   // 空白鍵快速預覽
 
   // 預覽視窗：圖檔用淺灰底顯示主視覺，影片用黑底播放完整影片
   function openFile(f) {
     const id = 'f:' + f.p.id;
-    if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; genie(w.el, id, false); } front(w); return; }
+    if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; genie(w.el, id, false); dockMinRemove(id); } front(w); return; }
     APPS[id] = { name: f.vid ? '影片播放' : '預覽' };
     const ar = f.p.ar || (16 / 9), BAR = 46;
     let W = Math.min(980, innerWidth - 220), H = W / ar;
@@ -943,8 +1008,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     el.addEventListener('pointerdown', () => front(w));
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
-      if (act === 'close') { const v = el.querySelector('video'); if (v) v.pause(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; document.getElementById('mb-app').textContent = ''; }
-      if (act === 'min') { w.min = true; const v = el.querySelector('video'); if (v) v.pause(); genie(el, id, true); }
+      if (act === 'close') { const v = el.querySelector('video'); if (v) v.pause(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; dockMinRemove(id); frontTop(); }
+      if (act === 'min') { w.min = true; const v = el.querySelector('video'); if (v) v.pause(); dockMinAdd(id, w); genie(el, id, true); frontTop(); }
       if (act === 'zoom') {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
         else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
@@ -954,7 +1019,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = Math.max(30, ev.clientY - sy) + 'px'; };
+      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
       const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
       bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
     });
@@ -1038,7 +1103,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     dd = null;
   }
   addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
-  dock.addEventListener('click', e => { if (eatClick) { eatClick = false; return; } const it = e.target.closest('.it'); if (!it) return; if (APPS[it.dataset.app].launcher) launchpad(!lp.classList.contains('is-on')); else { launchpad(false); openWin(it.dataset.app); } });
+  dock.addEventListener('click', e => { if (eatClick) { eatClick = false; return; } const it = e.target.closest('.it'); if (!it) return; if (it.classList.contains('min-it')) { restoreMin(it.dataset.app); return; } if (APPS[it.dataset.app].launcher) launchpad(!lp.classList.contains('is-on')); else { launchpad(false); openWin(it.dataset.app); } });
   document.querySelectorAll('.menubar [data-open]').forEach(m => m.addEventListener('click', () => openWin(m.dataset.open)));
 
   // =================== 手機 ===================
@@ -1079,12 +1144,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     sheetNav.innerHTML = label ? `<button class="nav-back">‹ ${label}</button>` : '';
     if (label) sheetNav.querySelector('button').addEventListener('click', () => history.back());
   }
-  function renderProject(p, backId, isBack) {
-    if (!isBack) deeper(() => render(backId));
+  function renderProject(p, backId, isBack, fromP) {
+    if (!isBack) deeper(() => fromP ? renderProject(fromP, backId, true) : render(backId));
     sc.querySelectorAll('video').forEach(v => v.pause());
     sheet.classList.add('is-light', 'is-proj'); sheet.classList.remove('is-dark', 'is-frame', 'is-trial'); ios.classList.add('is-light'); sc.classList.remove('lib-on');
-    sc.innerHTML = ''; setNav(APPS[backId].name);
-    buildProject(p, sc, q => renderTrial(q, backId, p)); sc.scrollTop = 0;
+    sc.innerHTML = ''; setNav(fromP ? '上一個作品' : APPS[backId].name);
+    buildProject(p, sc, q => renderTrial(q, backId, p), q => renderProject(q, backId, false, p)); sc.scrollTop = 0;
   }
   function renderTrial(p, backId, fromProject) {
     deeper(() => fromProject ? renderProject(fromProject, backId, true) : render(backId));
