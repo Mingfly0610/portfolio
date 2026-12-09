@@ -154,7 +154,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
 .dock .tip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(110,110,110,.62); border-bottom: 0; }
 .dock .it:hover .tip { opacity: 1; }
 .dock .it.min-it img { object-fit: cover; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.18); }
-.dock .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(0,0,0,.16); }
+.dock .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(0,0,0,.16); } .dock .sep.is-edge { display: none; }
 
 /* ---------- 電腦：macOS 視窗 ---------- */
 .win { position: fixed; z-index: 100; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #3B82F6;
@@ -410,7 +410,10 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   .ios.app-open:not(.is-light) .home { background: rgba(255,255,255,.9); }
   .ios:not(.app-open) .home { opacity: 0; }   /* iOS 主畫面沒有底部橫條，打開 App 才有 */
   .home-hit { position: absolute; z-index: 41; left: 50%; bottom: 0; width: 200px; margin-left: -100px; height: calc(26px + env(safe-area-inset-bottom)); cursor: pointer; display: none; -webkit-tap-highlight-color: transparent; }   /* 只有橫條附近是感應區，其他地方照常捲動 */
-  .ios.app-open .home-hit { display: block; }
+  .ios.app-open .home-hit { display: block; touch-action: none; }
+  /* 上滑回主畫面：App 縮成卡片時，後面的主畫面先模糊、稍微縮小；回到主畫面時再清楚、放大回原位 */
+  .grid, .pdock { transition: filter .38s ease, opacity .38s ease, transform .45s cubic-bezier(.2,.9,.25,1); }
+  .ios.swipe .grid, .ios.swipe .pdock { filter: blur(8px); opacity: .55; transform: scale(.94); }
   /* App 開啟：從圖示位置放大成全螢幕 */
   .sheet { position: absolute; z-index: 20; inset: 0; background: #3B82F6; color: #fff; border-radius: 48px; overflow: hidden; transform-origin: 0 0; opacity: 0; pointer-events: none;
     transition: transform .5s cubic-bezier(.2,.9,.25,1), border-radius .5s, opacity .25s; }
@@ -1294,8 +1297,12 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   lp.addEventListener('click', e => { const a = e.target.closest('.lp-app'); if (e.target === lpSearch) return; launchpad(false); if (a) setTimeout(() => openWin(a.dataset.app), 120); });
   lpSearch.addEventListener('input', () => { const q = lpSearch.value.trim().toLowerCase(); lpGrid.querySelectorAll('.lp-app').forEach(x => x.classList.toggle('is-hidden', !!q && !APPS[x.dataset.app].name.toLowerCase().includes(q))); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && lp.classList.contains('is-on')) launchpad(false); });
-  // Dock 拖曳排序：按住圖示左右拖，只能在 Dock 裡、同一區（分隔線左邊或右邊）內移動；旁邊的圖示會滑開讓位
+  // Dock 拖曳排序：按住圖示左右拖，只能在 Dock 裡移動（可以跨過分隔線）；旁邊的圖示會滑開讓位
   let dd = null, eatClick = false;
+  function tidySep() {   // 分隔線跑到最左或最右（某一區被拖空）就先藏起來
+    dock.querySelectorAll('.sep:not(.min-sep)').forEach(sp => { const p = sp.previousElementSibling, n = sp.nextElementSibling;
+      sp.classList.toggle('is-edge', !(p && p.classList.contains('it')) || !(n && n.classList.contains('it') && !n.classList.contains('min-it'))); });
+  }
   const groupOf = el => { let g = 0; for (const c of dock.children) { if (c === el) return g; if (c.classList.contains('sep')) g++; } return g; };
   const setTx = (el, x) => { el.__tx = x; el.style.transform = x ? `translate3d(${x}px, 0, 0)` : ''; };
   function flip(els, change) {   // 換位置時，其他圖示從舊位置滑到新位置
@@ -1319,13 +1326,15 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
       if (Math.hypot(e.clientX - dd.sx, e.clientY - dd.sy) < 6) return;
       dd.moved = true; it.classList.add('is-dragging'); it.classList.remove('slide'); document.body.classList.add('dock-dragging');
     }
-    const g = groupOf(it), mates = [...dock.querySelectorAll('.it')].filter(x => groupOf(x) === g);
-    // 限制在同一區的範圍內
+    // App 圖示可以跨過分隔線（左右兩區互相移動）；縮小的視窗只在自己那一區
+    const minIt = it.classList.contains('min-it');
+    const mates = [...dock.children].filter(c => minIt ? c.classList.contains('min-it') : ((c.classList.contains('it') && !c.classList.contains('min-it')) || (c.classList.contains('sep') && !c.classList.contains('min-sep') && !c.classList.contains('is-edge'))));
+    const icons = mates.filter(c => c.classList.contains('it'));
     const mid = el => { const b = el.getBoundingClientRect(); return b.left - (el.__tx || 0) + b.width / 2; };
-    const x = Math.max(mid(mates[0]), Math.min(mid(mates[mates.length - 1]), e.clientX));   // 中心點不超出同一區的頭尾
+    const x = Math.max(mid(icons[0]), Math.min(mid(icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
     const r = it.getBoundingClientRect(), slot = r.left - (it.__tx || 0) + r.width / 2;
     setTx(it, x - slot);
-    // 越過旁邊圖示的中心就交換位置
+    // 越過旁邊圖示（或分隔線）的中心就交換位置
     const i = mates.indexOf(it), prev = mates[i - 1], next = mates[i + 1];
     if (next && x >= mid(next) - 1) flip(mates, () => next.after(it));
     else if (prev && x <= mid(prev) + 1) flip(mates, () => prev.before(it));
@@ -1335,7 +1344,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   function dragEnd(e) {
     if (!dd || (e && e.pointerId !== dd.pid)) return;
     const it = dd.it;
-    if (dd.moved) { eatClick = true; it.classList.remove('is-dragging'); it.classList.add('slide'); setTx(it, 0); document.body.classList.remove('dock-dragging'); setTimeout(() => { eatClick = false; }, 0); }
+    if (dd.moved) { eatClick = true; it.classList.remove('is-dragging'); it.classList.add('slide'); setTx(it, 0); document.body.classList.remove('dock-dragging'); tidySep(); setTimeout(() => { eatClick = false; }, 0); }
     dd = null;
   }
   addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
@@ -1425,7 +1434,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   function openApp(id, img) {
     rootHist(); depth = 0; backs = []; lensAt.length = 1; deeper(null);
     fromEl = img; render(id);
-    sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.offsetWidth;
+    sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.style.borderRadius = ''; sheet.offsetWidth;
     sheet.style.transition = ''; sheet.classList.add('is-open'); sheet.style.transform = 'none'; ios.classList.add('app-open');
   }
   function closeApp(fromHistory) {
@@ -1434,19 +1443,45 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
     sc.querySelectorAll('iframe').forEach(f => f.remove());   // 試玩程式一起關掉
     if (!sheet.classList.contains('is-open')) return;
     sheet.classList.remove('is-open'); ios.classList.remove('app-open');
-    if (fromEl) sheet.style.transform = iconTransform(fromEl);
-    setTimeout(() => { sheet.style.opacity = '0'; }, 380);
+    flyHome();
   }
   ios.addEventListener('click', e => { const t = e.target.closest('[data-app]'); if (t && !ios.classList.contains('app-open')) openApp(t.dataset.app, t.tagName === 'IMG' ? t : t.querySelector('img')); });
-  // 底部橫條：點一下或往上滑都回主畫面（用 pointer 事件，iPhone、Android 都收得到）
-  const hh = document.getElementById('home-hit'); let hy0 = null;
-  hh.addEventListener('pointerdown', e => { hy0 = e.clientY; try { hh.setPointerCapture(e.pointerId); } catch (_) {} });
-  hh.addEventListener('pointerup', e => { if (hy0 === null) return; hy0 = null; closeApp(); });
-  hh.addEventListener('pointercancel', () => { hy0 = null; });
-  // 從底部往上滑關閉 App（iOS 手勢）
-  let sy0 = null;
-  sheet.addEventListener('touchstart', e => { const y = e.touches[0].clientY; sy0 = y > innerHeight - 60 ? y : null; }, { passive: true });
-  sheet.addEventListener('touchend', e => { if (sy0 !== null && sy0 - e.changedTouches[0].clientY > 60) closeApp(); sy0 = null; });
+  // =================== 上滑回主畫面（iOS 手勢）===================
+  // 手指往上拉：App 縮成圓角卡片跟著手指走；放開後拉得夠遠（或甩得夠快）就縮進原本的 App 圖示回到主畫面，不夠就彈回去
+  const SCR_R = () => innerWidth * 0.1543;   // 螢幕圓角（iPhone 16 Pro）
+  const cardT = (s, cx, cy) => `translate(${cx - s * innerWidth / 2}px, ${cy - s * innerHeight / 2}px) scale(${s})`;
+  function flyHome() {   // 從現在的位置縮進 App 圖示
+    const W = innerWidth, H = innerHeight;
+    const r = fromEl && fromEl.isConnected ? fromEl.getBoundingClientRect() : { left: W / 2 - 31, top: H / 2 - 31, width: 62, height: 62 };
+    const s = r.width / W;
+    sheet.style.transition = 'transform .46s cubic-bezier(.3,.9,.3,1), border-radius .46s cubic-bezier(.3,.9,.3,1), opacity .2s ease .24s';
+    sheet.style.transform = cardT(s, r.left + r.width / 2, r.top + r.height / 2);
+    sheet.style.borderRadius = (r.width * .225 / s) + 'px';   // 縮到最後和 App 圖示一樣的圓角
+    sheet.style.opacity = '0';
+  }
+  const hh = document.getElementById('home-hit'); let drag = null;   // 名稱不要和 Dock 拖曳的 dragEnd 重複
+  function dragPose(e) {
+    const W = innerWidth, H = innerHeight, dy = Math.max(0, drag.y0 - e.clientY), dx = e.clientX - drag.x0;
+    const s = Math.max(.32, 1 - dy / (H * .9)), cx = W / 2 + dx * .55, cy = H / 2 - dy * .35;
+    const rad = Math.min(1, dy / 30) * SCR_R();
+    sheet.style.transform = cardT(s, cx, cy); sheet.style.borderRadius = (rad / s) + 'px';
+    drag.dy = dy; const t = performance.now(); drag.v = (drag.py - e.clientY) / Math.max(1, t - drag.pt); drag.py = e.clientY; drag.pt = t;
+  }
+  hh.addEventListener('pointerdown', e => {
+    if (!sheet.classList.contains('is-open')) return;
+    drag = { y0: e.clientY, x0: e.clientX, py: e.clientY, pt: performance.now(), t0: performance.now(), dy: 0, v: 0 };
+    sheet.style.transition = 'none'; sheet.classList.add('is-drag'); ios.classList.add('swipe');
+    try { hh.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  hh.addEventListener('pointermove', e => { if (drag) dragPose(e); });
+  function swipeEnd(cancel) {
+    if (!drag) return; const d = drag; drag = null; sheet.classList.remove('is-drag'); ios.classList.remove('swipe');
+    const tap = d.dy < 8 && performance.now() - d.t0 < 400;
+    if (!cancel && (tap || d.dy > 90 || d.v > .45)) { closeApp(); return; }   // 點一下、拉得夠遠、或往上甩：回主畫面
+    sheet.style.transition = 'transform .38s cubic-bezier(.2,.9,.25,1), border-radius .38s'; sheet.style.transform = 'none'; sheet.style.borderRadius = '0px';   // 不夠：彈回去
+  }
+  hh.addEventListener('pointerup', () => swipeEnd(false));
+  hh.addEventListener('pointercancel', () => swipeEnd(true));
 
   // 開場用：桌面／主畫面上沒有打開任何視窗或 App（這時往上滾、往下拉可以回到筆電／iPhone 開場）
   window.__osIdle = () => !isPhone() ? !Object.values(wins).some(w => !w.min) && !lp.classList.contains('is-on') : !ios.classList.contains('app-open');
@@ -1558,7 +1593,8 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   const BG = ' .-:;+=%', SPEED = .015, SC = .003, rm = matchMedia('(prefers-reduced-motion: reduce)');
   const FONT = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
   const SMALL = () => innerWidth < 768;
-  function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); cv.style.opacity = SMALL() ? .35 : 1; draw(); }
+  function size() { const d = devicePixelRatio || 1; W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;   // 跟著實際大小（開場時首頁會暫時比視窗大）
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); cv.style.opacity = SMALL() ? .35 : 1; draw(); }
   function draw() {
     const G = SMALL() ? 15 : 22;
     ctx.clearRect(0, 0, W, H);
@@ -1575,7 +1611,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
     }
   }
   function loop(now) { if (rm.matches) return; if (!cv.offsetWidth) { requestAnimationFrame(loop); return; } const e = now - last; if (e >= 1000 / 30) { t += SPEED * Math.min(e, 100) / (1000 / 60); last = now; draw(); } requestAnimationFrame(loop); }
-  addEventListener('resize', size); size(); requestAnimationFrame(loop);
+  addEventListener('resize', size); new ResizeObserver(() => { if (cv.clientWidth && (cv.clientWidth !== W || cv.clientHeight !== H)) size(); }).observe(cv); size(); requestAnimationFrame(loop);
 })();
 </script>
     <!-- ===== 筆電開場：接手開場畫面的離場、載入 3D、處理滾動與鍵盤 ===== -->
@@ -1715,7 +1751,12 @@ const scr=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),scrM); scr.rotation.x=Ma
 // 螢幕挖一個透明的洞（和視窗同比例），真正的首頁從洞裡透出來
 const holeM=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,blending:THREE.NoBlending,fog:false,toneMapped:false});
 const hole=new THREE.Mesh(new THREE.PlaneGeometry(1,1),holeM); hole.rotation.x=Math.PI/2; hole.position.set(0,-0.001,LZ+0.04); lid.add(hole);
-function fitHole(){ const A=innerWidth/innerHeight; if(A>=SW/SH) hole.scale.set(SW,SW/A,1); else hole.scale.set(SH*A,SH,1); }
+// 首頁先撐滿整個筆電螢幕（不留白邊），推進時比例慢慢變回瀏覽器視窗的比例，推到底剛好就是真正的首頁
+let pgW=innerWidth, pgH=innerHeight;
+function fitHole(zoom=0){ const A=innerWidth/innerHeight, R=SW/SH, a=R+(A-R)*ease(Math.min(1,Math.max(0,zoom)));
+  if(a>=R) hole.scale.set(SW,SW/a,1); else hole.scale.set(SH*a,SH,1);
+  if(A>=R){ pgW=innerWidth; pgH=Math.round(innerWidth/a); } else { pgH=innerHeight; pgW=Math.round(innerHeight*a); } }
+const ease=x=>x*x*(3-2*x);
 fitHole();
 const B=document.body; B.classList.add('mf-live');
 const CN=[[-.5,.5],[.5,.5],[.5,-.5],[-.5,-.5]], pv3=new THREE.Vector3();
@@ -1737,10 +1778,11 @@ function syncPage(){
   B.style.visibility='';
   scene.updateMatrixWorld(true); cam.updateMatrixWorld();
   const W=innerWidth,H=innerHeight;
+  if(B.style.width!==pgW+'px') B.style.width=pgW+'px'; if(B.style.height!==pgH+'px') B.style.height=pgH+'px';
   const P=CN.map(([x,y])=>{ pv3.set(x,y,0).applyMatrix4(hole.matrixWorld).project(cam); return [(pv3.x+1)/2*W,(1-pv3.y)/2*H]; });
-  B.style.transform=homo(W,H,P);
+  B.style.transform=homo(pgW,pgH,P);
 }
-function releasePage(){ B.style.transform=''; B.style.visibility=''; B.classList.remove('mf-live'); }
+function releasePage(){ B.style.transform=''; B.style.visibility=''; B.style.width=''; B.style.height=''; B.classList.remove('mf-live'); }
 const lights=[[0x4a78ff,-SW/3],[0xff5aa8,0],[0xffa040,SW/3]].map(([c,x])=>{const l=new THREE.RectAreaLight(c,0,SW/3,SH);l.position.set(x,-0.01,LZ+0.04);l.rotation.x=-Math.PI/2;lid.add(l);return l;});
 const white=new THREE.RectAreaLight(0xffffff,0,SW,SH); white.position.set(0,-0.01,LZ+0.04); white.rotation.x=-Math.PI/2; lid.add(white);
 const rim=new THREE.DirectionalLight(0x8899ff,0.25); rim.position.set(-4,5,-6); scene.add(rim);
@@ -1750,9 +1792,9 @@ const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.2,0.
 
 const KB_CAM=new THREE.Vector3(0,2.15,4.45), KB_TGT=new THREE.Vector3(0,0.55,-0.4);
 const camA=new THREE.Vector3(), tgtA=new THREE.Vector3(), c=new THREE.Vector3(), n=new THREE.Vector3(), camB=new THREE.Vector3(), tg=new THREE.Vector3();
-const lerp=THREE.MathUtils.lerp, ease=x=>x*x*(3-2*x);
+const lerp=THREE.MathUtils.lerp;
 function pose(v,zoom,focus=0){
-  state.v=v; state.zoom=zoom;
+  state.v=v; state.zoom=zoom; fitHole(zoom);
   hinge.rotation.x=-v*112*Math.PI/180;
   const g=Math.max(0,Math.min(1,(v-0.18)/0.55));
   lights.forEach(l=>l.intensity=g*16*(1-zoom*0.6)); white.intensity=g*2.5; well.material.emissiveIntensity=g*0.16; for(const lm of labelMats) lm.opacity=0.15+0.55*g;
