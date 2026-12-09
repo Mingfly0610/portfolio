@@ -187,9 +187,9 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
 .ix-pic { position: absolute; z-index: 1; left: 34%; width: 36%; pointer-events: none; opacity: 0; transition: opacity .2s ease, top .25s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
 .ix-pic.is-on { opacity: 1; }
 .ix-pic > img, .ix-pic > video { display: block; width: 100%; height: 100%; object-fit: contain; }   /* 比照正式版：照作品原本的比例完整顯示，不裁切 */
-/* 比照正式版：圖片上面再疊一層同樣的清單，只露出壓在圖片上的那一塊，文字顏色依圖片每一列的深淺換黑或白 */
-.ix-over { position: absolute; inset: 0; padding: inherit; z-index: 3; pointer-events: none; clip-path: inset(0 0 100% 0); }
-.ix-over .ix-row { transition: color .2s ease; }
+/* 圖片上面再疊一層同樣的清單，只露出壓在圖片上的那一塊；白字＋差異混合，文字變成底下圖片每一點的反色 */
+.ix-over { position: absolute; inset: 0; padding: inherit; z-index: 3; pointer-events: none; clip-path: inset(0 0 100% 0); mix-blend-mode: difference; color: #fff; }
+.ix-over .ix-head, .ix-over .ix-row { color: #fff; opacity: 1; }
 /* 直接嵌入正式版頁面的 App（關於我）：白底，藏掉正式版自己的導覽列 */
 .win.is-light { background: #FCFCFC; }
 .win.is-dark { background: #111; }
@@ -272,7 +272,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
 .ct canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
 .ct-in { position: relative; z-index: 1; }
 .ct h2 { margin: 0; font: 800 clamp(30px, 8.4cqw, 112px)/.95 'Syne', system-ui, sans-serif; letter-spacing: -.03em; }
-.ct h2 .w { color: #3B82F6; display: inline-block; min-width: 4.9em; text-align: left; white-space: nowrap; }
+.ct h2 .w { color: #3B82F6; display: inline-block; min-width: 4.9em; text-align: left; white-space: nowrap; }   /* 寬度由程式固定成最長的字 */
 .ct p { margin: 26px 0 0; font-size: 17px; }
 .ct-mail { display: inline-flex; margin-top: 40px; color: #fff; transition: color .2s, transform .3s cubic-bezier(.34,1.56,.64,1); }
 .ct-mail:hover { color: #3B82F6; transform: translateY(-4px); }
@@ -864,6 +864,12 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
     host.appendChild(el);
     // 藍字：每 2.8 秒換下一個字，亂碼解碼
     const w = el.querySelector('.w'), GLY = '@#8XS%t;:.'; let wi = 0;
+    // 藍色形容詞的寬度固定成最長的那個字：亂碼解碼時字寬不會一直變，標題不會忽然多一行、少一行（視窗放大時的閃爍）
+    const fixW = () => { const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit'; w.parentElement.appendChild(m);
+      const fs = parseFloat(getComputedStyle(w).fontSize) || 1; let mx = 0;
+      CONTACT_WORDS.concat(CONTACT_WORDS.map(x => '@'.repeat(x.length))).forEach(x => { m.textContent = x; mx = Math.max(mx, m.getBoundingClientRect().width); });
+      m.remove(); w.style.width = (mx / fs + .05).toFixed(3) + 'em'; };
+    fixW(); if (document.fonts) document.fonts.ready.then(fixW);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wt = setInterval(() => {
       if (!el.isConnected) return clearInterval(wt);
@@ -976,23 +982,13 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
     over.innerHTML = ix.querySelector('.ix-head').outerHTML + [...ix.querySelectorAll('.ix-row')].map(r => r.outerHTML).join('');
     ix.appendChild(over);
     const overRows = [...over.querySelectorAll('.ix-row')];
-    const smp = document.createElement('canvas'), sx = smp.getContext('2d', { willReadFrequently: true });
     let followT = 0, vidT = 0;
-    // 文字顏色：每一列取圖片在這一列高度的平均亮度，亮的用黑字、暗的用白字（和正式版同一套算法）
+    // 壓在圖片上的文字：白字＋差異混合（difference），每一點都變成底下圖片的反色（比照附圖的效果）
     function recolor() {
       const m = pic.firstElementChild;
       if (!hot || !m || !pic.classList.contains('is-on')) { over.style.clipPath = 'inset(0 0 100% 0)'; return; }
       const pr = pic.getBoundingClientRect(), orr = over.getBoundingClientRect();
       over.style.clipPath = `inset(${Math.max(0, pr.top - orr.top)}px ${Math.max(0, orr.right - pr.right)}px ${Math.max(0, orr.bottom - pr.bottom)}px ${Math.max(0, pr.left - orr.left)}px)`;
-      const w = 24, h = 64; smp.width = w; smp.height = h;
-      let d; try { sx.drawImage(m, 0, 0, w, h); d = sx.getImageData(0, 0, w, h).data; } catch (e) { return; }
-      overRows.forEach(r => {
-        const rr = r.getBoundingClientRect(), y0 = (rr.top - pr.top) / pr.height, y1 = (rr.bottom - pr.top) / pr.height;
-        if (y1 <= 0 || y0 >= 1) return;
-        const a = Math.max(0, Math.floor(y0 * h)), b = Math.min(h, Math.ceil(y1 * h)); let sum = 0, n = 0;
-        for (let y = a; y < b; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 20) continue; sum += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; n++; }
-        r.style.color = n && sum / n / 255 > .55 ? '#111111' : '#ffffff';
-      });
     }
     function follow() {   // 圖片移動（換列時會滑過去）的這一小段時間，裁切範圍跟著走
       cancelAnimationFrame(followT); const t0 = performance.now();
@@ -1014,7 +1010,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
       if (!row) { pic.classList.remove('is-on'); ix.classList.remove('has-pic'); recolor(); return; }
       row.classList.add('is-hot');
       const it = items[+row.dataset.k], m = media(it);
-      pic.replaceChildren(); if (m) { pic.appendChild(m); m.addEventListener(m.tagName === 'VIDEO' ? 'loadeddata' : 'load', recolor); if (m.tagName === 'VIDEO') vidT = setInterval(() => { if (!ix.isConnected) clearInterval(vidT); else recolor(); }, 400); }
+      pic.replaceChildren(); if (m) { pic.appendChild(m); m.addEventListener(m.tagName === 'VIDEO' ? 'loadeddata' : 'load', recolor); }
       // 尺寸照作品比例（正式版的 --ar）：橫式以寬度為限、直式以高度為限，整張圖完整顯示
       pic.style.width = ''; const ar = it.ar || 1.6, baseW = pic.offsetWidth || ix.clientWidth * .36;
       const view = (ix.parentElement && ix.parentElement.clientHeight) || innerHeight, maxH = view * .62;
