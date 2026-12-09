@@ -99,7 +99,10 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif; color: #111; background: #FCFCFC; -webkit-user-select: none; user-select: none; }
-#wall { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#wall { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;  transition: opacity .6s ease; }
+/* 手機開場：首頁縮小貼在 iPhone 螢幕裡時，背景的細格線會縮成直條紋（疊紋）；開場期間先藏起來，進到主畫面再淡入 */
+html.mf-phone body.mf-live #wall { opacity: 0 !important; transition: none; }
+html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：首頁上方多出來的螢幕空間和桌布最上面同色 */
 
 /* ---------- 電腦：選單列 ---------- */
 .menubar { position: fixed; left: 0; right: 0; top: 0; height: 30px; z-index: 900; display: flex; align-items: center; gap: 22px; padding: 0 18px; font-size: 13px;
@@ -381,6 +384,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {   /* 手機（含橫放）一律是 iOS 主畫面 */
   .menubar, .dock, .slogan, .win, #desk-files, #launchpad { display: none !important; }
   .ios { display: block; position: fixed; inset: 0; --sbh: 50px; }
+  #wall { display: none; }   /* 手機主畫面用自己的桌布（和鎖定畫面同一張） */
+  .pwall { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; display: block; pointer-events: none; }   /* 貼齊下緣：開場時主畫面比較高，桌布從下往上延伸 */
+  .grid { color: #fff; }   /* 深色桌布：App 名稱白字 */
+  .ios:not(.app-open) .sb { color: #fff; } .ios:not(.app-open) .sb svg g { fill: #fff; } .ios:not(.app-open) .sb svg rect[fill=none], .ios:not(.app-open) .sb svg .wifi, .ios:not(.app-open) .sb svg .wifi-i { stroke: #fff; }
   /* 真的手機上方已經有自己的狀態列：藏起畫出來的那條，畫面往上靠 */
   @media (pointer: coarse) { .ios { --sbh: max(12px, env(safe-area-inset-top)); } .ios .sb { display: none !important; } }
   .sb { position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 34px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; transition: color .3s; }
@@ -394,10 +401,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   .grid .app:active img, .pdock img:active { transform: scale(.9); filter: brightness(.85); }
   .dots { display: none !important; position: absolute; left: 0; right: 0; bottom: 128px; display: flex; justify-content: center; gap: 8px; }
   .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(17,17,17,.25); } .dots i:first-child { background: #111; }
-  .pdock { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 92px; border-radius: 32px; display: flex; justify-content: space-evenly; align-items: center; }
+  /* Dock（以螢幕寬為準）：左右下間距一樣、圖示離左右邊 4.6%；
+     圓角＝螢幕圓角－間距，和螢幕四角是同心圓角矩形 */
+  .ios { --scr-r: 15.43vw; --dg: 4.5vw; }   /* 螢幕圓角：iPhone 16 Pro 62pt ÷ 402pt；間距 4.5%：Dock 圓角＝15.43－4.5＝10.93%，不會變成兩端全圓的膠囊 */
+  .pdock { position: absolute; left: var(--dg); right: var(--dg); bottom: var(--dg); height: 25.1vw; border-radius: calc(var(--scr-r) - var(--dg)); box-sizing: border-box; padding: 0 4.6vw; display: flex; justify-content: space-between; align-items: center; }
   .pdock img { margin: 0; cursor: pointer; position: relative; z-index: 1; }
   .home { position: absolute; z-index: 40; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); pointer-events: none; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: #111; transition: background .3s; }
   .ios.app-open:not(.is-light) .home { background: rgba(255,255,255,.9); }
+  .ios:not(.app-open) .home { opacity: 0; }   /* iOS 主畫面沒有底部橫條，打開 App 才有 */
   .home-hit { position: absolute; z-index: 41; left: 50%; bottom: 0; width: 200px; margin-left: -100px; height: calc(26px + env(safe-area-inset-bottom)); cursor: pointer; display: none; -webkit-tap-highlight-color: transparent; }   /* 只有橫條附近是感應區，其他地方照常捲動 */
   .ios.app-open .home-hit { display: block; }
   /* App 開啟：從圖示位置放大成全螢幕 */
@@ -444,7 +455,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   .sheet .large, .sheet .ix, .sheet .pv-info, .sheet .pl, .sheet .lib, .sheet-nav > * { max-width: 860px; margin-left: auto; margin-right: auto; width: 100%; }
   .sheet .ix .ix-pic { left: 40%; width: 36%; }
   .grid { grid-template-columns: repeat(6, 1fr); max-width: 760px; margin: 0 auto; gap: 14px 0; }
-  .pdock { left: 50%; right: auto; width: min(520px, 80vw); margin-left: calc(min(520px, 80vw) / -2); height: 80px; bottom: 16px; }
+  .pdock { left: 50%; right: auto; width: min(520px, 80vw); margin-left: calc(min(520px, 80vw) / -2); height: 80px; bottom: 16px; border-radius: 28px; padding: 0 22px; justify-content: space-evenly; }
 }
 </style>
 </head>
@@ -460,6 +471,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 
 <!-- ===== 手機 ===== -->
 <div class="ios" id="ios">
+  <canvas class="pwall" id="pwall" aria-hidden="true"></canvas>
   <div class="sb"><span id="sb-time"></span><span><svg width="77" height="14" viewBox="0 0 70 13"><g fill="#111"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><g transform="translate(3.5 0)"><g class="wifi" fill="none" stroke="#111" stroke-width="2.1" stroke-linecap="round"><path d="M23.67 7.22A6.6 6.6 0 0 1 32.33 7.22"/><path d="M21.05 4.20A10.6 10.6 0 0 1 34.95 4.20"/></g><path d="M28 12.2L25.81 10.01A3.1 3.1 0 0 1 30.19 10.01Z" class="wifi-i" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(8 0)"><rect x="38" y="1" width="21" height="11" rx="3" fill="none" stroke="#111" stroke-opacity=".45"/><rect x="40" y="3" width="15" height="7" rx="1.5"/><rect x="60" y="4.5" width="1.6" height="4" rx=".8" fill-opacity=".45"/></g></g></svg></span></div>
   <div class="grid" id="grid"></div>
   <div class="dots"><i></i><i></i></div>
@@ -1356,17 +1368,43 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   let curApp = null;
   // 「上一頁」一層一層退：作品頁 → 清單 → 主畫面（‹ 返回、Android 返回鍵、iPhone 從左邊緣滑回都一樣）
   const sheetNav = document.getElementById('sheet-nav');
-  let depth = 0, backs = [];
-  function deeper(back) { try { history.pushState({ mf: depth + 1 }, ''); } catch (e) {} depth++; backs.push(back); }
-  addEventListener('popstate', () => {
-    if (depth === 0) return;
-    depth--; const back = backs.pop();
-    if (depth === 0) closeApp(true); else if (back) back();
+  // 歷史紀錄：根（R）→ 主畫面（第 0 層）→ App（第 1 層）→ 作品頁 → 試玩……
+  // 每次往回退，都先退到「上一層的前一筆」再重新放上那一層：往前（右邊往左滑）的紀錄一律清掉，
+  // 試玩程式（例如作品集網站）自己加的紀錄也一起清掉，不會滑出正式版或舊畫面
+  let depth = 0, backs = [], lensAt = [], pend = null, pendT = 0, rooted = false;
+  const idxOf = k => k < 0 ? lensAt[0] - 2 : lensAt[k] - 1;   // 第 k 層那一筆的位置（-1＝根）
+  function rootHist() {
+    if (rooted) return; rooted = true;
+    try { history.replaceState({ mf: 'root' }, ''); history.pushState({ mf: 0 }, ''); } catch (e) {}
+    lensAt[0] = history.length;
+  }
+  function deeper(back) { try { history.pushState({ mf: depth + 1 }, ''); } catch (e) {} depth++; backs.push(back); lensAt[depth] = history.length; }
+  function showLevel(L) {   // 畫出第 L 層（0＝主畫面）
+    const back = backs[L];
+    depth = L; backs.length = L; lensAt.length = L + 1;
+    if (L === 0) closeApp(true); else if (back) back();
+  }
+  function arrive(L) { try { history.pushState({ mf: L }, ''); } catch (e) {} lensAt[L] = history.length; }
+  function goLevel(L, render) {   // 回到第 L 層，並清掉往前的紀錄
+    if (L < 0 || L >= depth && !render) return;
+    sc.querySelectorAll('iframe').forEach(f => f.remove());   // 先拿掉試玩程式：退回去時不會再跑它自己的紀錄
+    if (render !== false) showLevel(L);
+    const n = (history.length - 1) - idxOf(L - 1);
+    pend = { L }; clearTimeout(pendT); pendT = setTimeout(() => { pend = null; }, 1500);
+    try { if (n > 0) history.go(-n); else { pend = null; arrive(L); } } catch (e) { pend = null; }
+  }
+  addEventListener('popstate', e => {
+    const st = e.state || {}, lv = st.mf;
+    if (pend) { const L = pend.L; pend = null; clearTimeout(pendT); arrive(L); return; }   // 自己退到前一筆：重新放上這一層（往前的紀錄就清掉了）
+    if (lv === 'root') { if (depth > 0 || sheet.classList.contains('is-open')) { depth = 0; backs = []; closeApp(true); } try { history.back(); } catch (err) {} return; }   // 主畫面再往回：離開 OS
+    if (typeof lv !== 'number') return;
+    if (lv < depth) { const L = lv; showLevel(L); pend = { L }; clearTimeout(pendT); pendT = setTimeout(() => { pend = null; }, 1500); sc.querySelectorAll('iframe').forEach(f => f.remove()); try { history.back(); } catch (err) { pend = null; } }
+    else if (lv > depth) { try { history.go(depth - lv); } catch (err) {} }   // 往前滑到舊紀錄：彈回來
   });
   function setNav(label) {
     sheet.classList.toggle('has-nav', !!label); sc.classList.toggle('has-nav', !!label);
     sheetNav.innerHTML = label ? `<button class="nav-back">‹ ${label}</button>` : '';
-    if (label) sheetNav.querySelector('button').addEventListener('click', () => history.back());
+    if (label) sheetNav.querySelector('button').addEventListener('click', () => goLevel(depth - 1));
   }
   function renderProject(p, backId, isBack, fromP, list) {
     if (!isBack) deeper(() => fromP ? renderProject(fromP, backId, true) : render(backId));
@@ -1385,14 +1423,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     buildTrial(p, sc);
   }
   function openApp(id, img) {
-    depth = 0; backs = []; deeper(null);
+    rootHist(); depth = 0; backs = []; lensAt.length = 1; deeper(null);
     fromEl = img; render(id);
     sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.offsetWidth;
     sheet.style.transition = ''; sheet.classList.add('is-open'); sheet.style.transform = 'none'; ios.classList.add('app-open');
   }
   function closeApp(fromHistory) {
-    if (!fromHistory && depth > 0) { const d = depth; depth = 0; backs = []; try { history.go(-d); } catch (e) {} }
+    if (!fromHistory && depth > 0) { goLevel(0, false); depth = 0; backs = []; lensAt.length = 1; }
     sc.querySelectorAll('video').forEach(v => v.pause());   // 回主畫面時影片停下（開了聲音也不會繼續響）
+    sc.querySelectorAll('iframe').forEach(f => f.remove());   // 試玩程式一起關掉
     if (!sheet.classList.contains('is-open')) return;
     sheet.classList.remove('is-open'); ios.classList.remove('app-open');
     if (fromEl) sheet.style.transform = iconTransform(fromEl);
@@ -1411,6 +1450,26 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 
   // 開場用：桌面／主畫面上沒有打開任何視窗或 App（這時往上滾、往下拉可以回到筆電／iPhone 開場）
   window.__osIdle = () => !isPhone() ? !Object.values(wins).some(w => !w.min) && !lp.classList.contains('is-on') : !ios.classList.contains('app-open');
+
+  // =================== 手機桌布：和開場鎖定畫面同一張（藍色光暈＋越往下越大的網點） ===================
+  (function () {
+    const cv = document.getElementById('pwall'), x = cv.getContext('2d'), iosEl = document.getElementById('ios'); let lw = 0, lh = 0, ld = 0;
+    function draw() {
+      if (!cv.offsetWidth) return;
+      // 開場時主畫面會比瀏覽器畫面高：畫一張夠高的桌布貼齊下緣，高度只增不減（不用每一格重畫）
+      const W = innerWidth, H = Math.max(innerHeight, iosEl.clientHeight), d = Math.min(devicePixelRatio || 1, 3);
+      if (W === lw && d === ld && H <= lh) return; lw = W; lh = H; ld = d;
+      cv.style.height = H + 'px';
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0);
+      const g = x.createRadialGradient(W * .5, H * 1.08, 0, W * .5, H * 1.08, H);
+      g.addColorStop(0, '#4f8df7'); g.addColorStop(.3, '#1e3a8a'); g.addColorStop(.7, '#0a1130'); g.addColorStop(1, '#03050c');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      const C = Math.max(6, W * 24 / 1170), min = .7 * W / 1170;   // 網點間距、大小和鎖定畫面同比例
+      x.fillStyle = 'rgba(150,190,255,0.18)';
+      for (let y = 0; y < H; y += C) for (let i = 0; i < W; i += C) { const r = C * .32 * Math.pow(y / H, 2.2); if (r > min) x.fillRect(i + C / 2 - r, y + C / 2 - r, r * 2, r * 2); }
+    }
+    draw(); addEventListener('resize', () => { lh = 0; draw(); }); new ResizeObserver(() => draw()).observe(iosEl); matchMedia(PHONE_Q).addEventListener('change', () => { lw = 0; requestAnimationFrame(draw); });
+  })();
 
   // =================== 時鐘 ===================
   function clock() {
@@ -1515,7 +1574,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
       if (k > 0) ctx.fillText(BG[Math.min(BG.length - 1, k)], x + G / 2, y + G / 2);
     }
   }
-  function loop(now) { if (rm.matches) return; const e = now - last; if (e >= 1000 / 30) { t += SPEED * Math.min(e, 100) / (1000 / 60); last = now; draw(); } requestAnimationFrame(loop); }
+  function loop(now) { if (rm.matches) return; if (!cv.offsetWidth) { requestAnimationFrame(loop); return; } const e = now - last; if (e >= 1000 / 30) { t += SPEED * Math.min(e, 100) / (1000 / 60); last = now; draw(); } requestAnimationFrame(loop); }
   addEventListener('resize', size); size(); requestAnimationFrame(loop);
 })();
 </script>
@@ -1862,8 +1921,9 @@ box.prepend(r.domElement);
 const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x020203,0.16);
 const pm=new THREE.PMREMGenerator(r); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.28;
 const cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,0.02,100);
-// ---- iPhone（比例參考 iPhone 15 Pro：71.6 × 146.6 × 8.25 mm）----
-const PW=0.716, PH=1.466, PD=0.0825, PR=0.155;   // PR：四角圓弧半徑（iPhone 的大圓角）
+// ---- iPhone 16 Pro（Apple 官方尺寸圖：機身 71.5 × 149.6 × 8.25 mm，螢幕 66.57 × 144.79 mm，邊框 2.44 mm，螢幕圓角 62pt ≈ 10.27 mm）----
+// 1 單位＝100 mm；機身圓角和螢幕圓角同心（螢幕圓角＋邊框）
+const PW=0.715, PH=1.496, PD=0.0825, BZ=0.0244, PR=0.1027+BZ;   // PR：機身四角圓弧半徑；BZ：機身外緣到螢幕的距離
 const phone=new THREE.Group(); scene.add(phone);
 const ti=new THREE.MeshPhysicalMaterial({color:0x3a3b40,metalness:0.9,roughness:0.32,clearcoat:0.4,clearcoatRoughness:0.3});
 function rrShape(w,h,rad){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+rad,y);s.lineTo(x+w-rad,y);s.quadraticCurveTo(x+w,y,x+w,y+rad);s.lineTo(x+w,y+h-rad);s.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);s.lineTo(x+rad,y+h);s.quadraticCurveTo(x,y+h,x,y+h-rad);s.lineTo(x,y+rad);s.quadraticCurveTo(x,y,x+rad,y);return s;}
@@ -1875,7 +1935,7 @@ const body=new THREE.Mesh(bodyGeo,ti); phone.add(body);
 const glass=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW-0.012,PH-0.012,PR-0.006),48),new THREE.MeshPhysicalMaterial({color:0x020203,metalness:0,roughness:0.05,clearcoat:1,clearcoatRoughness:0.02}));
 glass.position.z=PD/2+0.0005; phone.add(glass);
 // 螢幕（四角圓弧；內容畫在 canvas 上）
-const SW=PW-0.05, SH=PH-0.05, SR=PR-0.025;
+const SW=PW-2*BZ, SH=PH-2*BZ, SR=PR-BZ;   // 螢幕圓角＝螢幕寬的 15.4%（Dock 的圓角跟著這個算，才會同心）
 const sc=document.createElement('canvas'); sc.width=1170; sc.height=Math.round(1170*SH/SW); const sx=sc.getContext('2d');
 const scrTex=new THREE.CanvasTexture(sc); scrTex.colorSpace=THREE.SRGBColorSpace; scrTex.anisotropy=8;
 const sg=new THREE.ShapeGeometry(rrShape(SW,SH,SR),48);
@@ -1886,12 +1946,14 @@ const scr=new THREE.Mesh(sg,scrM); scr.position.z=PD/2+0.001; phone.add(scr);
 const SBH=SW*0.14;   // 狀態列高度（和畫布上的狀態列一致）
 const holeM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.NoBlending,premultipliedAlpha:true,fog:false,toneMapped:false});
 const hole=new THREE.Mesh(new THREE.BufferGeometry(),holeM); hole.position.z=PD/2+0.0016; hole.visible=false; phone.add(hole);
-let hw=SW, hh=SH-SBH, hcy=0, holeR=-1, hk=1;
+let hw=SW, hh=SH-SBH, hcy=0, HH=SH-SBH, HCY=0, holeR=-1, hk=1;   // hw／hh／hcy：首頁（瀏覽器畫面）；HH／HCY：洞（狀態列以下整個螢幕）
 function holeShape(w,h,rad){ const s=new THREE.Shape(), x=-w/2, y=-h/2; s.moveTo(x+rad,y); s.lineTo(x+w-rad,y); s.quadraticCurveTo(x+w,y,x+w,y+rad); s.lineTo(x+w,y+h); s.lineTo(x,y+h); s.lineTo(x,y+rad); s.quadraticCurveTo(x,y,x+rad,y); return s; }
 function fitHole(){ const A=innerWidth/innerHeight, aw=SW, ah=SH-SBH;
   if(A>=aw/ah){ hw=aw; hh=aw/A; } else { hh=ah; hw=ah*A; }
-  hcy=SH/2-SBH-hh/2; hole.position.y=hcy; holeR=-1; }
-function setHoleR(rad){ if(Math.abs(rad-holeR)<0.002) return; holeR=rad; hole.geometry.dispose(); hole.geometry=new THREE.ShapeGeometry(holeShape(hw,hh,Math.max(0.0001,rad)),12); }
+  // 手機外形不變：洞是狀態列以下整個螢幕，首頁貼齊螢幕下緣（Dock 在最下面，跟真的 iPhone 一樣）；
+  // 瀏覽器畫面比較矮時，多出來的空間在首頁上方，顏色和首頁底色一樣，不會出現黑邊
+  HH=ah; HCY=SH/2-SBH-ah/2; hcy=HCY-ah/2+hh/2; hole.position.y=HCY; holeR=-1; }
+function setHoleR(rad){ if(Math.abs(rad-holeR)<0.002) return; holeR=rad; hole.geometry.dispose(); hole.geometry=new THREE.ShapeGeometry(holeShape(SW,HH,Math.max(0.0001,rad)),12); }
 fitHole(); setHoleR(SR);
 const B=document.body; B.classList.add('mf-live');
 const CN=[[-.5,.5],[.5,.5],[.5,-.5],[-.5,-.5]], pv3=new THREE.Vector3();
@@ -1902,27 +1964,31 @@ function homo(W,H,P){
   const a=x1-x0+g*x1, b=x3-x0+h*x3, d=y1-y0+g*y1, e=y3-y0+h*y3;
   return `matrix3d(${a/W},${d/W},0,${g/W},${b/H},${e/H},0,${h/H},0,0,1,0,${x0},${y0},0,1)`;
 }
-function syncPage(home){
+function syncPage(home,zoom=1){
   if(home<=0){ B.style.visibility='hidden'; return; }
   B.style.visibility='';
   phone.updateMatrixWorld(true); cam.updateMatrixWorld();
   const W=innerWidth,H=innerHeight;
-  const P=CN.map(([x,y])=>{ pv3.set(x*hw*hk,hcy+y*hh*hk,hole.position.z).applyMatrix4(phone.matrixWorld).project(cam); return [(pv3.x+1)/2*W,(1-pv3.y)/2*H]; });
-  B.style.transform=homo(W,H,P);
+  // 首頁先撐滿整個螢幕（App 從狀態列下方開始排、Dock 在最下面），推進時再慢慢縮回瀏覽器畫面的高度，最後剛好和真正的首頁一樣
+  const ph=lerp(HH,hh,ease(cl(zoom))), pcy=HCY-HH/2+ph/2, bh=Math.round(W*ph/hw);
+  if(B.style.height!==bh+'px') B.style.height=bh+'px';
+  const P=CN.map(([x,y])=>{ pv3.set(x*hw*hk,HCY+(pcy-HCY+y*ph)*hk,hole.position.z).applyMatrix4(phone.matrixWorld).project(cam); return [(pv3.x+1)/2*W,(1-pv3.y)/2*H]; });
+  B.style.transform=homo(W,bh,P);
 }
-function releasePage(){ B.style.transform=''; B.style.visibility=''; B.classList.remove('mf-live'); }
+function releasePage(){ B.style.transform=''; B.style.visibility=''; B.style.height=''; B.classList.remove('mf-live'); }
 // 推進最後淡成首頁底色：用一層疊在螢幕上的底色面片調透明度，不用每一格重畫貼圖
 const washM=new THREE.MeshBasicMaterial({color:0xFCFCFC,transparent:true,opacity:0,toneMapped:false,fog:false,depthWrite:false});
 const wash=new THREE.Mesh(sg,washM); wash.position.z=PD/2+0.0015; wash.visible=false; phone.add(wash);
 // 側邊按鍵
 const btnM=ti;
 const side=(x,y,h)=>{const b=new THREE.Mesh(new RoundedBoxGeometry(0.012,h,0.03,3,0.005),btnM); b.position.set(x,y,0); phone.add(b);};
-side(-PW/2-0.003,0.42,0.06); side(-PW/2-0.003,0.27,0.11); side(-PW/2-0.003,0.13,0.11); side(PW/2+0.003,0.22,0.17);
+side(-PW/2-0.003,0.44,0.07); side(-PW/2-0.003,0.28,0.11); side(-PW/2-0.003,0.14,0.11); side(PW/2+0.003,0.22,0.17);   // 動作按鈕、音量＋／－、側邊按鈕
+{ const cc=new THREE.Mesh(new RoundedBoxGeometry(0.008,0.16,0.026,3,0.004),new THREE.MeshPhysicalMaterial({color:0x1a1b1f,metalness:0.3,roughness:0.08,clearcoat:1})); cc.position.set(PW/2+0.001,-0.30,0); phone.add(cc); }   // 相機控制（藍寶石水晶，幾乎和機身齊平）
 // 背面鏡頭模組（轉身時看得到）
 const camM=new THREE.MeshPhysicalMaterial({color:0x2a2b30,metalness:0.6,roughness:0.25,clearcoat:1});
-const bump=new THREE.Mesh(new RoundedBoxGeometry(0.29,0.29,0.02,4,0.06),camM); bump.position.set(-PW/2+0.19,PH/2-0.19,-PD/2-0.008); phone.add(bump);
+const bump=new THREE.Mesh(new RoundedBoxGeometry(0.37,0.37,0.02,4,0.075),camM); bump.position.set(-PW/2+0.205,PH/2-0.205,-PD/2-0.008); phone.add(bump);   // 16 Pro 的方形相機平台
 const lensM=new THREE.MeshPhysicalMaterial({color:0x050507,metalness:0.2,roughness:0.05,clearcoat:1});
-[[-0.065,0.065],[-0.065,-0.065],[0.07,0]].forEach(([x,y])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.055,0.03,32),lensM); l.rotation.x=Math.PI/2; l.position.set(bump.position.x+x,bump.position.y+y,-PD/2-0.022); phone.add(l);});
+[[-0.085,0.085],[-0.085,-0.085],[0.09,0]].forEach(([x,y])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.066,0.03,32),lensM); l.rotation.x=Math.PI/2; l.position.set(bump.position.x+x,bump.position.y+y,-PD/2-0.022); phone.add(l);});
 
 // 地面＋螢幕光
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x060607,roughness:0.6}));
@@ -1942,7 +2008,7 @@ if(PV.includes('h')){ const hc=document.createElement('canvas'); hc.width=hc.hei
 const U=PV.includes('u');
 // ---- iOS 解鎖：鎖定畫面（另一層，往上滑走）----
 const lc=document.createElement('canvas'); lc.width=sc.width; lc.height=sc.height; const lx=lc.getContext('2d');
-const lockTex=new THREE.CanvasTexture(lc); lockTex.colorSpace=THREE.SRGBColorSpace; lockTex.anisotropy=8;
+const lockTex=new THREE.CanvasTexture(lc); lockTex.colorSpace=THREE.SRGBColorSpace; lockTex.anisotropy=8; lockTex.generateMipmaps=false; lockTex.minFilter=THREE.LinearFilter;   // 鎖定畫面往上滑時，下方不會拉出直條紋
 const lockM=new THREE.MeshBasicMaterial({map:lockTex,transparent:true,toneMapped:false,fog:false,depthWrite:false});
 const lock=new THREE.Mesh(sg,lockM); lock.position.z=PD/2+0.002; lock.visible=false; lock.renderOrder=2; phone.add(lock);
 { const iwW=SW*0.3, ihW=SW*0.09, isl=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(iwW,ihW,ihW/2),24),new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false,fog:false}));
@@ -1970,6 +2036,7 @@ function drawLock(w){
   if(w>0){ lx.globalAlpha=w;
     lx.fillStyle='rgba(255,255,255,0.75)'; lx.font='500 40px -apple-system,"Helvetica Neue",Arial,sans-serif'; lx.fillText('向上滑動以打開',W/2,H*0.945);
     lx.fillStyle='#fff'; lx.beginPath(); lx.roundRect(W/2-W*0.18,H*0.978,W*0.36,13,6.5); lx.fill(); lx.globalAlpha=1; }
+  lx.clearRect(0,H-4,W,4);   // 最下面幾排一定要全透明：往上滑時下方會重複這一排，有網點就會拉出直條紋
   lockTex.needsUpdate=true; }
 
 // 直接繪製（不經後製），螢幕不套色調映射，白色才會是真正的白
@@ -2029,7 +2096,7 @@ function pose(p){
   // 推進到最後：螢幕裡的首頁截圖淡成首頁底色，再揭開真正的首頁
   // （每支手機的瀏覽器高度不同，首頁版面會上下位移，截圖不可能完全對齊；先淡成底色就不會出現兩個畫面疊在一起的落差）
   washM.opacity=0; wash.visible=false;
-  hole.visible=home>0; holeM.opacity=1-home; setHoleR(SR*(1-zoom));
+  hole.visible=home>0; holeM.opacity=1-home; setHoleR(SR*(1-ease(cl((zoom-0.82)/0.18))));   // 螢幕圓角推進時維持原樣（Dock 才和它同心），最後一小段才收成直角、剛好等於整個畫面
   if(U){ holeM.color.set(0x000000); holeM.opacity=(1-unl)*0.75; hk=lerp(0.88,1,unl); hole.scale.set(hk,hk,1); }   // 推到底時圓角收掉，剛好等於整個畫面
   const on=Math.max(boot,home);
   glow.intensity=on*1.4*(1-zoom*0.7); tint.forEach(l=>l.intensity=home*1.6*(1-zoom));
@@ -2044,7 +2111,7 @@ function pose(p){
     camEnd.copy(sp).addScaledVector(nrm,d);
     cam.position.lerpVectors(camStart,camEnd,zoom); cam.lookAt(tgt.lerp(sp,zoom));
   } else { cam.position.copy(camStart); cam.lookAt(tgt); }
-  if(!finished) syncPage(home);
+  if(!finished) syncPage(home,zoom);
   comp.render();
   return {boot,home,zoom};
 }
