@@ -82,6 +82,8 @@
 <title>MingFly. 作品集｜MingFly OS</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <!-- 社群分享：描述放一個看不見的字元，LINE、FB 就不會顯示灰色小字（和正式版相同做法） -->
 <meta name="description" content="&#8203;">
 <meta property="og:description" content="&#8203;">
@@ -271,27 +273,90 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .ct-mail:hover { color: #3B82F6; transform: translateY(-4px); }
 .ct-mail svg { width: 34px; height: 34px; }
 .ct-cp { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 1; margin: 0; font-size: 13px; color: #6b7280; }
-/* ---------- 作品頁 ---------- */
-.pd { max-width: 900px; margin: 0 auto; padding: 34px 44px 56px; color: #111; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; -webkit-user-select: text; user-select: text; }
-.pd-cat { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #3B82F6; } .pd-cat span { color: #8a8f98; margin-left: 10px; font-weight: 500; }
-.pd-title { margin: 8px 0 0; font-size: 30px; line-height: 1.3; font-weight: 700; letter-spacing: .01em; }
-.pd-meta { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 18px 0 0; } .pd-meta dt { font-size: 11px; color: #8a8f98; letter-spacing: .06em; } .pd-meta dd { margin: 3px 0 0; font-size: 14px; }
-.pd-acts { display: flex; gap: 10px; margin-top: 20px; }
 .pd-btn { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; background: #3B82F6; color: #fff; font: 600 14px -apple-system, "PingFang TC", sans-serif; text-decoration: none; transition: background .2s, transform .2s; }
 .pd-btn:hover { background: #2563EB; transform: translateY(-1px); } .pd-btn.ghost { background: rgba(17,17,17,.06); color: #111; } .pd-btn.ghost:hover { background: rgba(17,17,17,.1); }
-.pd-media { display: grid; gap: 14px; margin-top: 26px; }
-.pd-media video, .pd-media img { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
-.pd-media img { background: #eee; }
-.pd-vid video { cursor: pointer; }
-.pd-vid video::-webkit-media-controls, .pd-vid video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
-.pd-vc { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
-.pd-vc button { appearance: none; border: 0; background: transparent; padding: 6px 4px; cursor: pointer; font: 500 13px/1 "Geist Mono", ui-monospace, Menlo, monospace; letter-spacing: .04em; color: #3B82F6; -webkit-tap-highlight-color: transparent; }
-.pd-vc button:hover { color: #111; }
-.pd-vc button::before { content: '['; margin-right: 4px; opacity: .7; } .pd-vc button::after { content: ']'; margin-left: 4px; opacity: .7; }
-.pd-body { margin-top: 30px; font-size: 15px; line-height: 1.85; color: #4b5563; }
-.pd-body h4 { margin: 28px 0 8px; font-size: 17px; font-weight: 700; color: #111; } .pd-body h4:first-child { margin-top: 0; }
-.pd-body p { margin: 0 0 16px; } .pd-body ul { margin: 0 0 16px; padding-left: 20px; } .pd-body li { margin: 6px 0; } .pd-body strong { color: #111; }
-.pd-body a { color: #3B82F6; } .pd-body img { max-width: 100%; border-radius: 8px; }
+/* ---------- 作品內容：比照正式版專案頁（直式左右排、橫式上下排） ---------- */
+.win.is-proj .body { background: #F3F4F6; }
+.win .body.pv-fixed { overflow: hidden; }
+.pv { --ink: #111; position: relative; display: flex; flex-direction: column; min-height: 100%; background: #F3F4F6; color: #111; font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; }
+.pv-media { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; min-width: 0; }
+.pv-vp { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.pv-img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s ease; -webkit-user-drag: none; }
+.pv-img.on { opacity: 1; }
+.pv-vid { display: block; flex: 0 0 auto; background: #000; cursor: pointer; }
+.pv-vid::-webkit-media-controls, .pv-vid::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.pv-vid[hidden], .pv-embed[hidden], .pv-vc[hidden], .pv-arr[hidden] { display: none !important; }
+.pv-embed { position: relative; flex: 0 0 auto; overflow: hidden; background: #fff; box-sizing: border-box; }
+.pv-embed iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+/* 手機作品：影片與試玩畫面套上 iPhone 外框（黑邊＋金屬邊＋狀態列） */
+.pv.is-phone-media .pv-vid, .pv.is-phone-media .pv-embed { border: var(--pb, 10px) solid #050505; border-radius: var(--pr, 56px); outline: 3px solid #35363a; background: var(--sbimg) center var(--sby, 0px) / 100% var(--sbi, 34px) no-repeat, var(--sb, #111); }
+.pv.is-phone-media .pv-vid { box-sizing: border-box; padding-top: var(--sbh, 34px); object-fit: cover; }
+.pv-under { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 0; }
+.pv-under:empty { display: none; }
+.pv-count { font: 500 12px/1 "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; color: #9ca3af; padding: 6px 0; }
+.pv-count b { color: #111; font-weight: 600; } .pv-count i { font-style: normal; margin: 0 .7em; }
+.pv-vc { display: flex; justify-content: center; gap: 12px; }
+.pv-vc button { appearance: none; border: 0; background: transparent; padding: 6px 4px; cursor: pointer; font: 500 12px/1 "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; color: #3B82F6; -webkit-tap-highlight-color: transparent; }
+.pv-vc button:hover { color: #111; }
+.pv-vc button::before { content: '['; margin-right: 5px; opacity: .7; } .pv-vc button::after { content: ']'; margin-left: 5px; opacity: .7; }
+.pv-try, .pv-link a { appearance: none; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px; cursor: pointer; font: 500 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .02em; color: #3B82F6; text-decoration: none; transition: background .15s, color .15s; -webkit-tap-highlight-color: transparent; }
+.pv-link a { color: #111; }
+.pv-try::before, .pv-link a::before { content: '['; } .pv-try::after, .pv-link a::after { content: ']'; }
+.pv-try:hover, .pv-link a:hover { background: #3B82F6; color: #fff; }
+.pv-try svg, .pv-link a svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.pv-try .i-back { display: none; } .pv-try.is-playing { color: #111; } .pv-try.is-playing .i-play { display: none; } .pv-try.is-playing .i-back { display: block; }
+.pv-arr { position: absolute; top: 50%; z-index: 3; width: 40px; height: 40px; margin-top: -20px; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #111; cursor: pointer; padding: 0; transition: color .2s, transform .2s; -webkit-tap-highlight-color: transparent; }
+.pv-arr svg { width: 26px; height: 26px; } .pv-arr:hover { color: #3B82F6; }
+.pv-arr.is-prev { left: 8px; } .pv-arr.is-next { right: 8px; }
+.pv-info { position: relative; min-width: 0; box-sizing: border-box; -webkit-user-select: text; user-select: text; }
+.pv-sc { display: flex; flex-direction: column; gap: 36px; }
+.pv-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pv-head > * { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; letter-spacing: .04em; color: #111; }
+.pv-head .pv-year { color: #3B82F6; }
+.pv-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 18px 0 4px; padding: 14px 0; border-top: 1px solid rgba(17,17,17,.1); border-bottom: 1px solid rgba(17,17,17,.1); font-size: 13px; line-height: 1.6; }
+.pv-meta dt { color: #9ca3af; letter-spacing: .08em; white-space: nowrap; } .pv-meta dd { margin: 0; color: #111; }
+.pv-desc, .pv-desc * { font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: .03em; }
+.pv-desc { color: #374151; }
+.pv-desc h4 { margin: 0 0 6px; color: #3B82F6; font-weight: 500; letter-spacing: .2em; }
+.pv-desc p, .pv-desc ul { margin: 0 0 28px; } .pv-desc ul { list-style: none; padding: 0; } .pv-desc li + li { margin-top: 6px; }
+.pv-desc p, .pv-desc li { text-align: justify; text-justify: inter-character; }
+.pv-desc > :last-child { margin-bottom: 0; }
+.pv-desc strong, .pv-desc b { font-weight: 500; color: #111; }
+.pv-desc a { color: #3B82F6; } .pv-desc img { max-width: 100%; }
+.pv-link { margin-top: 4px; }
+.pv-nav { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid rgba(17,17,17,.1); background: #F3F4F6; -webkit-user-select: none; user-select: none; }
+.pv-nb { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 48%; text-align: left; color: #111; font-family: inherit; transition: color .2s ease, transform .25s ease; -webkit-tap-highlight-color: transparent; }
+.pv-nb.is-next { text-align: right; align-items: flex-end; margin-left: auto; }
+.pv-nb:hover { color: #3B82F6; } .pv-nb.is-prev:hover { transform: translateX(-3px); } .pv-nb.is-next:hover { transform: translateX(3px); }
+.pv-nl { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.pv-nt { max-width: 100%; font-size: 13px; line-height: 1.4; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 寬版・直式：圖片左、文字右；上一件／下一件在右欄最下面 */
+.pv.is-wide.is-portrait { flex-direction: row; height: 100%; min-height: 0; }
+.pv.is-wide.is-portrait .pv-media { flex: 1 1 0; height: 100%; }
+.pv.is-wide.is-portrait .pv-vp { flex: 1 1 auto; min-height: 0; padding: 56px 40px 16px 56px; }
+.pv.is-wide.is-portrait .pv-under { padding: 4px 0 26px 16px; }
+.pv.is-wide.is-portrait .pv-info { flex: 0 0 clamp(340px, 40%, 576px); height: 100%; display: flex; flex-direction: column; padding: 0 48px 0 24px; box-sizing: border-box; }
+.pv.is-wide.is-portrait .pv-sc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 60px 0 32px; scrollbar-width: none; }
+.pv.is-wide.is-portrait .pv-sc::-webkit-scrollbar { display: none; }
+.pv.is-wide.is-portrait .pv-nav { flex: 0 0 auto; padding: 18px 0 30px; }
+/* 寬版・橫式：影片在上、文字在下；上一件／下一件固定在最下方 */
+.pv.is-wide.is-landscape .pv-vp { padding: 44px 72px 12px; }
+.pv.is-wide.is-landscape .pv-under { padding-bottom: 8px; }
+.pv.is-wide.is-landscape .pv-arr.is-prev { left: 14px; } .pv.is-wide.is-landscape .pv-arr.is-next { right: 14px; }
+.pv.is-wide.is-landscape .pv-info { width: 100%; max-width: 1100px; margin: 0 auto; padding: 48px 72px 64px; box-sizing: border-box; }
+.pv.is-wide.is-landscape > .pv-nav { position: sticky; bottom: 0; z-index: 4; margin-top: auto; padding: 16px max(72px, calc((100% - 1100px) / 2 + 72px)) 22px; }
+/* 窄版（手機）：作品在上、文字在下；上一件／下一件固定在最下方 */
+.pv.is-stack .pv-vp { padding: 18px 22px 10px; }
+.pv.is-stack.is-landscape:not(.img-gal) .pv-vp { padding: 16px 16px 8px; }
+.pv.is-stack .pv-arr { width: 34px; height: 34px; margin-top: -17px; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
+.pv.is-stack .pv-arr.is-prev { left: 14px; } .pv.is-stack .pv-arr.is-next { right: 14px; }
+.pv.is-stack .pv-info { padding: 26px 24px 40px; }
+.pv.is-stack .pv-head > *, .pv.is-stack .pv-desc, .pv.is-stack .pv-desc * { font-size: 14px; }
+.pv.is-stack > .pv-nav { position: sticky; bottom: 0; z-index: 4; margin-top: auto; padding: 14px 24px calc(26px + env(safe-area-inset-bottom)); }
+@media (hover: hover) and (pointer: fine) {
+  .pv.img-gal .pv-vp.cur-prev { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4M10 6l-6 6 6 6' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M20 12H4M10 6l-6 6 6 6' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") 16 16, w-resize; }
+  .pv.img-gal .pv-vp.cur-next { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M4 12h16M14 6l6 6-6 6' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") 16 16, e-resize; }
+}
 /* 立即試玩 */
 .pl { padding: 26px 34px 40px; color: #111; }
 .pl-lead { margin: 0 0 20px; font-size: 13px; color: #6b7280; }
@@ -350,7 +415,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
   .sheet .ix { padding: 6px 20px 30px; }
   .sheet.is-trial .app-frame { top: calc(var(--sbh) + 44px); height: calc(100% - var(--sbh) - 44px); }
   .nav-back { appearance: none; border: 0; background: none; padding: 6px 4px; font: 500 16px -apple-system, "PingFang TC", sans-serif; color: #3B82F6; cursor: pointer; }
-  .sheet .pd { padding: 14px 20px 50px; } .sheet .pd-title { font-size: 24px; }
+  .sheet.is-proj { background: #F3F4F6; } .sheet.is-proj .sheet-nav { background: #F3F4F6; } .sheet .scroll:has(> .pv) { padding-bottom: 0; }
+  .sheet .scroll:has(> .pv) > .pv { min-height: calc(100% - 1px); }
   .sheet .pl { padding: 6px 20px 30px; } .sheet .pl-grid { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .sheet .pl-go { opacity: 1; transform: none; }
   .sheet .large.dark { color: #111; }
   .sheet .lib { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 10px 18px 30px; text-align: center; font-size: 11px; color: #111; }
@@ -375,7 +441,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
 .ab.is-col .ab-sk-list { flex-direction: column; align-items: flex-start; gap: 10px; padding-left: 16px; }
 /* 手機橫放：主畫面 6 欄、Dock 置中不拉滿 */
 @media (hover: none) and (pointer: coarse) and (min-width: 701px) {   /* 平板與手機橫放 */
-  .sheet .large, .sheet .ix, .sheet .pd, .sheet .pl, .sheet .lib, .sheet-nav > * { max-width: 860px; margin-left: auto; margin-right: auto; width: 100%; }
+  .sheet .large, .sheet .ix, .sheet .pv-info, .sheet .pl, .sheet .lib, .sheet-nav > * { max-width: 860px; margin-left: auto; margin-right: auto; width: 100%; }
   .sheet .ix .ix-pic { left: 40%; width: 36%; }
   .grid { grid-template-columns: repeat(6, 1fr); max-width: 760px; margin: 0 auto; gap: 14px 0; }
   .pdock { left: 50%; right: auto; width: min(520px, 80vw); margin-left: calc(min(520px, 80vw) / -2); height: 80px; bottom: 16px; }
@@ -435,37 +501,180 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     const pool = P.filter(q => !cat || CAT[q.category] === cat);
     return pool.find(q => norm(q.title) === name) || pool.find(q => norm(q.title).includes(name) || name.includes(norm(q.title)));
   }
-  function buildProject(p, host, onPlay, onGoto) {
-    // 影片比照正式版：不顯示播放器的進度條與按鈕，下方只有 [ 暫停 ] [ 開啟聲音 ]；點影片畫面也能暫停／播放
-    const vids = (p.videos || []).map((v, i) => `<div class="pd-vid"><video src="${root(v)}" muted loop playsinline webkit-playsinline disablepictureinpicture ${i === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} style="aspect-ratio:${p.ar || 16 / 9}"></video><div class="pd-vc"><button type="button" data-k="play">${i === 0 ? '暫停' : '播放'}</button><button type="button" data-k="mute">開啟聲音</button></div></div>`).join('');
-    const imgs = (p.images || []).map(v => `<img src="${root(v)}" alt="" loading="lazy">`).join('');
-    const meta = [['客戶', p.client], ['負責項目', p.role]].filter(x => x[1] && x[1] !== '—').map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
-    const acts = (p.embed ? `<button class="pd-btn" data-play>立即試玩</button>` : '') + (p.link ? `<a class="pd-btn ghost" href="${p.link}" target="_blank" rel="noopener">開啟網站 ↗</a>` : '');
-    const el = document.createElement('article'); el.className = 'pd';
-    el.innerHTML = `<div class="pd-cat">${CAT[p.category]}<span>${p.year || ''}</span></div><h1 class="pd-title">${cleanTitle(p.title)}</h1>
-      ${meta ? `<dl class="pd-meta">${meta}</dl>` : ''}${acts ? `<div class="pd-acts">${acts}</div>` : ''}
-      <div class="pd-media">${vids}${imgs || (!vids && p.thumb ? (/\.(mp4|webm)$/i.test(p.thumb) ? `<video src="${root(p.thumb)}" muted loop autoplay playsinline></video>` : `<img src="${root(p.thumb)}" alt="">`) : '')}</div>
-      <div class="pd-body">${fixPaths(p.detailsHTML)}</div>`;
+  // ---------- 作品內容：比照正式版的專案頁 ----------
+  const CATF = { event: '活動視覺設計', animation: '動態設計', programming: '程式設計' };
+  const PSB = .15, PRAD = .15, PSBI = 34 / 300;   // 手機外框：狀態列高度、螢幕圓角、時間圖示列（比例同正式版）
+  function sbSvg(ink) {
+    const d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const s = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34'>`
+      + `<text x='30' y='22' font-family='-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif' font-size='13' font-weight='600' fill='${ink}'>${t}</text>`
+      + `<rect x='115.5' y='7' width='69' height='20' rx='10' fill='#000'/><circle cx='174' cy='17' r='4.2' fill='#1b2236'/>`
+      + `<g fill='${ink}' transform='translate(-17 0)'><rect x='226' y='19' width='3' height='3' rx='.7'/><rect x='230.5' y='17' width='3' height='5' rx='.7'/><rect x='235' y='14.5' width='3' height='7.5' rx='.7'/><rect x='239.5' y='12' width='3' height='10' rx='.7'/>`
+      + `<path d='M253 14.2c2 0 3.8.8 5.1 2.1l1-1a8.6 8.6 0 0 0-6.1-2.5 8.6 8.6 0 0 0-6.1 2.5l1 1a7.2 7.2 0 0 1 5.1-2.1zm0 3c1.2 0 2.2.5 3 1.2l1-1a5.6 5.6 0 0 0-4-1.6 5.6 5.6 0 0 0-4 1.6l1 1c.8-.7 1.8-1.2 3-1.2zm0 4.8 1.9-1.9a2.7 2.7 0 0 0-3.8 0z'/>`
+      + `<rect x='265.5' y='11.5' width='21' height='10' rx='3' fill='none' stroke='${ink}' stroke-opacity='.5'/><rect x='267' y='13' width='16' height='7' rx='1.8'/><rect x='287.5' y='14.5' width='1.6' height='4' rx='.8' fill-opacity='.5'/></g></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  }
+  const SVG_L = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  const SVG_R = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const CHV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const isVidPath = s => /\.(mp4|webm|mov)$/i.test(s || '');
+  const isPhoneWork = p => p.category === 'programming' && (p.ar || 1.6) < .8;     // 手機版程式：影片套手機外框
+  const isPortraitWork = p => p.category === 'event' || (p.ar || 1.5) < .95;       // 活動視覺與直式作品：左右排
+  function buildProject(p, host, o) {
+    o = o || {};
+    const list = (o.list && o.list.includes(p)) ? o.list : listFor(p.category);
+    let gal = [], type = 'image';
+    if ((p.videos || []).length) { gal = p.videos; type = 'video'; }
+    else if ((p.images || []).length) gal = p.images;
+    else if (p.thumb) { gal = [p.thumb]; type = isVidPath(p.thumb) ? 'video' : 'image'; }
+    const n = gal.length, multi = n > 1, phoneM = type === 'video' && isPhoneWork(p), portrait = isPortraitWork(p);
+    const k = list.indexOf(p), prevQ = list.length > 1 ? list[(k - 1 + list.length) % list.length] : null, nextQ = list.length > 1 ? list[(k + 1) % list.length] : null;
+    const meta = [['委託單位', p.client], ['負責項目', p.role]].filter(x => x[1] && x[1] !== '—').map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
+    const nb = (q, dir) => q ? `<button type="button" class="pv-nb is-${dir}" data-nav="${dir}"><span class="pv-nl">${dir === 'prev' ? SVG_L + ' 上一件' : '下一件 ' + SVG_R}</span><span class="pv-nt">${cleanTitle(q.title)}</span></button>` : '';
+    const el = document.createElement('div');
+    el.className = 'pv ' + (portrait ? 'is-portrait' : 'is-landscape') + (phoneM ? ' is-phone-media' : '') + (type === 'image' && multi ? ' img-gal' : '');
+    el.innerHTML = `<div class="pv-media"><div class="pv-vp">
+        ${type === 'image' ? '<img class="pv-img" alt="" draggable="false">' : '<video class="pv-vid" muted loop playsinline webkit-playsinline disablepictureinpicture autoplay preload="auto"></video>'}
+        ${p.embed ? '<div class="pv-embed" hidden><iframe allow="autoplay; fullscreen; clipboard-write"></iframe></div>' : ''}
+        ${multi && type === 'video' ? `<button type="button" class="pv-arr is-prev" aria-label="上一支">${CHV('M15 18l-6-6 6-6')}</button><button type="button" class="pv-arr is-next" aria-label="下一支">${CHV('M9 18l6-6-6-6')}</button>` : ''}
+      </div><div class="pv-under">${type === 'image' && multi ? `<div class="pv-count"><b>1</b><i>/</i><span>${n}</span></div>` : ''}${type === 'video' ? '<div class="pv-vc"><button type="button" data-k="play">暫停</button><button type="button" data-k="mute">開啟聲音</button></div>' : ''}${p.embed ? `<button type="button" class="pv-try"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>立即試玩</span></button>` : ''}</div></div>
+      <div class="pv-info"><div class="pv-sc">
+        <div class="pv-head"><span class="pv-tag">${CATF[p.category]}</span>${p.year ? `<span class="pv-year">${p.year}</span>` : ''}<h1 class="pv-title">${cleanTitle(p.title)}</h1></div>
+        ${meta ? `<dl class="pv-meta">${meta}</dl>` : ''}
+        <div class="pv-desc">${fixPaths(p.detailsHTML) || '<p>專案詳細介紹內容正在準備中...</p>'}</div>
+        ${p.link ? `<div class="pv-link"><a href="${p.link}" target="_blank" rel="noopener">前往程式網頁<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>` : ''}
+      </div></div>
+      <nav class="pv-nav">${nb(prevQ, 'prev')}${nb(nextQ, 'next')}</nav>`;
     host.appendChild(el);
-    const b = el.querySelector('[data-play]'); if (b) b.addEventListener('click', () => onPlay && onPlay(p));
-    el.querySelector('.pd-body').addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return;
-      const href = a.getAttribute('href') || '';
-      if (a.dataset.goto) { e.preventDefault(); const q = findGoto(a.dataset.goto); if (q && onGoto) onGoto(q); return; }
-      if (href === '#' || href === '') e.preventDefault();   // 空連結不改網址（避免打亂手機的返回）
-      else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
-    });
-    el.querySelectorAll('.pd-vid').forEach(w => {
-      const v = w.querySelector('video'), bp = w.querySelector('[data-k=play]'), bm = w.querySelector('[data-k=mute]');
-      v.controls = false; v.removeAttribute('controls');
+    const vp = el.querySelector('.pv-vp'), img = el.querySelector('.pv-img'), v = el.querySelector('.pv-vid'), ew = el.querySelector('.pv-embed'), fr = ew && ew.querySelector('iframe');
+    const vc = el.querySelector('.pv-vc'), tryB = el.querySelector('.pv-try'), arrs = el.querySelectorAll('.pv-arr'), nav = el.querySelector('.pv-nav'), info = el.querySelector('.pv-info');
+    let idx = 0, embedOn = false, wide = false;
+    // ---- 換張（圖片）／換支（影片）----
+    function show(i) {
+      idx = (i + n) % n;
+      if (img) {
+        img.classList.remove('on'); img.onload = () => img.classList.add('on'); img.src = root(gal[idx]);
+        if (img.complete && img.naturalWidth) img.classList.add('on');
+        const c = el.querySelector('.pv-count b'); if (c) c.textContent = idx + 1;
+        if (multi) { const pre = new Image(); pre.src = root(gal[(idx + 1) % n]); }
+      }
+      if (v) { v.src = root(gal[idx]); v.play().catch(() => {}); }
+    }
+    const page = d => { if (multi && !embedOn) show(idx + d); };
+    el._page = page;
+    arrs.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); page(b.classList.contains('is-prev') ? -1 : 1); }));
+    // 多張圖片：滑鼠在圖片左半邊是上一張、右半邊是下一張
+    if (img && multi) {
+      let side = 0;
+      vp.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = vp.getBoundingClientRect(); side = e.clientX < r.left + r.width / 2 ? -1 : 1; vp.classList.toggle('cur-prev', side < 0); vp.classList.toggle('cur-next', side > 0); });
+      vp.addEventListener('pointerleave', () => { side = 0; vp.classList.remove('cur-prev', 'cur-next'); });
+      vp.addEventListener('click', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const r = vp.getBoundingClientRect(); page(e.clientX < r.left + r.width / 2 ? -1 : 1); });
+    }
+    if (multi) {   // 手機：左右滑動換張
+      let sx = 0, sy = 0;
+      vp.addEventListener('touchstart', e => { sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY; }, { passive: true });
+      vp.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) page(dx < 0 ? 1 : -1); }, { passive: true });
+    }
+    // ---- 影片：不顯示播放器的進度條與按鈕，下方只有 [ 暫停 ] [ 開啟聲音 ]；點影片畫面也能暫停／播放 ----
+    if (v) {
+      v.controls = false;
+      const bp = vc.querySelector('[data-k=play]'), bm = vc.querySelector('[data-k=mute]');
       const sync = () => { bp.textContent = v.paused ? '播放' : '暫停'; bm.textContent = v.muted ? '開啟聲音' : '關閉聲音'; };
       const toggle = () => { v.paused ? v.play().catch(() => {}) : v.pause(); };
       bp.addEventListener('click', toggle); v.addEventListener('click', toggle);
       bm.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(() => {}); });
       ['play', 'pause', 'volumechange', 'loadeddata'].forEach(t => v.addEventListener(t, sync));
+      v.addEventListener('loadedmetadata', fit);
+      if (phoneM) {   // 狀態列顏色取自畫面最上方，跟作品融在一起
+        const cv = document.createElement('canvas'); cv.width = 8; cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });
+        el.style.setProperty('--sbimg', sbSvg('#ffffff'));
+        v.addEventListener('loadeddata', () => {
+          try { cx.drawImage(v, 0, 0, v.videoWidth, Math.max(1, v.videoHeight * .01), 0, 0, 8, 1); const d = cx.getImageData(0, 0, 8, 1).data; let r = 0, g = 0, b = 0;
+            for (let i = 0; i < 32; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } r /= 8; g /= 8; b /= 8;
+            el.style.setProperty('--sb', `rgb(${r | 0},${g | 0},${b | 0})`); el.style.setProperty('--sbimg', sbSvg((.299 * r + .587 * g + .114 * b) > 165 ? '#111111' : '#ffffff'));
+          } catch (e) {}
+        });
+      }
+    }
+    // ---- 尺寸：依顯示區等比例放大（影片、手機外框、試玩畫面）----
+    function avail() { const cs = getComputedStyle(vp); return [vp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), vp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)]; }
+    const vAr = () => (v && v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : (p.ar || 16 / 9);
+    function phoneBox(aw, ah) {
+      const b = wide ? 10 : 7, ar = vAr();
+      const sw = Math.max(60, Math.floor(Math.min(aw - 2 * b - 8, (ah - 2 * b - 8) / (1 / ar + PSB))));
+      const sbh = Math.round(sw * PSB);
+      el.style.setProperty('--pb', b + 'px'); el.style.setProperty('--pr', Math.round(sw * PRAD + b) + 'px'); el.style.setProperty('--sbh', sbh + 'px');
+      el.style.setProperty('--sbi', Math.round(sw * PSBI) + 'px'); el.style.setProperty('--sby', Math.round((sbh - sw * PSBI) / 2) + 'px');
+      return { w: sw + 2 * b, h: Math.round(sw / ar) + sbh + 2 * b, sw, b, sbh };
+    }
+    function fit() {
+      const [aw, ah] = avail(); if (aw <= 0 || ah <= 0) return;
+      if (v && !embedOn) {
+        if (phoneM) { const pb = phoneBox(aw, ah); v.style.width = pb.w + 'px'; v.style.height = pb.h + 'px'; }
+        else { const ar = vAr(); let w = aw, h = w / ar; if (h > ah) { h = ah; w = h * ar; } v.style.width = Math.floor(w) + 'px'; v.style.height = Math.floor(h) + 'px'; }
+      }
+      if (embedOn) {
+        let w, h, sw, b = 0, sbh = 0;
+        if (phoneM) ({ w, h, sw, b, sbh } = phoneBox(aw, ah));
+        else { const ar = p.ar || 1.6; w = aw; h = w / ar; if (h > ah) { h = ah; w = h * ar; } sw = w; }
+        const innerH = h - 2 * b - sbh, baseW = phoneM ? 390 : Math.max(1280, sw), s = sw / baseW;
+        ew.style.width = Math.floor(w) + 'px'; ew.style.height = Math.floor(h) + 'px';
+        fr.style.width = baseW + 'px'; fr.style.height = (innerH / s) + 'px'; fr.style.transform = `scale(${s})`; fr.style.top = sbh + 'px';
+      }
+    }
+    // ---- 立即試玩：電腦在作品區直接換成程式；手機開滿版試玩 ----
+    function setEmbed(on) {
+      embedOn = on;
+      if (v) { v.hidden = on; if (on) v.pause(); else v.play().catch(() => {}); }
+      if (vc) vc.hidden = on; arrs.forEach(a => a.hidden = on);
+      ew.hidden = !on;
+      if (on) fr.src = root(p.embed); else fr.removeAttribute('src');
+      tryB.classList.toggle('is-playing', on); tryB.querySelector('span').textContent = on ? '返回影片' : '立即試玩';
+      fit();
+    }
+    if (tryB) tryB.addEventListener('click', e => { e.stopPropagation(); if (isPhone()) { o.onPlay && o.onPlay(p); return; } setEmbed(!embedOn); });
+    // ---- 版面：寬版直式左右排（上一件／下一件在右欄底部）、其餘上下排（上一件／下一件固定在最下方）----
+    function layout() {
+      if (!el.isConnected) { ro.disconnect(); return; }
+      const W = host.clientWidth, H = host.clientHeight;
+      wide = !isPhone() && W >= 820;
+      el.classList.toggle('is-wide', wide); el.classList.toggle('is-stack', !wide);
+      const inInfo = wide && portrait;
+      if (inInfo && nav.parentElement !== info) info.appendChild(nav);
+      if (!inInfo && nav.parentElement !== el) el.appendChild(nav);
+      host.classList.toggle('pv-fixed', inInfo);
+      if (inInfo) vp.style.height = '';
+      else if (wide) vp.style.height = Math.max(300, Math.round(H * .8) - 40) + 'px';
+      else {
+        const cs = getComputedStyle(vp), px = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        const sh = Math.max(innerHeight, 480);
+        vp.style.height = Math.round(phoneM ? Math.min(W * 1.15, sh * .58)
+          : type === 'image' ? (p.ar || 1.5) < 1 ? Math.min(W * 1.2, sh * .62) : Math.min((W - px) / (p.ar || 1.5) + py, sh * .62)
+          : (W - px) / vAr() + py) + 'px';
+      }
+      fit();
+    }
+    const ro = new ResizeObserver(layout); ro.observe(host);
+    if (v) v.addEventListener('loadedmetadata', layout);
+    // ---- 上一件／下一件、內文連結 ----
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; const q = b.dataset.nav === 'prev' ? prevQ : nextQ; if (q && o.onNav) o.onNav(q, list); });
+    el.querySelector('.pv-desc').addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (a.dataset.goto) { e.preventDefault(); const q = findGoto(a.dataset.goto); if (q && o.onGoto) o.onGoto(q); return; }
+      if (href === '#' || href === '') e.preventDefault();   // 空連結不改網址（避免打亂手機的返回）
+      else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
     });
+    show(0); layout();
     return el;
   }
+  // 方向鍵：前景的作品視窗（手機是目前打開的作品頁）換張
+  addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+    const pv = isPhone() ? document.querySelector('#sheet.is-open .pv') : document.querySelector('.win.is-front .pv');
+    if (pv && pv._page) { e.preventDefault(); pv._page(e.key === 'ArrowLeft' ? -1 : 1); }
+  });
   // ---------- 立即試玩：所有可以直接操作的作品 ----------
   const PLAYABLE = () => P.filter(p => p.embed);
   function buildPlay(host, onPlay, onInfo) {
@@ -772,7 +981,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     ix.addEventListener('click', e => {
       const r = e.target.closest('.ix-row'); if (!r) return;
       if (touchUI() && hot !== r) { show(r); return; }
-      show(null); if (onOpen) onOpen(items[+r.dataset.k]);
+      show(null); if (onOpen) onOpen(items[+r.dataset.k], items);
     });
     return ix;
   }
@@ -903,8 +1112,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     const stopMedia = () => el.querySelectorAll('video').forEach(v => v.pause());
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
-      if (act === 'close') { stopMedia(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; dockMinRemove(id); frontTop(); }
-      if (act === 'min') { stopMedia(); w.min = true; dockMinAdd(id, w); genie(el, id, true); frontTop(); }
+      if (act === 'close') { stopMedia(); genie(el, w.id, true); setTimeout(() => el.remove(), 420); delete wins[w.id]; dockMinRemove(w.id); frontTop(); }
+      if (act === 'min') { stopMedia(); w.min = true; dockMinAdd(w.id, w); genie(el, w.id, true); frontTop(); }
       if (act === 'zoom') {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
         else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
@@ -921,8 +1130,23 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
     return w;
   }
-  function openProject(p) {
-    openPanel('p:' + p.id, CAT[p.category], cleanTitle(p.title), 980, 720, 'is-light is-proj', body => { body.classList.add('scrolly'); buildProject(p, body, openTrial, openProject); });
+  function openProject(p, list) {
+    const isNew = !wins['p:' + p.id];
+    const w = openPanel('p:' + p.id, CAT[p.category], cleanTitle(p.title), Math.min(1280, innerWidth - 100), Math.min(860, innerHeight - 150), 'is-light is-proj', body => { body.classList.add('scrolly'); fillProject(body, p, list); });
+    if (isNew && w) { const el = w.el, maxB = innerHeight - 104; if (el.offsetTop + el.offsetHeight > maxB) el.style.top = Math.max(38, maxB - el.offsetHeight) + 'px'; }   // 不被 Dock 擋住（上一件／下一件在最下方）
+  }
+  function fillProject(body, p, list) {
+    body.querySelectorAll('video').forEach(v => v.pause());
+    body.innerHTML = ''; body.scrollTop = 0;
+    buildProject(p, body, { list, onPlay: openTrial, onGoto: q => openProject(q),
+      onNav: (q, l) => {   // 上一件／下一件：同一個視窗換內容
+        const win = body.closest('.win'), w = Object.values(wins).find(x => x.el === win), key = 'p:' + q.id;
+        if (!w) return;
+        if (wins[key] && wins[key] !== w) { openProject(q); return; }
+        delete wins[w.id]; w.id = key; wins[key] = w; APPS[key] = { name: CAT[q.category] };
+        win.querySelector('.ttl').textContent = cleanTitle(q.title); front(w);
+        fillProject(body, q, l);
+      } });
   }
   function openTrial(p) {   // 視窗比例跟著作品：手機版作品是直式視窗
     const ar = p.ar || 16 / 9, BAR = 46;
@@ -1121,7 +1345,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     sheet.classList.remove('is-proj', 'is-trial'); setNav('');
     sc.innerHTML = (a.frame || a.about || a.resume || a.aboutMe || a.contact) ? '' : `<div class="large${a.light ? ' dark' : ''}">${a.name}${a.cat ? `<small>${listFor(a.cat).length} 個專案</small>` : ''}</div>`;
     curApp = id;
-    if (a.cat) buildIndex(a.cat, sc, p => renderProject(p, id)); else if (a.about) buildAbout(sc); else if (a.aboutMe) buildAboutMe(sc); else if (a.contact) buildContact(sc); else if (a.frame) buildFrame(a, sc);
+    if (a.cat) buildIndex(a.cat, sc, (p, l) => renderProject(p, id, false, null, l)); else if (a.about) buildAbout(sc); else if (a.aboutMe) buildAboutMe(sc); else if (a.contact) buildContact(sc); else if (a.frame) buildFrame(a, sc);
     else if (a.play) buildPlay(sc, p => renderTrial(p, id), p => renderProject(p, id)); else if (a.resume) buildResume(sc);
     else if (a.launcher) sc.insertAdjacentHTML('beforeend', '<div class="lib">' + Object.keys(APPS).filter(k => !APPS[k].launcher).map(k => `<div class="app" data-go="${k}"><img src="${APPS[k].icon}" alt="">${APPS[k].name}</div>`).join('') + '</div>');
     else sc.insertAdjacentHTML('beforeend', '<div class="soon">Coming soon.</div>');
@@ -1144,12 +1368,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang 
     sheetNav.innerHTML = label ? `<button class="nav-back">‹ ${label}</button>` : '';
     if (label) sheetNav.querySelector('button').addEventListener('click', () => history.back());
   }
-  function renderProject(p, backId, isBack, fromP) {
+  function renderProject(p, backId, isBack, fromP, list) {
     if (!isBack) deeper(() => fromP ? renderProject(fromP, backId, true) : render(backId));
     sc.querySelectorAll('video').forEach(v => v.pause());
     sheet.classList.add('is-light', 'is-proj'); sheet.classList.remove('is-dark', 'is-frame', 'is-trial'); ios.classList.add('is-light'); sc.classList.remove('lib-on');
     sc.innerHTML = ''; setNav(fromP ? '上一個作品' : APPS[backId].name);
-    buildProject(p, sc, q => renderTrial(q, backId, p), q => renderProject(q, backId, false, p)); sc.scrollTop = 0;
+    buildProject(p, sc, { list, onPlay: q => renderTrial(q, backId, p), onGoto: q => renderProject(q, backId, false, p),
+      onNav: (q, l) => renderProject(q, backId, true, fromP, l) });   // 上一件／下一件：原地換，不多一層返回
+    sc.scrollTop = 0;
   }
   function renderTrial(p, backId, fromProject) {
     deeper(() => fromProject ? renderProject(fromProject, backId, true) : render(backId));
