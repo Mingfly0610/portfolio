@@ -179,15 +179,17 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
 .ix { position: relative; padding: 22px 34px 40px; color: #fff; }
 .ix-head, .ix-row { display: grid; grid-template-columns: 44px 56px minmax(0, 1fr) 96px; gap: 18px; align-items: baseline; }
 .ix-head { font-size: 12px; font-weight: 300; letter-spacing: .04em; padding-bottom: 10px; opacity: .85; }
-.ix-row { position: relative; z-index: 2; font-size: 15px; font-weight: 300; line-height: 1.5; padding: 3px 0; cursor: pointer; }
+.ix-row { position: relative; z-index: 0; font-size: 15px; font-weight: 300; line-height: 1.5; padding: 3px 0; cursor: pointer; }
 .ix-row .n, .ix-row .yr { font-variant-numeric: tabular-nums; }
 .ix-row .ti { position: relative; justify-self: start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ix-row .ti::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
 .ix-row.is-hot .ti::after { transform: scaleX(1); }
-.ix-pic { position: absolute; z-index: 1; left: 34%; width: 36%; aspect-ratio: 16 / 10; pointer-events: none; opacity: 0; transition: opacity .2s ease, top .25s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+.ix-pic { position: absolute; z-index: 1; left: 34%; width: 36%; pointer-events: none; opacity: 0; transition: opacity .2s ease, top .25s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
 .ix-pic.is-on { opacity: 1; }
-.ix-pic > img, .ix-pic > video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ix.has-pic .ix-row { text-shadow: 0 0 10px rgba(0,0,0,.28); }
+.ix-pic > img, .ix-pic > video { display: block; width: 100%; height: 100%; object-fit: contain; }   /* 比照正式版：照作品原本的比例完整顯示，不裁切 */
+/* 比照正式版：圖片上面再疊一層同樣的清單，只露出壓在圖片上的那一塊，文字顏色依圖片每一列的深淺換黑或白 */
+.ix-over { position: absolute; inset: 0; padding: inherit; z-index: 3; pointer-events: none; clip-path: inset(0 0 100% 0); }
+.ix-over .ix-row { transition: color .2s ease; }
 /* 直接嵌入正式版頁面的 App（關於我）：白底，藏掉正式版自己的導覽列 */
 .win.is-light { background: #FCFCFC; }
 .win.is-dark { background: #111; }
@@ -408,7 +410,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   .pdock img { margin: 0; cursor: pointer; position: relative; z-index: 1; }
   .home { position: absolute; z-index: 40; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); pointer-events: none; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: #111; transition: background .3s; }
   .ios.app-open:not(.is-light) .home { background: rgba(255,255,255,.9); }
-  .ios:not(.app-open) .home { opacity: 0; }   /* iOS 主畫面沒有底部橫條，打開 App 才有 */
+  .home { display: none !important; }   /* 不畫底部橫條（真的 iPhone 自己就有一條）；底部仍保留看不見的感應區，往上滑或點一下照樣回主畫面 */
   .home-hit { position: absolute; z-index: 41; left: 50%; bottom: 0; width: 200px; margin-left: -100px; height: calc(26px + env(safe-area-inset-bottom)); cursor: pointer; display: none; -webkit-tap-highlight-color: transparent; }   /* 只有橫條附近是感應區，其他地方照常捲動 */
   .ios.app-open .home-hit { display: block; touch-action: none; }
   /* 上滑回主畫面：App 縮成卡片時，後面的主畫面先模糊、稍微縮小；回到主畫面時再清楚、放大回原位 */
@@ -970,6 +972,34 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
       '<div class="ix-pic"></div>';
     host.appendChild(ix);
     const pic = ix.querySelector('.ix-pic'); let hot = null;
+    const over = document.createElement('div'); over.className = 'ix-over'; over.setAttribute('aria-hidden', 'true');
+    over.innerHTML = ix.querySelector('.ix-head').outerHTML + [...ix.querySelectorAll('.ix-row')].map(r => r.outerHTML).join('');
+    ix.appendChild(over);
+    const overRows = [...over.querySelectorAll('.ix-row')];
+    const smp = document.createElement('canvas'), sx = smp.getContext('2d', { willReadFrequently: true });
+    let followT = 0, vidT = 0;
+    // 文字顏色：每一列取圖片在這一列高度的平均亮度，亮的用黑字、暗的用白字（和正式版同一套算法）
+    function recolor() {
+      const m = pic.firstElementChild;
+      if (!hot || !m || !pic.classList.contains('is-on')) { over.style.clipPath = 'inset(0 0 100% 0)'; return; }
+      const pr = pic.getBoundingClientRect(), orr = over.getBoundingClientRect();
+      over.style.clipPath = `inset(${Math.max(0, pr.top - orr.top)}px ${Math.max(0, orr.right - pr.right)}px ${Math.max(0, orr.bottom - pr.bottom)}px ${Math.max(0, pr.left - orr.left)}px)`;
+      const w = 24, h = 64; smp.width = w; smp.height = h;
+      let d; try { sx.drawImage(m, 0, 0, w, h); d = sx.getImageData(0, 0, w, h).data; } catch (e) { return; }
+      overRows.forEach(r => {
+        const rr = r.getBoundingClientRect(), y0 = (rr.top - pr.top) / pr.height, y1 = (rr.bottom - pr.top) / pr.height;
+        if (y1 <= 0 || y0 >= 1) return;
+        const a = Math.max(0, Math.floor(y0 * h)), b = Math.min(h, Math.ceil(y1 * h)); let sum = 0, n = 0;
+        for (let y = a; y < b; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 20) continue; sum += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; n++; }
+        r.style.color = n && sum / n / 255 > .55 ? '#111111' : '#ffffff';
+      });
+    }
+    function follow() {   // 圖片移動（換列時會滑過去）的這一小段時間，裁切範圍跟著走
+      cancelAnimationFrame(followT); const t0 = performance.now();
+      const step = () => { recolor(); if (performance.now() - t0 < 380) followT = requestAnimationFrame(step); };
+      step();
+    }
+    addEventListener('resize', () => { if (ix.isConnected) recolor(); });
     function media(p) {
       const src = root(p.thumb || (p.videos && p.videos[0]) || '');
       if (!src) return null;
@@ -979,15 +1009,20 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
     function show(row) {
       if (hot === row) return;
       if (hot) hot.classList.remove('is-hot');
-      hot = row;
-      if (!row) { pic.classList.remove('is-on'); ix.classList.remove('has-pic'); return; }
+      overRows.forEach(r => r.classList.toggle('is-hot', !!row && r.dataset.k === row.dataset.k));
+      hot = row; clearInterval(vidT);
+      if (!row) { pic.classList.remove('is-on'); ix.classList.remove('has-pic'); recolor(); return; }
       row.classList.add('is-hot');
-      const m = media(items[+row.dataset.k]);
-      pic.replaceChildren(); if (m) pic.appendChild(m);
-      const h = pic.offsetHeight || ix.clientWidth * .36 * .625;
+      const it = items[+row.dataset.k], m = media(it);
+      pic.replaceChildren(); if (m) { pic.appendChild(m); m.addEventListener(m.tagName === 'VIDEO' ? 'loadeddata' : 'load', recolor); if (m.tagName === 'VIDEO') vidT = setInterval(() => { if (!ix.isConnected) clearInterval(vidT); else recolor(); }, 400); }
+      // 尺寸照作品比例（正式版的 --ar）：橫式以寬度為限、直式以高度為限，整張圖完整顯示
+      pic.style.width = ''; const ar = it.ar || 1.6, baseW = pic.offsetWidth || ix.clientWidth * .36;
+      const view = (ix.parentElement && ix.parentElement.clientHeight) || innerHeight, maxH = view * .62;
+      let w = baseW, h = w / ar; if (h > maxH) { h = maxH; w = h * ar; }
+      pic.style.width = Math.round(w) + 'px'; pic.style.height = Math.round(h) + 'px';
       const top = Math.max(40, Math.min(row.offsetTop + row.offsetHeight / 2 - h / 2, ix.scrollHeight - h - 20));
       pic.style.top = top + 'px';
-      pic.classList.add('is-on'); ix.classList.add('has-pic');
+      pic.classList.add('is-on'); ix.classList.add('has-pic'); follow();
     }
     ix.addEventListener('pointerover', e => { const r = e.target.closest('.ix-row'); if (r && e.pointerType === 'mouse') show(r); });
     ix.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(null); });
