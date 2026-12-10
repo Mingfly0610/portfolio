@@ -82,6 +82,7 @@
 <title>MingFly. 作品集｜MingFly OS</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <!-- 社群分享：描述放一個看不見的字元，LINE、FB 就不會顯示灰色小字（和正式版相同做法） -->
@@ -281,7 +282,7 @@ body.win-resizing iframe { pointer-events: none; }
 .ct canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
 .ct-in { position: relative; z-index: 1; }
 .ct h2 { margin: 0; font: 800 clamp(30px, 8.4cqw, 112px)/.95 'Syne', system-ui, sans-serif; letter-spacing: -.03em; }
-.ct h2 .w { color: #3B82F6; display: inline-block; min-width: 4.9em; text-align: left; white-space: nowrap; }   /* 寬度由程式固定成最長的字 */
+.ct h2 .w { color: #3B82F6; display: inline-block; min-width: 4.9em; text-align: center; white-space: nowrap; }   /* 寬度由程式固定成最長的字 */
 .ct p { margin: 26px 0 0; font-size: 17px; }
 .ct-mail { display: inline-flex; margin-top: 40px; color: #fff; transition: color .2s, transform .3s cubic-bezier(.34,1.56,.64,1); }
 .ct-mail:hover { color: #3B82F6; transform: translateY(-4px); }
@@ -422,6 +423,16 @@ body.win-resizing iframe { pointer-events: none; }
   .home { display: none !important; }   /* 不畫底部橫條（真的 iPhone 自己就有一條）；底部仍保留看不見的感應區，往上滑或點一下照樣回主畫面 */
   .home-hit { position: absolute; z-index: 41; left: 50%; bottom: 0; width: 200px; margin-left: -100px; height: calc(26px + env(safe-area-inset-bottom)); cursor: pointer; display: none; -webkit-tap-highlight-color: transparent; }   /* 只有橫條附近是感應區，其他地方照常捲動 */
   .ios.app-open .home-hit { display: block; touch-action: none; }
+  /* 多工切換畫面：最近開過的 App 排成卡片，左右滑看、點一下打開、往上滑關掉 */
+  .switcher { position: absolute; inset: 0; z-index: 45; display: none; opacity: 0; transition: opacity .25s ease; }
+  .switcher.on { display: block; } .switcher.show { opacity: 1; }
+  .sw-track { position: absolute; inset: 0; display: flex; align-items: center; gap: 18px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; -webkit-overflow-scrolling: touch; }
+  .sw-track::-webkit-scrollbar { display: none; }
+  .sw-card { flex: 0 0 auto; position: relative; scroll-snap-align: center; transition: transform .32s cubic-bezier(.2,.9,.25,1), opacity .32s ease; }
+  .sw-shot { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; pointer-events: none; box-shadow: 0 18px 50px rgba(0,0,0,.45); background: #3B82F6; }
+  .sw-lab { position: absolute; left: 2px; bottom: calc(100% + 10px); display: flex; align-items: center; gap: 8px; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .sw-lab img { width: 26px; height: 26px; border-radius: 7px; }
+  .sw-empty { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: rgba(255,255,255,.7); font-size: 14px; }
   /* 上滑回主畫面：App 縮成卡片時，後面的主畫面先模糊、稍微縮小；回到主畫面時再清楚、放大回原位 */
   .grid, .pdock { transition: filter .38s ease, opacity .38s ease, transform .45s cubic-bezier(.2,.9,.25,1); }
   .ios.swipe .grid, .ios.swipe .pdock { filter: blur(8px); opacity: .55; transform: scale(.94); }
@@ -1498,15 +1509,89 @@ body.win-resizing iframe { pointer-events: none; }
     sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.style.borderRadius = ''; sheet.offsetWidth;
     sheet.style.transition = ''; sheet.classList.add('is-open'); sheet.style.transform = 'none'; ios.classList.add('app-open');
   }
-  function closeApp(fromHistory) {
+  function closeApp(fromHistory, mode) {
     if (!fromHistory && depth > 0) { goLevel(0, false); depth = 0; backs = []; lensAt.length = 1; }
+    if (sheet.classList.contains('is-open') && curApp) remember(curApp);   // 留一張畫面給多工切換用
     sc.querySelectorAll('video').forEach(v => v.pause());   // 回主畫面時影片停下（開了聲音也不會繼續響）
     sc.querySelectorAll('iframe').forEach(f => f.remove());   // 試玩程式一起關掉
     if (!sheet.classList.contains('is-open')) return;
     sheet.classList.remove('is-open'); ios.classList.remove('app-open');
-    flyHome();
+    // 從左邊緣滑回（瀏覽器自己已經有滑動動畫）或進多工切換：直接收起，不再播縮回圖示的動畫
+    if (fromHistory || mode === 'switch') { sheet.style.transition = 'none'; sheet.style.opacity = '0'; sheet.style.transform = iconTransform(fromEl && fromEl.isConnected ? fromEl : ios); }
+    else flyHome();
   }
   ios.addEventListener('click', e => { const t = e.target.closest('[data-app]'); if (t && !ios.classList.contains('app-open')) openApp(t.dataset.app, t.tagName === 'IMG' ? t : t.querySelector('img')); });
+  // =================== 多工切換畫面 ===================
+  const recents = [];   // 最近開過的 App（舊→新）：{ id, shot, top }
+  function snapShot() {   // 把目前的 App 畫面複製一份（影片、畫布換成當下的畫面，試玩程式拿掉）
+    const c = sheet.cloneNode(true);
+    c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    const ov = sheet.querySelectorAll('video, canvas'), cv = c.querySelectorAll('video, canvas');
+    ov.forEach((o, i) => { const n = cv[i]; if (!n) return; const k = document.createElement('canvas');
+      const w = o.videoWidth || o.width || 16, h = o.videoHeight || o.height || 9; k.width = w; k.height = h;
+      try { k.getContext('2d').drawImage(o, 0, 0, w, h); } catch (e) {}
+      k.className = o.className; k.style.cssText = o.style.cssText; if (o.tagName === 'CANVAS') { k.style.width = o.offsetWidth + 'px'; k.style.height = o.offsetHeight + 'px'; } n.replaceWith(k); });
+    c.querySelectorAll('iframe').forEach(n => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;background:#fff'; n.replaceWith(d); });
+    c.style.cssText = `position:absolute;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;transform:none;opacity:1;transition:none;border-radius:0;pointer-events:none`;
+    return c;
+  }
+  function remember(id) {
+    const i = recents.findIndex(r => r.id === id); if (i >= 0) recents.splice(i, 1);
+    recents.push({ id, shot: snapShot(), top: sc.scrollTop }); if (recents.length > 8) recents.shift();
+  }
+  const sw = document.createElement('div'); sw.className = 'switcher'; sw.innerHTML = '<div class="sw-track"></div>'; ios.appendChild(sw);
+  const track = sw.firstElementChild;
+  const homeIcon = id => ios.querySelector(`.grid [data-app="${id}"] img, .pdock [data-app="${id}"] img`);
+  function enterSwitcher() {
+    const from = sheet.getBoundingClientRect();
+    closeApp(false, 'switch');
+    const W = innerWidth, H = innerHeight, k = .64, cw = W * k, ch = H * k;
+    track.innerHTML = ''; track.style.padding = `0 ${(W - cw) / 2}px`;
+    if (!recents.length) { exitSwitcher(); return; }
+    recents.forEach(r => {
+      const a = APPS[r.id], card = document.createElement('div'); card.className = 'sw-card'; card.dataset.id = r.id;
+      card.style.width = cw + 'px'; card.style.height = ch + 'px';
+      card.innerHTML = `<div class="sw-lab"><img src="${a.icon}" alt="">${a.name}</div><div class="sw-shot" style="width:${W}px;height:${H}px;transform:scale(${k});border-radius:${W * .1543}px"></div>`;
+      card.querySelector('.sw-shot').appendChild(r.shot); track.appendChild(card);
+      const sc2 = r.shot.querySelector('.scroll'); if (sc2) sc2.scrollTop = r.top;
+    });
+    sw.classList.add('on'); ios.classList.add('swipe'); track.scrollLeft = track.scrollWidth;
+    // 最新的那張卡從手指放開的位置接過去
+    const last = track.lastElementChild, to = last.getBoundingClientRect(), f = from.width / to.width;
+    last.style.transition = 'none'; last.style.transformOrigin = '0 0'; last.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${f})`; last.offsetWidth;
+    last.style.transition = ''; last.style.transform = '';
+    requestAnimationFrame(() => sw.classList.add('show'));
+  }
+  function exitSwitcher() {
+    sw.classList.remove('show'); ios.classList.remove('swipe');
+    setTimeout(() => { if (!sw.classList.contains('show')) { sw.classList.remove('on'); track.innerHTML = ''; } }, 260);
+  }
+  // 卡片：點一下打開、往上滑關掉；點空白處回主畫面
+  let cd = null;
+  track.addEventListener('pointerdown', e => { const c = e.target.closest('.sw-card'); cd = c ? { c, x: e.clientX, y: e.clientY, dy: 0, moved: false } : { c: null, x: e.clientX, y: e.clientY }; });
+  track.addEventListener('pointermove', e => {
+    if (!cd || !cd.c) return; const dx = e.clientX - cd.x, dy = e.clientY - cd.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) cd.moved = true;
+    if (dy < 0 && Math.abs(dy) > Math.abs(dx)) { cd.dy = dy; cd.c.style.transition = 'none'; cd.c.style.transform = `translateY(${dy}px)`; }
+  });
+  track.addEventListener('pointercancel', () => { if (cd && cd.c) { cd.c.style.transition = ''; cd.c.style.transform = ''; } cd = null; });
+  track.addEventListener('pointerup', () => {
+    const d = cd; cd = null; if (!d) return;
+    if (!d.c) { if (!d.moved) exitSwitcher(); return; }
+    const c = d.c; c.style.transition = '';
+    if (d.dy < -90) {   // 往上滑：關掉這個 App
+      c.style.transform = `translateY(${-innerHeight}px)`; c.style.opacity = '0';
+      const i = recents.findIndex(r => r.id === c.dataset.id); if (i >= 0) recents.splice(i, 1);
+      setTimeout(() => { c.remove(); if (!track.querySelector('.sw-card')) exitSwitcher(); }, 300);
+      return;
+    }
+    c.style.transform = '';
+    if (!d.moved) {   // 點一下：從卡片放大打開
+      const id = c.dataset.id, shot = c.querySelector('.sw-shot');
+      openApp(id, shot); fromEl = homeIcon(id); exitSwitcher();
+    }
+  });
+
   // =================== 上滑回主畫面（iOS 手勢）===================
   // 手指往上拉：App 縮成圓角卡片跟著手指走；放開後拉得夠遠（或甩得夠快）就縮進原本的 App 圖示回到主畫面，不夠就彈回去
   const SCR_R = () => innerWidth * 0.1543;   // 螢幕圓角（iPhone 16 Pro）
@@ -1526,18 +1611,21 @@ body.win-resizing iframe { pointer-events: none; }
     const s = Math.max(.32, 1 - dy / (H * .9)), cx = W / 2 + dx * .55, cy = H / 2 - dy * .35;
     const rad = Math.min(1, dy / 30) * SCR_R();
     sheet.style.transform = cardT(s, cx, cy); sheet.style.borderRadius = (rad / s) + 'px';
-    drag.dy = dy; const t = performance.now(); drag.v = (drag.py - e.clientY) / Math.max(1, t - drag.pt); drag.py = e.clientY; drag.pt = t;
+    const t = performance.now(); if (Math.abs(dy - drag.dy) > 4 || Math.abs(dx - (drag.dx || 0)) > 4) { drag.moveT = t; drag.dx = dx; drag.dy = dy; }
+    drag.v = (drag.py - e.clientY) / Math.max(1, t - drag.pt); drag.py = e.clientY; drag.pt = t;
   }
   hh.addEventListener('pointerdown', e => {
     if (!sheet.classList.contains('is-open')) return;
-    drag = { y0: e.clientY, x0: e.clientX, py: e.clientY, pt: performance.now(), t0: performance.now(), dy: 0, v: 0 };
+    drag = { y0: e.clientY, x0: e.clientX, py: e.clientY, pt: performance.now(), t0: performance.now(), moveT: performance.now(), dy: 0, dx: 0, v: 0 };
     sheet.style.transition = 'none'; sheet.classList.add('is-drag'); ios.classList.add('swipe');
     try { hh.setPointerCapture(e.pointerId); } catch (_) {}
   });
   hh.addEventListener('pointermove', e => { if (drag) dragPose(e); });
   function swipeEnd(cancel) {
     if (!drag) return; const d = drag; drag = null; sheet.classList.remove('is-drag'); ios.classList.remove('swipe');
-    const tap = d.dy < 8 && performance.now() - d.t0 < 400;
+    const tap = d.dy < 8 && performance.now() - d.t0 < 400, held = performance.now() - d.moveT;
+    // 拉到中間停住再放開：進多工切換畫面（比照 iOS）；一路往上拉或甩：回主畫面
+    if (!cancel && d.dy > 70 && d.dy < innerHeight * .62 && held > 160) { enterSwitcher(); return; }
     if (!cancel && (tap || d.dy > 90 || d.v > .45)) { closeApp(); return; }   // 點一下、拉得夠遠、或往上甩：回主畫面
     sheet.style.transition = 'transform .38s cubic-bezier(.2,.9,.25,1), border-radius .38s'; sheet.style.transform = 'none'; sheet.style.borderRadius = '0px';   // 不夠：彈回去
   }
