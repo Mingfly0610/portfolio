@@ -282,7 +282,7 @@ body.win-resizing iframe { pointer-events: none; }
 .ct canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
 .ct-in { position: relative; z-index: 1; }
 .ct h2 { margin: 0; font: 800 clamp(30px, 8.4cqw, 112px)/.95 'Syne', system-ui, sans-serif; letter-spacing: -.03em; }
-.ct h2 .w { color: #3B82F6; display: inline-block; min-width: 4.9em; text-align: center; white-space: nowrap; }   /* 寬度由程式固定成最長的字 */
+.ct h2 .w { color: #3B82F6; display: inline-flex; justify-content: center; min-width: 4.9em; text-align: center; white-space: nowrap; }   /* flex 置中：亂碼解碼時字比框寬，也是左右對稱超出，不會偏向一邊 */   /* 寬度由程式固定成最長的字 */
 .ct p { margin: 26px 0 0; font-size: 17px; }
 .ct-mail { display: inline-flex; margin-top: 40px; color: #fff; transition: color .2s, transform .3s cubic-bezier(.34,1.56,.64,1); }
 .ct-mail:hover { color: #3B82F6; transform: translateY(-4px); }
@@ -887,7 +887,7 @@ body.win-resizing iframe { pointer-events: none; }
     // 藍色形容詞的寬度固定成最長的那個字：亂碼解碼時字寬不會一直變，標題不會忽然多一行、少一行（視窗放大時的閃爍）
     const fixW = () => { const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit'; w.parentElement.appendChild(m);
       const fs = parseFloat(getComputedStyle(w).fontSize) || 1; let mx = 0;
-      CONTACT_WORDS.concat(CONTACT_WORDS.map(x => '@'.repeat(x.length))).forEach(x => { m.textContent = x; mx = Math.max(mx, m.getBoundingClientRect().width); });
+      CONTACT_WORDS.forEach(x => { m.textContent = x; mx = Math.max(mx, m.offsetWidth); });   // offsetWidth 不受視窗開啟縮放動畫影響（getBoundingClientRect 會被縮小，導致寬度被算錯、藍字偏一邊）
       m.remove(); w.style.width = (mx / fs + .05).toFixed(3) + 'em'; };
     fixW(); if (document.fonts) document.fonts.ready.then(fixW);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1369,6 +1369,17 @@ body.win-resizing iframe { pointer-events: none; }
   lp.addEventListener('click', e => { const a = e.target.closest('.lp-app'); if (e.target === lpSearch) return; launchpad(false); if (a) setTimeout(() => openWin(a.dataset.app), 120); });
   lpSearch.addEventListener('input', () => { const q = lpSearch.value.trim().toLowerCase(); lpGrid.querySelectorAll('.lp-app').forEach(x => x.classList.toggle('is-hidden', !!q && !APPS[x.dataset.app].name.toLowerCase().includes(q))); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && lp.classList.contains('is-on')) launchpad(false); });
+  // 按 F 進入全螢幕（再按一次 F 也可以退出），Esc 由瀏覽器負責退出全螢幕。打字時、按著 Ctrl／Cmd／Alt（例如 Cmd+F 搜尋）不觸發
+  addEventListener('keydown', e => {
+    if ((e.key !== 'f' && e.key !== 'F') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const de = document.documentElement, on = document.fullscreenElement || document.webkitFullscreenElement;
+    e.preventDefault();
+    try {
+      if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+    } catch (_) {}
+  });
   // Dock 拖曳排序：按住圖示左右拖，只能在 Dock 裡移動（可以跨過分隔線）；旁邊的圖示會滑開讓位
   let dd = null, eatClick = false;
   function tidySep() {   // 分隔線跑到最左或最右（某一區被拖空）就先藏起來
@@ -1942,6 +1953,22 @@ const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.2,0.
 const KB_CAM=new THREE.Vector3(0,2.15,4.45), KB_TGT=new THREE.Vector3(0,0.55,-0.4);
 const camA=new THREE.Vector3(), tgtA=new THREE.Vector3(), c=new THREE.Vector3(), n=new THREE.Vector3(), camB=new THREE.Vector3(), tg=new THREE.Vector3();
 const lerp=THREE.MathUtils.lerp;
+const _lb=new THREE.Box3(), _lc=Array.from({length:8},()=>new THREE.Vector3()), _la=new THREE.Vector3(), _lt=new THREE.Vector3(), _lp=new THREE.Vector3();
+// 鏡頭靠近鍵盤的程度 f（0＝完整視角，1＝最靠近）：回傳「上蓋四周仍完全在畫面內」的最大 f（上下左右各留一點邊）
+function lidFits(f){
+  _la.copy(camA).lerp(KB_CAM,f); _lt.copy(tgtA).lerp(KB_TGT,f);
+  const k=Math.max(1,1.55/cam.aspect); if(k>1) _la.sub(_lt).multiplyScalar(k).add(_lt);
+  cam.position.copy(_la); cam.lookAt(_lt); cam.updateMatrixWorld(true);
+  for(const q of _lc){ _lp.copy(q).project(cam); if(Math.abs(_lp.y)>0.9||Math.abs(_lp.x)>0.94) return false; }
+  return true;
+}
+function kbFitMax(){
+  scene.updateMatrixWorld(true); _lb.setFromObject(lid); const a=_lb.min, b=_lb.max;
+  let i=0; for(const x of [a.x,b.x]) for(const y of [a.y,b.y]) for(const z of [a.z,b.z]) _lc[i++].set(x,y,z);
+  if(lidFits(1)) return 1; let lo=0, hi=1;
+  for(let n=0;n<10;n++){ const m=(lo+hi)/2; if(lidFits(m)) lo=m; else hi=m; }
+  return lo;
+}
 function pose(v,zoom,focus=0){
   state.v=v; state.zoom=zoom; fitHole(zoom);
   hinge.rotation.x=-v*112*Math.PI/180;
@@ -1950,7 +1977,7 @@ function pose(v,zoom,focus=0){
   scrM.color.setScalar(0.1+0.72*g+0.18*zoom); holeM.opacity=Math.max(0,1-Math.min(1,0.1+0.72*g+0.18*zoom));
   bloom.enabled=false;   // 光暈後製會把螢幕的透明洞蓋掉：關閉   // 沒有光暈時跳過這道後製
   camA.set(0,lerp(4.6,1.55,v),lerp(3.0,5.4,v)); tgtA.set(0,lerp(0,0.62,v),lerp(0.1,-0.5,v));
-  if(focus>0){ const f=ease(focus); camA.lerp(KB_CAM,f); tgtA.lerp(KB_TGT,f); }   // 停在全開時，鏡頭往鍵盤靠近一點
+  if(focus>0){ const f=Math.min(ease(focus),kbFitMax()); camA.lerp(KB_CAM,f); tgtA.lerp(KB_TGT,f); }   // 停在全開時，鏡頭往鍵盤靠近一點；但螢幕（整個上蓋）一定要留在畫面內，靠不了那麼近就少靠一點
   const k=Math.max(1,1.55/cam.aspect); if(k>1) camA.sub(tgtA).multiplyScalar(k).add(tgtA); scene.fog.density=0.075/k;   // 直式螢幕：鏡頭拉遠，讓整台筆電放得進畫面
   if(zoom>0){
     scene.updateMatrixWorld(true);
