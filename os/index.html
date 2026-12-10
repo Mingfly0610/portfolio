@@ -1383,7 +1383,7 @@ body.win-resizing iframe { pointer-events: none; }
     el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${f.name}</div></div><div class="body">${f.vid ? `<video src="${src}" controls autoplay playsinline></video>` : `<img src="${src}" alt="">`}</div>`;
     document.body.appendChild(el);
     const w = wins[id] = { id, el, min: false, zoom: null };
-    front(w); genie(el, id, false);
+    front(w); genie(el, id, false); addResize(el, w);   // 圖片／影片視窗也能拉邊緣調整大小
     el.addEventListener('pointerdown', () => front(w));
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
@@ -2563,12 +2563,13 @@ draw(0);
     const icon=info.querySelector('img'), ver=info.querySelector('.ver'); if(!icon||!ver) return;
     const txt=ver.textContent; let n=0,t=0,tm=0;
     icon.style.cursor='pointer'; icon.style.userSelect='none'; icon.style.webkitTapHighlightColor='transparent'; icon.setAttribute('draggable','false');
-    const TIP='這裡藏了點東西'; let tipEl=null;
-    let quietUntil=0;
-    function showTip(){ if(performance.now()<quietUntil||!matchMedia('(hover:hover)').matches) return; hideTip(); const r=icon.getBoundingClientRect();
-      tipEl=glassTip(TIP); document.body.appendChild(tipEl); tipEl.style.left=(r.left+r.width/2)+'px'; tipEl.style.top=(r.top-6)+'px'; requestAnimationFrame(()=>tipEl&&tipEl.classList.add('on')); icon.style.transform='translateY(-6px)'; }
-    function hideTip(){ if(tipEl){ const t=tipEl; tipEl=null; t.classList.remove('on'); setTimeout(()=>t.remove(),200);} icon.style.transform=''; }
-    icon.style.transition='transform .25s cubic-bezier(.2,.8,.3,1)';
+    let quietUntil=0;   // 滑鼠靠近 logo：沒有文字，只讓圖標由深色漸變成品牌藍
+    const wrap=document.createElement('span'); wrap.style.cssText='display:block;position:relative;width:112px;height:112px;margin:0 auto';
+    icon.parentNode.insertBefore(wrap,icon); wrap.appendChild(icon);
+    const blue=document.createElement('img'); blue.src='icons/mingfly-blue.svg'; blue.alt=''; blue.draggable=false;
+    blue.style.cssText='position:absolute;left:0;top:0;width:112px;height:112px;opacity:0;pointer-events:none;filter:none;transition:opacity .28s ease'; wrap.appendChild(blue);
+    function showTip(){ if(performance.now()<quietUntil||!matchMedia('(hover:hover)').matches) return; blue.style.opacity='1'; }
+    function hideTip(){ blue.style.opacity='0'; }
     icon.addEventListener('mouseenter',showTip); icon.addEventListener('mouseleave',hideTip);
     icon.addEventListener('click',()=>{
       icon.animate([{transform:'scale(1)'},{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:160,easing:'ease-out'});
