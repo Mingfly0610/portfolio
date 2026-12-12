@@ -3002,6 +3002,11 @@ html.mf-bl .win.is-glass.g2, html.mf-bl #launchpad .lp-panel { -webkit-backdrop-
 html.mf-bl .menubar { -webkit-backdrop-filter: blur(var(--mf-blur)) saturate(1.9); backdrop-filter: blur(var(--mf-blur)) saturate(1.9); }
 html.mf-op .win.is-glass.g2, html.mf-op #launchpad .lp-panel { background: linear-gradient(165deg, rgba(248,250,254,var(--mf-op)), rgba(236,240,250,var(--mf-op))); }
 html.mf-op[data-theme=dark] .win.is-glass.g2, html.mf-op[data-theme=dark] #launchpad .lp-panel { background: linear-gradient(165deg, rgba(44,47,60,var(--mf-op)), rgba(30,32,44,var(--mf-op))); }
+/* Dock（.lg）也跟著設定的「玻璃濃度／模糊」：預設值（濃度55、模糊30）時與原本的 Dock 完全一樣 */
+html.mf-op .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .2 / .55)); }
+html.mf-op[data-theme=dark] .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .1 / .55)); }
+html.mf-bl .dock.lg { -webkit-backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
+html.mf-bl.lg-refract .dock.lg { -webkit-backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
 html[data-rf=off] { --lg-filter: blur(0px); }
 html[data-rf=off] .lg, html[data-rf=off] .g2 { --lg-filter: blur(0px) !important; --g-rf: blur(0px) !important; }
 /* Dock：大小、自動隱藏 */
