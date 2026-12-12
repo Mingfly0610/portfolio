@@ -523,6 +523,10 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 .egg-o.pop{opacity:0;pointer-events:none}.egg-o.pop img{transform:scale(1.5)}
 .sysinfo .ver{cursor:default;user-select:none;-webkit-user-select:none}
 </style>
+<style id="dark-plgo-css">
+/* 深色模式：視窗內容整層反相，試玩標籤（▶ 試玩）預設白字會變黑，先寫成黑字，反相後才是白字 */
+html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go.g2{color:#000!important;text-shadow:0 1px 2px rgba(255,255,255,.35)!important}
+</style>
 </head>
 <body>
 <canvas id="wall" aria-hidden="true"></canvas>
@@ -2654,7 +2658,10 @@ draw(0);
     const gone=o=>{ o.el.remove(); const i=objs.indexOf(o); if(i>=0) objs.splice(i,1); if(!objs.length&&active===A){ active=null; cancelAnimationFrame(A.raf); } };
     function pop(o){ if(o.dead) return; o.dead=true; o.el.classList.add('pop'); setTimeout(()=>gone(o),280); }
     const trashEl=()=>PHONE.matches?null:document.querySelector('.dock [data-app="trash"] img');   // 手機沒有垃圾桶
-    const overTrash=o=>{ const t=trashEl(); if(!t) return null; const r=t.getBoundingClientRect(), cx=o.x+S/2, cy=o.y+S/2, pad=14; return (cx>r.left-pad&&cx<r.right+pad&&cy>r.top-pad&&cy<r.bottom+pad)?r:null; };
+    const overTrash=o=>{ const t=trashEl(); if(!t) return null; const r=t.getBoundingClientRect(), it=t.closest('[data-app]')||t, ir=it.getBoundingClientRect(), dk=document.querySelector('.dock').getBoundingClientRect(), pad=26,
+      L=Math.min(r.left,ir.left)-pad, Rr=Math.max(r.right,ir.right)+pad, T=Math.min(r.top,ir.top,dk.top)-pad-30, B=Math.max(r.bottom,ir.bottom,dk.bottom)+pad, cx=o.x+S/2, cy=o.y+S/2, bx=o.x+S/2, by=o.y+S;
+      /* 物件中心、物件底緣中點、游標任一個進入（放寬後的）垃圾桶範圍就算丟進去；Dock 放大／位移中也穩定 */
+      const inb=(x,y)=>x>L&&x<Rr&&y>T&&y<B; return (inb(cx,cy)||inb(bx,by)||(o.px!=null&&inb(o.px,o.py)))?r:null; };
     const glow=on=>{ const t=trashEl(); if(t) t.classList.toggle('egg-over',on); };
     function sink(o,r){ if(o.dead) return; o.dead=true; glow(false); o.drag=false; if(window.__TRASH){ window.__TRASH.push({kind:'egg',src:o.src}); window.__trashChanged&&window.__trashChanged(); } const tx=r.left+r.width/2-S/2, ty=r.top+r.height/2-S/2;
       o.el.style.transition='transform .34s cubic-bezier(.5,0,.75,.35),opacity .34s ease-in'; o.el.style.transform='translate('+tx+'px,'+ty+'px) scale(.08) rotate('+(o.rot+120)+'deg)'; o.el.style.opacity='0'; setTimeout(()=>gone(o),360); }
@@ -2669,8 +2676,8 @@ draw(0);
     });
     function bind(o){
       let dx=0,dy=0,moved=0,sx=0,sy=0,hist=[];
-      o.el.addEventListener('pointerdown',e=>{ if(e.button) return; o.drag=true; o.el.classList.add('is-drag'); o.el.setPointerCapture(e.pointerId); dx=e.clientX-o.x; dy=e.clientY-o.y; sx=e.clientX; sy=e.clientY; moved=0; hist=[[performance.now(),e.clientX,e.clientY]]; o.vx=o.vy=0; A.idle=performance.now(); });
-      o.el.addEventListener('pointermove',e=>{ if(!o.drag) return; moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy)); o.x=Math.max(0,Math.min(innerWidth-S,e.clientX-dx)); o.y=Math.max(30,Math.min(innerHeight-S,e.clientY-dy)); glow(!!overTrash(o)); hist.push([performance.now(),e.clientX,e.clientY]); if(hist.length>5) hist.shift(); });
+      o.el.addEventListener('pointerdown',e=>{ if(e.button) return; o.drag=true; o.el.classList.add('is-drag'); o.el.setPointerCapture(e.pointerId); dx=e.clientX-o.x; dy=e.clientY-o.y; sx=e.clientX; sy=e.clientY; o.px=e.clientX; o.py=e.clientY; moved=0; hist=[[performance.now(),e.clientX,e.clientY]]; o.vx=o.vy=0; A.idle=performance.now(); });
+      o.el.addEventListener('pointermove',e=>{ if(!o.drag) return; o.px=e.clientX; o.py=e.clientY; moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy)); o.x=Math.max(0,Math.min(innerWidth-S,e.clientX-dx)); o.y=Math.max(30,Math.min(innerHeight-S,e.clientY-dy)); glow(!!overTrash(o)); hist.push([performance.now(),e.clientX,e.clientY]); if(hist.length>5) hist.shift(); });
       const up=()=>{ if(!o.drag) return; o.drag=false; o.el.classList.remove('is-drag'); A.idle=performance.now(); glow(false);
         const tr=overTrash(o); if(tr){ sink(o,tr); return; }
         if(moved<6) return;   // 單純點一下：不做任何事
