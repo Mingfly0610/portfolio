@@ -505,7 +505,7 @@ body.win-resizing iframe { pointer-events: none; }
 <div class="slogan">Crafting<em>delightful</em>digital<br>experiences.</div>
 <div id="desk-files"></div>
 <div class="dock lg" id="dock"></div>
-<div id="launchpad"><input class="lp-search" type="search" placeholder="搜尋"><div class="lp-grid"></div></div>
+<div id="launchpad"><div class="lp-panel"></div><input class="lp-search" type="search" placeholder="搜尋"><div class="lp-grid"></div></div>
 
 <!-- ===== 手機 ===== -->
 <div class="ios" id="ios">
@@ -1071,8 +1071,10 @@ body.win-resizing iframe { pointer-events: none; }
   function ascii(cv) {
     const ctx = cv.getContext('2d'), CH = ' .-:;+=%'.split(''); let t = 0;
     function draw() {
-      const r = cv.getBoundingClientRect(); if (!r.width) return;
-      const d = devicePixelRatio || 1; if (cv.width !== Math.round(r.width * d)) { cv.width = r.width * d; cv.height = r.height * d; }
+      // 內容比視窗長（例如專案清單）時，背景要跟著延伸到整個可滾動高度，往下滑才不會斷掉
+      const par = cv.parentNode; cv.style.height = '0px'; const H = Math.max(par.clientHeight, par.scrollHeight); cv.style.height = H + 'px';
+      const r = { width: cv.getBoundingClientRect().width, height: H }; if (!r.width) return;
+      const d = devicePixelRatio || 1; if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(H * d); }
       ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
       ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.textAlign = 'center';
       for (let x = 15; x < r.width; x += 30) for (let y = 18; y < r.height; y += 30) {
@@ -1843,7 +1845,7 @@ body.win-resizing iframe { pointer-events: none; }
     el.style.setProperty('--lg-filter', `url(#${id})`);
     items.push(it);
     // 光澤跟著游標
-    el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(); el.style.setProperty('--lg-x', (e.clientX - b.left) + 'px'); el.style.setProperty('--lg-y', (e.clientY - b.top) + 'px'); el.style.setProperty('--lg-o', '1'); });
+    el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(); el.style.setProperty('--lg-x', (e.clientX - b.left) + 'px'); el.style.setProperty('--lg-y', (e.clientY - b.top) + 'px'); });
     el.addEventListener('pointerleave', () => { el.style.removeProperty('--lg-x'); el.style.removeProperty('--lg-y'); el.style.removeProperty('--lg-o'); });
   });
   function buildAll() { items.forEach(it => it.build()); }
@@ -2751,6 +2753,20 @@ draw(0);
 })();
 </script>
 
+<style id="lp-glass-css">
+/* 所有 App（Launchpad）：不滿版，改成置中的液態玻璃面板（左右約 9%、上緣約 7.5%、下緣停在 Dock 上方） */
+#launchpad{background:rgba(24,28,44,.05);-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:calc(7.5vh + 26px)}
+#launchpad .lp-panel{position:absolute;z-index:-1;left:0;right:0;margin:0 auto;width:min(960px,82%);top:7.5%;bottom:104px;border-radius:34px;
+  background:radial-gradient(420px 260px at var(--g-x,30%) var(--g-y,0%),rgba(255,255,255,calc(.0*var(--g-o,0))),rgba(255,255,255,0) 70%),linear-gradient(165deg,rgba(255,255,255,.6),rgba(236,240,250,.38) 55%,rgba(244,246,252,.48));
+  -webkit-backdrop-filter:var(--g-rf,none) blur(30px) saturate(1.9) brightness(1.06);backdrop-filter:var(--g-rf,none) blur(30px) saturate(1.9) brightness(1.06);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -14px 28px rgba(255,255,255,.35),inset 0 0 40px rgba(255,255,255,.28),0 24px 70px rgba(10,20,50,.22),0 4px 14px rgba(10,20,50,.1);
+  transform:scale(.965);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+#launchpad.is-on .lp-panel{transform:none}
+</style>
+<style id="egg-layer-css">
+/* 電腦版：彩蛋物件放在視窗、Dock 底下（視窗 z-index 從 100 起算），只壓在桌面上；手機版維持原本最上層 */
+@media (min-width: 701px) and (hover: hover) { #egg { z-index: 50; } }
+</style>
 <!-- ===== 液態玻璃 新版（視窗、導航列、按鈕、搜尋框）===== -->
 <style id="glass2-css">
 .g2{--g-x:30%;--g-y:0%;--g-o:.0}
@@ -2787,12 +2803,11 @@ draw(0);
 /* 所有 App：搜尋框改玻璃，整片背景更通透 */
 #launchpad .lp-search.g2{background-color:rgba(255,255,255,.4);-webkit-backdrop-filter:var(--g-rf,none) blur(10px) saturate(2) brightness(1.08);backdrop-filter:var(--g-rf,none) blur(10px) saturate(2) brightness(1.08);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.7),inset 0 0 14px rgba(255,255,255,.3),inset 0 -8px 12px -8px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.06),0 10px 24px -10px rgba(17,24,39,.3)}
-#launchpad{-webkit-backdrop-filter:blur(40px) saturate(1.9) brightness(1.04);backdrop-filter:blur(40px) saturate(1.9) brightness(1.04)}
 </style>
 <script id="glass2-js">
 (function(){
   const CH=/Chrome\/|Edg\//.test(navigator.userAgent)&&!/OPR\//.test(navigator.userAgent), NS='http://www.w3.org/2000/svg';
-  const SEL='.win.is-glass, .sheet-nav, .pl-go, .pd-btn, #launchpad .lp-search';
+  const SEL='.win.is-glass, .sheet-nav, .pl-go, .pd-btn, #launchpad .lp-search, #launchpad .lp-panel';
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.style.position='absolute';document.body.appendChild(svg);
   function map(w,h,r,bez){const S=2,W=Math.max(2,Math.round(w/S)),H=Math.max(2,Math.round(h/S)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),D=im.data,rr=Math.min(r/S,Math.min(W,H)/2),b=bez/S;
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=i+.5,py=j+.5,qx=Math.max(rr,Math.min(W-rr,px)),qy=Math.max(rr,Math.min(H-rr,py)),vx=px-qx,vy=py-qy,vl=Math.hypot(vx,vy);let nx,ny,dist;
@@ -2802,11 +2817,11 @@ draw(0);
   let n=0;const done=new WeakSet();
   function setup(el){
     if(done.has(el))return;done.add(el);el.classList.add('g2');
-    el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();el.style.setProperty('--g-x',(e.clientX-b.left)+'px');el.style.setProperty('--g-y',(e.clientY-b.top)+'px');el.style.setProperty('--g-o','1')});
+    el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();el.style.setProperty('--g-x',(e.clientX-b.left)+'px');el.style.setProperty('--g-y',(e.clientY-b.top)+'px')});
     el.addEventListener('pointerleave',()=>{el.style.setProperty('--g-o','0')});
     if(!CH)return;
     const id='g2f'+(++n),f=document.createElementNS(NS,'filter');f.setAttribute('id',id);f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');f.setAttribute('color-interpolation-filters','sRGB');
-    const sc=el.matches('.sheet-nav')?22:el.matches('.pl-go, .pd-btn')?26:el.matches('.lp-search')?30:44;
+    const sc=el.matches('.sheet-nav')?22:el.matches('.pl-go, .pd-btn')?26:el.matches('.lp-search')?30:el.matches('.lp-panel')?40:44;
     f.innerHTML='<feImage result="m" preserveAspectRatio="none" x="0" y="0"/><feDisplacementMap in="SourceGraphic" in2="m" scale="'+sc+'" xChannelSelector="R" yChannelSelector="G"/>';svg.appendChild(f);
     const img=f.querySelector('feImage');let lw=0,lh=0,t=0;
     const build=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||18;
