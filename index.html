@@ -257,10 +257,10 @@ body.win-resizing iframe { pointer-events: none; }
 .ab-photo { position: absolute; left: 0; top: 0; width: var(--pw); height: calc(var(--pw) * 1.25); overflow: hidden; background: #f3f4f6; cursor: crosshair; }
 .ab-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; user-select: none; transition: opacity .35s ease; }
 .ab-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.dr { position: absolute; width: calc(var(--pw) * .36); height: calc(var(--pw) * .36); pointer-events: none; z-index: 5; filter: drop-shadow(0 4px 8px rgba(0,0,0,.16)); transition: filter .3s ease; }
+.dr { position: absolute; width: calc(var(--pw) * .36); height: calc(var(--pw) * .36); pointer-events: none; z-index: 5; filter: none; }
 .dr.is-flat { filter: none; }
 .dr-img { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%) scale(1.15); pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
-.dr.is-drag { z-index: 9; filter: drop-shadow(0 0 25px rgba(59,130,246,.8)) drop-shadow(0 0 10px rgba(59,130,246,.4)) !important; }
+.dr.is-drag { z-index: 9; }
 .dr.is-drag .dr-img { cursor: grabbing; }
 .dr-img.settle { animation: drSettle .38s cubic-bezier(.3,.7,.4,1); }
 @keyframes drSettle { 0% { transform: translateY(-50%) scale(1.15); } 40% { transform: translateY(-50%) scale(1.22); } 70% { transform: translateY(-50%) scale(1.12); } 100% { transform: translateY(-50%) scale(1.15); } }
