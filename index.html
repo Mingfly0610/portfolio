@@ -551,6 +551,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 </div>
 
 <style id="na-css">
+@font-face { font-family: "Dela Gothic One"; src: url(fonts/DelaGothicOne-sub.woff2) format("woff2"); font-weight: 400; font-display: swap; }   /* 只含唱片貼紙會用到的字 */
 /* ===== 新 App：終端機／作品畫廊／音樂／相機（只在電腦版；手機版沒有） ===== */
 .win.is-na .body { overflow: hidden; }
 .win.is-na .bar .ttl small { display: none; }
@@ -608,7 +609,8 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nm-cov { display: block; width: 100%; height: 100%; }
 .nm-stk { position: absolute; left: 29%; top: 29%; width: 42%; height: 42%; border-radius: 50%; animation: nm-spin 8s linear infinite; animation-play-state: paused; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); pointer-events: none; }
 .nm-rec.playing .nm-stk { animation-play-state: running; }
-.nm-stx { font-family: Syne, 'PingFang TC', sans-serif; font-weight: 800; letter-spacing: .6px; }
+.nm-stx { font-family: Syne, sans-serif; font-weight: 800; letter-spacing: .6px; }
+.nm-cj { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; letter-spacing: .3px; }
 .nm-hole { position: absolute; left: 50%; top: 50%; width: 7%; height: 7%; margin: -3.5% 0 0 -3.5%; border-radius: 50%; background: rgba(235,238,250,.85); box-shadow: inset 0 1px 2px rgba(0,0,0,.4), 0 0 0 2px rgba(255,255,255,.5); }
 .nm-glass { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 20deg, rgba(255,255,255,0) 0 6%, rgba(255,255,255,.34) 12%, rgba(255,255,255,0) 22% 50%, rgba(255,255,255,.24) 62%, rgba(255,255,255,0) 72%), radial-gradient(circle at 30% 22%, rgba(255,255,255,.35), transparent 42%); -webkit-backdrop-filter: blur(1.5px) var(--gl-fx); backdrop-filter: blur(1.5px) var(--gl-fx); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 3px 3px 2px -1px rgba(255,255,255,.9), inset -3px -3px 2px -1px rgba(255,255,255,.5), inset 0 0 24px rgba(255,255,255,.18), 0 0 0 .5px rgba(0,0,0,.15); }
 .nm-r { flex: 1 1 0; max-width: 62cqw; min-width: 0; max-height: 100%; min-height: 0; display: flex; flex-direction: column; }
@@ -1831,7 +1833,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       }
       function stick(t) {   // 貼紙外圈文字：作品名 · 年份 · MingFly.；字級依字數調整，剛好繞滿一圈
         const txt = t.ring + ' · MingFly. · ', w = [...txt].reduce((a, c) => a + (/[ -~]/.test(c) ? .62 : 1.05), 0), fs = Math.max(5.6, Math.min(9.6, 214 / (w + 2)));
-        const tx = $('.nm-stx'); tx.setAttribute('font-size', fs.toFixed(2)); const tp = tx.firstChild; tp.textContent = txt; tp.setAttribute('textLength', 218);
+        const tx = $('.nm-stx'); tx.setAttribute('font-size', fs.toFixed(2)); const tp = tx.firstChild; tp.innerHTML = txt.split(/([　-鿿]+)/).filter(Boolean).map(x => /[　-鿿]/.test(x) ? '<tspan class="nm-cj">' + x + '</tspan>' : x).join(''); tp.setAttribute('textLength', 218);
       }
       function set(v) { on = v; $('.nm-rec').classList.toggle('playing', v); btn('pp').innerHTML = v ? IC.pause : IC.play; if (v) { setupAudio(); au.play().catch(() => {}); } else au.pause(); }
       btn('pp').onclick = () => set(!on); btn('nx').onclick = () => load(ti + 1, on); btn('pv').onclick = () => { if ((au.currentTime || 0) > 3) au.currentTime = 0; else load(ti - 1, on); };
