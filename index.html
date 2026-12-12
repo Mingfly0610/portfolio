@@ -1499,7 +1499,8 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
   const MAX = .32, RANGE = 150;   // 每個圖示自己記住目前大小（it.__s），拖曳換位置後也不會錯位
   let mx = null, raf = 0;
   // 圖示「靜止時」的中心點（只看版面位置，不受滑動動畫進行到一半的位移影響）：拖曳判斷與放大都用它，才不會在邊緣來回誤判、閃爍
-  const lmid = el => { const op = el.offsetParent || dock, b = op.getBoundingClientRect(); return b.left + (op.clientLeft || 0) + el.offsetLeft + el.offsetWidth / 2; };
+  const dkScale = op => { const w = op.offsetWidth; return w ? op.getBoundingClientRect().width / w : 1; };   // Dock 可以在設定裡縮放：畫面座標 ÷ 版面座標
+  const lmid = el => { const op = el.offsetParent || dock, b = op.getBoundingClientRect(), k = dkScale(op); return b.left + ((op.clientLeft || 0) + el.offsetLeft + el.offsetWidth / 2) * k; };
   function dockTick() {
     let moving = false, mxe = mx;
     if (mx !== null && dd && dd.moved) {   // 拖曳時放大的位置夾在頭尾圖示之間：拖到邊緣（滑鼠超出 Dock）也不會一直放大／縮小造成閃爍
@@ -1558,7 +1559,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     els.forEach(el => {
       if (el === dd.it) return;
       const m = getComputedStyle(el).transform, cur = (m && m !== 'none') ? new DOMMatrixReadOnly(m).m41 : 0;
-      const layoutNow = el.getBoundingClientRect().left - cur, dx = vis.get(el) - layoutNow;
+      const kf = dkScale(dock), layoutNow = el.getBoundingClientRect().left - cur * kf, dx = (vis.get(el) - layoutNow) / kf;
       if (Math.abs(dx) < .5 && !cur) return;
       el.classList.remove('slide'); setTx(el, dx); el.offsetWidth; el.classList.add('slide'); setTx(el, 0);
     });
@@ -1581,12 +1582,13 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     const mid = lmid;
     const x = Math.max(mid(icons[0]), Math.min(mid(icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
     const slot = lmid(it);
-    setTx(it, x - slot);
+    const kk = dkScale(dock);
+    setTx(it, (x - slot) / kk);
     // 越過旁邊圖示（或分隔線）的中心就交換位置
     const i = mates.indexOf(it), prev = mates[i - 1], next = mates[i + 1];
     if (next && x >= mid(next) - 1) flip(mates, () => next.after(it));
     else if (prev && x <= mid(prev) + 1) flip(mates, () => prev.before(it));
-    if (dd.moved) setTx(it, x - lmid(it));
+    if (dd.moved) setTx(it, (x - lmid(it)) / kk);
     mx = e.clientX; kick();
   });
   function dragEnd(e) {
@@ -3002,6 +3004,11 @@ html.mf-bl .win.is-glass.g2, html.mf-bl #launchpad .lp-panel { -webkit-backdrop-
 html.mf-bl .menubar { -webkit-backdrop-filter: blur(var(--mf-blur)) saturate(1.9); backdrop-filter: blur(var(--mf-blur)) saturate(1.9); }
 html.mf-op .win.is-glass.g2, html.mf-op #launchpad .lp-panel { background: linear-gradient(165deg, rgba(248,250,254,var(--mf-op)), rgba(236,240,250,var(--mf-op))); }
 html.mf-op[data-theme=dark] .win.is-glass.g2, html.mf-op[data-theme=dark] #launchpad .lp-panel { background: linear-gradient(165deg, rgba(44,47,60,var(--mf-op)), rgba(30,32,44,var(--mf-op))); }
+/* Dock（.lg）也跟著設定的「玻璃濃度／模糊」：預設值（濃度55、模糊30）時與原本的 Dock 完全一樣 */
+html.mf-op .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .2 / .55)); }
+html.mf-op[data-theme=dark] .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .1 / .55)); }
+html.mf-bl .dock.lg { -webkit-backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
+html.mf-bl.lg-refract .dock.lg { -webkit-backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
 html[data-rf=off] { --lg-filter: blur(0px); }
 html[data-rf=off] .lg, html[data-rf=off] .g2 { --lg-filter: blur(0px) !important; --g-rf: blur(0px) !important; }
 /* Dock：大小、自動隱藏 */
