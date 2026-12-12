@@ -588,15 +588,15 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nm { position: absolute; inset: 0; container-type: size; color: #fff; overflow: hidden; background: linear-gradient(135deg, var(--c1,#8f8961), var(--c2,#6a6a3e) 55%, var(--c3,#3b3b22)); transition: background .6s; }
 .nm::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(60% 50% at 30% 20%, rgba(255,255,255,.2), transparent 70%), linear-gradient(180deg, rgba(10,14,30,.12), rgba(10,14,30,.46)); pointer-events: none; }
 .nm-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.nm-body { position: absolute; inset: 0; z-index: 2; display: flex; gap: 28px; padding: 38px 28px 92px; align-items: center; min-height: 0; }
+.nm-body { position: absolute; inset: 0; z-index: 2; display: flex; justify-content: center; gap: clamp(20px, 4cqw, 56px); padding: 44px clamp(20px, 4cqw, 56px) 96px; align-items: center; min-height: 0; }
 @keyframes nm-spin { to { transform: rotate(360deg); } }
-.nm-rec { width: 290px; width: min(290px, 46cqw, calc(100cqh - 150px)); aspect-ratio: 1; flex: 0 0 auto; position: relative; border-radius: 50%; box-shadow: 0 26px 44px -18px rgba(0,0,0,.65); }
+.nm-rec { width: min(52cqw, calc(100cqh - 150px)); min-width: 140px; aspect-ratio: 1; flex: 0 0 auto; position: relative; border-radius: 50%; box-shadow: 0 26px 44px -18px rgba(0,0,0,.65); }
 .nm-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; animation: nm-spin 8s linear infinite; animation-play-state: paused; will-change: transform; }
 .nm-rec.playing .nm-disc { animation-play-state: running; }
 .nm-cov { display: block; width: 100%; height: 100%; }
 .nm-hole { position: absolute; left: 50%; top: 50%; width: 7%; height: 7%; margin: -3.5% 0 0 -3.5%; border-radius: 50%; background: rgba(235,238,250,.85); box-shadow: inset 0 1px 2px rgba(0,0,0,.4), 0 0 0 2px rgba(255,255,255,.5); }
 .nm-glass { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 20deg, rgba(255,255,255,0) 0 6%, rgba(255,255,255,.34) 12%, rgba(255,255,255,0) 22% 50%, rgba(255,255,255,.24) 62%, rgba(255,255,255,0) 72%), radial-gradient(circle at 30% 22%, rgba(255,255,255,.35), transparent 42%); -webkit-backdrop-filter: blur(1.5px) var(--gl-fx); backdrop-filter: blur(1.5px) var(--gl-fx); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 3px 3px 2px -1px rgba(255,255,255,.9), inset -3px -3px 2px -1px rgba(255,255,255,.5), inset 0 0 24px rgba(255,255,255,.18), 0 0 0 .5px rgba(0,0,0,.15); }
-.nm-r { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nm-r { flex: 0 1 min(420px, 38cqw); min-width: 0; display: flex; flex-direction: column; }
 .nm-r h3 { margin: 0; font-size: 17px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .nm-r p { margin: 3px 0 0; font-size: 12px; color: rgba(255,255,255,.82); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 .nm-sp { display: block; width: 100%; height: 36px; margin: 8px 0 6px; }
@@ -1250,6 +1250,14 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
         el.classList.add('resizing'); document.body.classList.add('win-resizing'); document.body.style.cursor = getComputedStyle(h).cursor; h.setPointerCapture(e.pointerId); w.zoom = null;
         const mv = ev => {
           const dx = ev.clientX - x0, dy = ev.clientY - y0;
+          if (w.ratio) {   // 相機：只能等比縮放
+            const r = w.ratio, hz = d.includes('e') || d.includes('w');
+            let nw = hz ? (d.includes('e') ? W + dx : W - dx) : (d.includes('s') ? H + dy : H - dy) * r;
+            nw = Math.max(MW, nw, MH * r); let nh = nw / r;
+            const maxW = d.includes('w') ? L + W - 4 : innerWidth - L - 4, maxH = d.includes('n') ? T + H - 30 : innerHeight - T - 4, k = Math.min(1, maxW / nw, maxH / nh);
+            nw *= k; nh *= k; el.style.width = nw + 'px'; el.style.height = nh + 'px';
+            el.style.left = (d.includes('w') ? L + W - nw : L) + 'px'; el.style.top = (d.includes('n') ? T + H - nh : T) + 'px'; return;
+          }
           if (d.includes('e')) el.style.width = Math.max(MW, Math.min(innerWidth - L - 4, W + dx)) + 'px';
           if (d.includes('s')) el.style.height = Math.max(MH, Math.min(innerHeight - T - 4, H + dy)) + 'px';
           if (d.includes('w')) { const nw = Math.max(MW, Math.min(L + W - 4, W - dx)); el.style.width = nw + 'px'; el.style.left = (L + W - nw) + 'px'; }
@@ -1297,6 +1305,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     else if (a.play) buildPlay(body, openTrial, openProject); else if (a.resume) buildResume(body); else if (a.trash) buildTrash(body); else if (a.settings && window.__buildSettings) window.__buildSettings(body); else if (a.na) buildNA(a.na, body, el);
     if (!a.light && !a.dark) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
     const w = wins[id] = { id, el, min: false, zoom: null };
+    if (a.na === 'cam') { w.ratio = 704 / 470; const k = Math.min(parseFloat(el.style.width) / 704, parseFloat(el.style.height) / 470); el.style.width = 704 * k + 'px'; el.style.height = 470 * k + 'px'; }   // 相機視窗比例固定
     if (it) it.classList.add('run'); front(w); genie(el, id, false);
     if (!a.about) addResize(el, w);   // 「關於 MingFly OS」比照 macOS 的關於視窗，不能調整大小
     el.addEventListener('pointerdown', () => front(w));
@@ -1306,7 +1315,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       if (act === 'min') { w.min = true; if (!dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`)) dockMinAdd(id, w); genie(el, id, true); frontTop(); }   // 沒有 Dock 圖示的視窗（關於 MingFly OS）縮小後也放進 Dock
       if (act === 'zoom' && !a.about) {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
-        else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
+        else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; if (w.ratio) { const zw = Math.min(innerWidth - 16, (innerHeight - 130) * w.ratio); Object.assign(el.style, { left: ((innerWidth - zw) / 2) + 'px', top: '38px', width: zw + 'px', height: (zw / w.ratio) + 'px' }); } else Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
       }
     });
     // 拖曳標題列移動視窗
