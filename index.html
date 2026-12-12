@@ -249,6 +249,32 @@ body.win-resizing iframe { pointer-events: none; }
 .win.is-file.is-img { background: #F2F2F4; } .win.is-file.is-img .bar { background: rgba(255,255,255,.97); color: #111; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
 .win.is-file.is-vid { background: #F2F2F4; } .win.is-file.is-vid .bar { background: rgba(255,255,255,.97); color: #111; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
 .win.is-file.is-vid .body { background: #000; }
+/* ===== 液態玻璃影片播放器（桌面開啟影片檔用，取代瀏覽器內建控制列）===== */
+.vp{position:relative;width:100%;height:100%;background:#000;overflow:hidden;outline:none;-webkit-user-select:none;user-select:none}
+.vp video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.vp.idle{cursor:none}
+.vp-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));height:54px;border-radius:27px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#fff;font-size:12.5px;font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:var(--g-rf,none) blur(10px) var(--gl-fx,saturate(1.35) brightness(1.12));backdrop-filter:var(--g-rf,none) blur(10px) var(--gl-fx,saturate(1.35) brightness(1.12));
+  box-shadow:var(--gl-edge),0 16px 36px -14px rgba(0,0,0,.6);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.25,1)}
+.vp.idle .vp-bar{opacity:0;transform:translateX(-50%) translateY(10px);pointer-events:none}
+.vp-b{all:unset;box-sizing:border-box;flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s}
+.vp-b svg{width:18px;height:18px;fill:#fff;display:block}
+.vp-b:hover{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 1px 1px 1px -.5px rgba(255,255,255,.9)}.vp-b:active{transform:scale(.9)}
+.vp-b:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:1px}
+.vp-t{flex:0 0 auto;min-width:34px;text-align:center;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.vp-sl{position:relative;height:36px;cursor:pointer;touch-action:none;flex:1 1 auto;min-width:60px}.vp-sl.vol{flex:0 0 64px;min-width:0}
+.vp-trk{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.vp-buf{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.25)}
+.vp-fill{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px 0 0 3px}
+.vp-th{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.08);pointer-events:none;transition:width .18s,height .18s,margin-top .18s,background .18s,box-shadow .18s}
+.vp-sl.drag .vp-th,.vp-sl:hover .vp-th{width:30px;height:20px;margin-top:-10px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(1.5px) saturate(1.35) brightness(1.12);backdrop-filter:blur(1.5px) saturate(1.35) brightness(1.12);box-shadow:var(--gl-edge),0 8px 16px -6px rgba(0,0,0,.5)}
+.vp-big{all:unset;position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(8px) var(--gl-fx,saturate(1.35) brightness(1.12));backdrop-filter:blur(8px) var(--gl-fx,saturate(1.35) brightness(1.12));box-shadow:var(--gl-edge),0 18px 40px -14px rgba(0,0,0,.6);opacity:0;transform:scale(.85);pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.25,1)}
+.vp-big svg{width:30px;height:30px;fill:#fff;margin-left:4px}
+.vp.paused .vp-big{opacity:1;transform:none;pointer-events:auto}.vp-big:active{transform:scale(.94)}
+.vp.paused.idle .vp-bar{opacity:1;transform:translateX(-50%);pointer-events:auto}.vp.paused.idle{cursor:default}
+html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
+
 .win.is-file .body > img, .win.is-file .body > video { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* ---------- 關於我（原生寫在 OS 裡，不再嵌入正式版） ---------- */
 .ab { position: relative; min-height: 100%; padding: 30px 40px 34px; color: #111; display: flex; gap: 44px; align-items: flex-start; background: #FCFCFC; --pw: 300px; }
@@ -1436,8 +1462,9 @@ body.win-resizing iframe { pointer-events: none; }
     el.style.left = Math.round((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = Math.round(40 + cascade * 24) + 'px';
     cascade = (cascade + 1) % 5;
     const src = f.vid ? root((f.p.videos && f.p.videos[0]) || f.p.thumb) : root((f.p.images && f.p.images[0]) || f.p.thumb);
-    el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${f.name}</div></div><div class="body">${f.vid ? `<video src="${src}" controls autoplay playsinline></video>` : `<img src="${src}" alt="">`}</div>`;
+    el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${f.name}</div></div><div class="body">${f.vid ? `<div class="vp"><video src="${src}" autoplay playsinline></video></div>` : `<img src="${src}" alt="">`}</div>`;
     document.body.appendChild(el);
+    if (f.vid && window.__mkPlayer) window.__mkPlayer(el.querySelector('.vp'));
     const w = wins[id] = { id, el, min: false, zoom: null };
     front(w); genie(el, id, false); addResize(el, w);   // 圖片／影片視窗也能拉邊緣調整大小
     el.addEventListener('pointerdown', () => front(w));
@@ -2857,7 +2884,7 @@ draw(0);
 <script id="glass2-js">
 (function(){
   const CH=/Chrome\/|Edg\//.test(navigator.userAgent)&&!/OPR\//.test(navigator.userAgent), NS='http://www.w3.org/2000/svg';
-  const SEL='.win.is-glass, .sheet-nav, .pl-go, .pd-btn, #launchpad .lp-search, #launchpad .lp-panel';
+  const SEL='.win.is-glass, .vp-bar, .sheet-nav, .pl-go, .pd-btn, #launchpad .lp-search, #launchpad .lp-panel';
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.style.position='absolute';document.body.appendChild(svg);
   function map(w,h,r,bez){const S=2,W=Math.max(2,Math.round(w/S)),H=Math.max(2,Math.round(h/S)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),D=im.data,rr=Math.min(r/S,Math.min(W,H)/2),b=bez/S;
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=i+.5,py=j+.5,qx=Math.max(rr,Math.min(W-rr,px)),qy=Math.max(rr,Math.min(H-rr,py)),vx=px-qx,vy=py-qy,vl=Math.hypot(vx,vy);let nx,ny,dist;
@@ -2871,7 +2898,7 @@ draw(0);
     el.addEventListener('pointerleave',()=>{el.style.setProperty('--g-o','0')});
     if(!CH)return;
     const id='g2f'+(++n),f=document.createElementNS(NS,'filter');f.setAttribute('id',id);f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');f.setAttribute('color-interpolation-filters','sRGB');
-    const sc=el.matches('.sheet-nav')?22:el.matches('.pl-go, .pd-btn')?26:el.matches('.lp-search')?30:el.matches('.lp-panel')?40:44;
+    const sc=el.matches('.vp-bar')?30:el.matches('.sheet-nav')?22:el.matches('.pl-go, .pd-btn')?26:el.matches('.lp-search')?30:el.matches('.lp-panel')?40:44;
     f.innerHTML='<feImage result="m" preserveAspectRatio="none" x="0" y="0"/><feDisplacementMap in="SourceGraphic" in2="m" scale="'+sc+'" xChannelSelector="R" yChannelSelector="G"/>';svg.appendChild(f);
     const img=f.querySelector('feImage');let lw=0,lh=0,t=0;
     const build=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||18;
@@ -3482,6 +3509,66 @@ function startWhale(el){
   function applyAll() { applyTheme(); applyAcc(); applyGlass(); applyDock(); applyIcon(); applyReduce(); applyWall(); }
   applyAll();
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => applyTheme()); setInterval(() => applyTheme(), 60000);
+})();
+</script>
+<script id="vp-js">
+/* ===== 液態玻璃影片播放器 ===== */
+(function () {
+  const I = {
+    play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1.4"/><rect x="14" y="4" width="4.5" height="16" rx="1.4"/></svg>',
+    vol: '<svg viewBox="0 0 24 24"><path d="M3 9.5v5h3.6l4.7 4a.8.8 0 0 0 1.3-.6V6.1a.8.8 0 0 0-1.3-.6l-4.7 4z"/><path d="M15.6 8.6a5 5 0 0 1 0 6.8M18 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    mute: '<svg viewBox="0 0 24 24"><path d="M3 9.5v5h3.6l4.7 4a.8.8 0 0 0 1.3-.6V6.1a.8.8 0 0 0-1.3-.6l-4.7 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    fs: '<svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0'); };
+  // 滑桿：滑鼠放開就定位（含在視窗外放開、被中斷）
+  function slider(el, o) {
+    el.innerHTML = '<div class="vp-trk"><div class="vp-buf"></div><div class="vp-fill"></div></div><div class="vp-th"></div>';
+    const fill = el.querySelector('.vp-fill'), th = el.querySelector('.vp-th'), buf = el.querySelector('.vp-buf'); let drag = false;
+    const val = e => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+    const end = () => { if (!drag) return; drag = false; el.classList.remove('drag'); o.end && o.end(); };
+    el.addEventListener('pointerdown', e => { e.stopPropagation(); el.setPointerCapture(e.pointerId); drag = true; el.classList.add('drag'); o.start && o.start(); o.set(val(e)); });
+    el.addEventListener('pointermove', e => { if (!drag) return; if (e.pointerType === 'mouse' && e.buttons === 0) { end(); return; } o.set(val(e)); });
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    return { isDrag: () => drag, show(p, b) { const W = el.clientWidth, tw = th.offsetWidth || 14, c = tw / 2 + p * (W - tw); fill.style.width = c + 'px'; th.style.left = (c - tw / 2) + 'px'; if (b != null) buf.style.width = (b * 100) + '%'; } };
+  }
+  window.__mkPlayer = function (vp) {
+    const v = vp.querySelector('video'); v.controls = false; v.removeAttribute('controls'); vp.tabIndex = 0;
+    vp.insertAdjacentHTML('beforeend', '<button class="vp-big" aria-label="播放">' + I.play + '</button>'
+      + '<div class="vp-bar lgv"><button class="vp-b vp-play" aria-label="播放／暫停"></button><span class="vp-t vp-cur">0:00</span><div class="vp-sl seek"></div><span class="vp-t vp-dur">0:00</span>'
+      + '<button class="vp-b vp-mute" aria-label="靜音"></button><div class="vp-sl vol"></div><button class="vp-b vp-fs" aria-label="全螢幕">' + I.fs + '</button></div>');
+    const $ = s => vp.querySelector(s), bar = $('.vp-bar'), btnP = $('.vp-play'), btnM = $('.vp-mute'), cur = $('.vp-cur'), dur = $('.vp-dur');
+    let wasPlaying = false, idleT = 0, raf = 0;
+    const seek = slider($('.seek'), { start() { wasPlaying = !v.paused; v.pause(); }, set(p) { if (v.duration) { v.currentTime = p * v.duration; sync(); } }, end() { if (wasPlaying) v.play().catch(() => {}); } });
+    const vol = slider($('.vol'), { set(p) { v.volume = p; v.muted = p === 0; sync(); } });
+    function sync() {
+      const d = v.duration || 0; cur.textContent = fmt(v.currentTime); dur.textContent = fmt(d);
+      seek.show(d ? v.currentTime / d : 0, d && v.buffered.length ? v.buffered.end(v.buffered.length - 1) / d : 0);
+      vol.show(v.muted ? 0 : v.volume);
+      btnP.innerHTML = v.paused ? I.play : I.pause; btnM.innerHTML = (v.muted || v.volume === 0) ? I.mute : I.vol;
+      vp.classList.toggle('paused', v.paused);
+    }
+    function loop() { sync(); raf = (!v.paused && vp.isConnected) ? requestAnimationFrame(loop) : 0; }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const toggle = () => { if (v.paused || v.ended) v.play().catch(() => {}); else v.pause(); };
+    const wake = () => { vp.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!v.paused && !seek.isDrag() && !vp.querySelector('.vp-sl.drag')) vp.classList.add('idle'); }, 2400); };
+    ['play', 'playing'].forEach(n => v.addEventListener(n, () => { kick(); wake(); sync(); }));
+    ['pause', 'ended', 'loadedmetadata', 'durationchange', 'volumechange', 'seeked', 'progress'].forEach(n => v.addEventListener(n, () => { sync(); if (n === 'pause' || n === 'ended') { clearTimeout(idleT); vp.classList.remove('idle'); } }));
+    btnP.onclick = e => { e.stopPropagation(); toggle(); }; $('.vp-big').onclick = e => { e.stopPropagation(); toggle(); };
+    btnM.onclick = e => { e.stopPropagation(); v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = .6; sync(); };
+    $('.vp-fs').onclick = e => { e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); else if (vp.requestFullscreen) vp.requestFullscreen(); };
+    v.addEventListener('click', toggle); v.addEventListener('dblclick', () => $('.vp-fs').click());
+    vp.addEventListener('pointermove', wake); vp.addEventListener('pointerdown', wake); vp.addEventListener('pointerleave', () => { if (!v.paused) { clearTimeout(idleT); idleT = setTimeout(() => vp.classList.add('idle'), 600); } });
+    bar.addEventListener('pointerdown', e => e.stopPropagation());
+    vp.addEventListener('keydown', e => {
+      const k = e.key; let used = true;
+      if (k === ' ' || k === 'k') toggle(); else if (k === 'ArrowRight') v.currentTime = Math.min(v.duration || 1e9, v.currentTime + 5); else if (k === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - 5);
+      else if (k === 'ArrowUp') { v.muted = false; v.volume = Math.min(1, v.volume + .1); } else if (k === 'ArrowDown') v.volume = Math.max(0, v.volume - .1); else if (k === 'm') btnM.click(); else if (k === 'f') $('.vp-fs').click(); else used = false;
+      if (used) { e.preventDefault(); e.stopPropagation(); wake(); sync(); }
+    });
+    sync(); wake(); if (!v.paused) kick();
+  };
 })();
 </script>
 <style id="mfp-css">
