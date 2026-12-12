@@ -1331,7 +1331,10 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
   // =================== 垃圾桶：桌面檔案與彩蛋物件都能拖進來，開視窗可以看、放回或清空 ===================
   const TRASH = window.__TRASH = [];
   const trashImg = () => dock.querySelector('[data-app="trash"] img');
-  const trashHit = (x, y) => { const t = trashImg(); if (!t) return null; const r = t.getBoundingClientRect(), p = 10; return (x > r.left - p && x < r.right + p && y > r.top - p && y < r.bottom + p) ? r : null; };
+  const trashHit = (x, y) => { const t = trashImg(); if (!t) return null; const it = t.closest('[data-app]') || t, a = t.getBoundingClientRect(), b = it.getBoundingClientRect(), d = dock.getBoundingClientRect(), p = 26;
+    /* 圖示放大／位移中也要穩定：取圖示與 Dock 項目的聯集，並把命中區往上、往左右放寬（含 Dock 整條高度） */
+    const l = Math.min(a.left, b.left) - p, r = Math.max(a.right, b.right) + p, tp = Math.min(a.top, b.top, d.top) - p, bt = Math.max(a.bottom, b.bottom, d.bottom) + p;
+    return (x > l && x < r && y > tp && y < bt) ? a : null; };
   const trashGlow = on => { const t = trashImg(); if (t) t.classList.toggle('egg-over', on); };
   function trashRefresh() { const w = wins.trash; if (w) buildTrash(w.el.querySelector('.body')); }
   window.__trashChanged = trashRefresh;
