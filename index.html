@@ -257,10 +257,10 @@ body.win-resizing iframe { pointer-events: none; }
 .ab-photo { position: absolute; left: 0; top: 0; width: var(--pw); height: calc(var(--pw) * 1.25); overflow: hidden; background: #f3f4f6; cursor: crosshair; }
 .ab-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; user-select: none; transition: opacity .35s ease; }
 .ab-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.dr { position: absolute; width: calc(var(--pw) * .36); height: calc(var(--pw) * .36); pointer-events: none; z-index: 5; filter: drop-shadow(0 4px 8px rgba(0,0,0,.16)); transition: filter .3s ease; }
+.dr { position: absolute; width: calc(var(--pw) * .36); height: calc(var(--pw) * .36); pointer-events: none; z-index: 5; filter: none; }
 .dr.is-flat { filter: none; }
 .dr-img { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%) scale(1.15); pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
-.dr.is-drag { z-index: 9; filter: drop-shadow(0 0 25px rgba(59,130,246,.8)) drop-shadow(0 0 10px rgba(59,130,246,.4)) !important; }
+.dr.is-drag { z-index: 9; }
 .dr.is-drag .dr-img { cursor: grabbing; }
 .dr-img.settle { animation: drSettle .38s cubic-bezier(.3,.7,.4,1); }
 @keyframes drSettle { 0% { transform: translateY(-50%) scale(1.15); } 40% { transform: translateY(-50%) scale(1.22); } 70% { transform: translateY(-50%) scale(1.12); } 100% { transform: translateY(-50%) scale(1.15); } }
@@ -756,7 +756,7 @@ body.win-resizing iframe { pointer-events: none; }
   }
   // ---------- 履歷（內容準備中） ----------
   function buildResume(host) {
-    host.insertAdjacentHTML('beforeend', `<div class="rs"><img src="${APPS.resume.icon}" alt=""><h2>履歷整理中</h2><p>完整履歷即將放上來。<br>想先了解我，可以看看「關於我」，或直接透過「聯絡」找我。</p><div class="rs-acts"><button class="pd-btn" data-open-app="about">關於我</button><button class="pd-btn ghost" data-open-app="contact">聯絡</button></div></div>`);
+    host.insertAdjacentHTML('beforeend', `<div class="rs"><img src="${APPS.resume.icon}" alt=""><h2>履歷整理中</h2><p>完整履歷即將放上來。</p></div>`);
   }
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
@@ -2914,8 +2914,7 @@ html[data-theme=dark]{
 #mf-whale { position: fixed; inset: 0; display: none; pointer-events: none; background: #000; }
 #mf-whale canvas { display: block; }
 html[data-wall=whale] #mf-whale, #mf-whale.cap { display: block; } #mf-whale.cap { opacity: 0; }
-html[data-wall=whale] #wall, html[data-wall=solid] #wall { visibility: hidden; }
-html[data-wall=solid] body { background: var(--mf-solid, #3B82F6); }
+html[data-wall=whale] #wall { visibility: hidden; }
 html[data-wall=whale] body { background: #000; }
 /* 標語：強調字顏色跟著強調色；純色桌布可自選文字色 */
 .slogan em { color: var(--mf-em, var(--mf-acc, #3B82F6)); }
@@ -2923,14 +2922,13 @@ html[data-wall=whale] body { background: #000; }
 html[data-wall=whale] .slogan em { color: var(--mf-em, #5b9bff); }
 /* 深色模式 */
 html[data-theme=dark] body { background: #101218; }
-html[data-theme=dark][data-wall=solid] body { background: var(--mf-solid, #3B82F6); } html[data-theme=dark][data-wall=whale] body { background: #000; }
+html[data-theme=dark][data-wall=whale] body { background: #000; }
 html[data-theme=dark] .slogan { color: #f2f3f5; } html[data-theme=dark] .slogan.dk { color: #111; } html[data-theme=dark] .slogan.cust { color: var(--mf-ink); }
 html[data-theme=dark] .menubar { color: #f2f3f5; background: linear-gradient(180deg, rgba(34,36,46,.62), rgba(22,24,32,.5)); box-shadow: 0 1px 0 rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.08); }
 html[data-theme=dark] .menubar [data-open]:hover { background: rgba(255,255,255,.14); box-shadow: none; }
 html[data-theme=dark] .dock .sep { background: rgba(255,255,255,.22); }
 html[data-theme=dark] .dock .it::after { background: rgba(255,255,255,.75); }
 html[data-theme=dark] .df-nm { color: #f2f3f5; text-shadow: 0 0 6px rgba(0,0,0,.75); }
-html[data-theme=dark][data-wall=solid] .df-nm { text-shadow: 0 0 6px rgba(0,0,0,.35); }
 html[data-theme=dark] .df.is-sel .df-th { background: rgba(255,255,255,.14); }
 html[data-theme=dark] #launchpad .lp-panel { background: linear-gradient(165deg, rgba(70,74,92,.55), rgba(32,34,46,.42) 55%, rgba(44,47,60,.5)); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.1), inset 0 -14px 28px rgba(255,255,255,.05), 0 24px 70px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.3); }
 html[data-theme=dark] .lp-app { color: #f2f3f5; }
@@ -3003,7 +3001,7 @@ window.__buildSettings = function (body) {
 .pv.l{background:#eceef3}.pv.d{background:#15171d}.pv.a{background:#eceef3;isolation:isolate}.pv.a .h{position:absolute;inset:0}.pv.a .h.dk{background:#15171d;clip-path:inset(0 0 0 50%)}
 .pv i{position:absolute;left:10px;right:10px;bottom:10px;height:16px;border-radius:8px;background:rgba(255,255,255,.7)}.pv.d i{background:rgba(255,255,255,.18)}.pv.a .h.dk u{background:rgba(255,255,255,.2)}.pv.a .h.dk i{background:rgba(255,255,255,.18)}
 .pv u{position:absolute;left:10px;top:10px;width:46px;height:30px;border-radius:6px;background:rgba(0,0,0,.14)}.pv.d u{background:rgba(255,255,255,.2)}
-.walls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 0}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 0}
 .wl{cursor:pointer;text-align:center;font-size:12px}
 .wl .pv{height:74px;border-radius:10px;border:2px solid transparent;margin-bottom:6px;box-shadow:inset 0 0 0 1px var(--line)}
 .wl.on .pv{border-color:var(--acc)}
@@ -3105,32 +3103,6 @@ input[type=range]{accent-color:var(--acc);width:190px}
         <div class="wl on" data-w="mine"><div class="pv w-mine"></div>踩地雷</div>
         <div class="wl" data-w="ascii"><div class="pv w-ascii">MING FLY PORT FOLIO ::: ### +++</div>ASCII</div>
         <div class="wl" data-w="whale"><div class="pv w-whale"><canvas id="whaleThumb" width="260" height="148"></canvas></div>ASCII 鯨魚</div>
-        <div class="wl" data-w="solid"><div class="pv w-solid"></div>純色</div>
-      </div></div>
-      <div class="card solid-opts" id="solidOpts"><div class="sopt-h">桌面顏色</div><div class="sopt" id="sopt">
-        <div class="on" data-c="#3B82F6"><i style="background:#3B82F6"></i>品牌藍</div>
-        <div data-c="#EA4335"><i style="background:#EA4335"></i>紅</div>
-        <div data-c="#FBBC05"><i style="background:#FBBC05"></i>黃</div>
-        <div data-c="#34A853"><i style="background:#34A853"></i>綠</div>
-        <div data-c="#111111"><i style="background:#111111"></i>黑</div>
-        <div data-c="#FFFFFF"><i style="background:#FFFFFF"></i>白</div>
-      </div>
-      <div class="sopt-h">文字顏色</div><div class="sopt" id="topt">
-        <div class="on" data-c="auto"><i style="background:linear-gradient(135deg,#111 50%,#fff 50%)"></i>自動</div>
-        <div data-c="#111111"><i style="background:#111111"></i>黑</div>
-        <div data-c="#FFFFFF"><i style="background:#FFFFFF"></i>白</div>
-        <div data-c="#3B82F6"><i style="background:#3B82F6"></i>品牌藍</div>
-        <div data-c="#EA4335"><i style="background:#EA4335"></i>紅</div>
-        <div data-c="#FBBC05"><i style="background:#FBBC05"></i>黃</div>
-        <div data-c="#34A853"><i style="background:#34A853"></i>綠</div>
-      </div>
-      <div class="sopt-h">動態字顏色</div><div class="sopt" id="eopt">
-        <div class="on" data-c="default"><i style="background:var(--acc)"></i>預設</div>
-        <div data-c="#FFFFFF"><i style="background:#FFFFFF"></i>白</div>
-        <div data-c="#111111"><i style="background:#111111"></i>黑</div>
-        <div data-c="#EA4335"><i style="background:#EA4335"></i>紅</div>
-        <div data-c="#FBBC05"><i style="background:#FBBC05"></i>黃</div>
-        <div data-c="#34A853"><i style="background:#34A853"></i>綠</div>
       </div></div>
     </section>
     <section class="pane" id="p-glass">
@@ -3301,14 +3273,9 @@ function makeSeg(seg,onChange){
   $('#autoHint').textContent = M.get('autoM') === 'time' ? '依時間：06:00 淺色、18:00 深色' : '跟著你的電腦／手機的外觀設定';
   // 桌布
   const markWall = () => {
-    const w = M.get('wall'); $$('#walls .wl').forEach(x => x.classList.toggle('on', x.dataset.w === w)); $('#solidOpts').classList.toggle('on', w === 'solid');
-    $$('#sopt div').forEach(x => x.classList.toggle('on', x.dataset.c.toLowerCase() === M.get('solid').toLowerCase()));
-    $$('#topt div').forEach(x => x.classList.toggle('on', x.dataset.c === M.get('textC'))); $$('#eopt div').forEach(x => x.classList.toggle('on', x.dataset.c === M.get('emC')));
+    const w = M.get('wall'); $$('#walls .wl').forEach(x => x.classList.toggle('on', x.dataset.w === w));
   };
   $$('#walls .wl').forEach(w => w.onclick = () => { M.set('wall', w.dataset.w); markWall(); });
-  $$('#sopt div').forEach(o => o.onclick = () => { M.set('solid', o.dataset.c); if (M.get('wall') !== 'solid') M.set('wall', 'solid'); markWall(); });
-  $$('#topt div').forEach(o => o.onclick = () => { M.set('textC', o.dataset.c); markWall(); });
-  $$('#eopt div').forEach(o => o.onclick = () => { M.set('emC', o.dataset.c); markWall(); });
   markWall();
   // 鯨魚縮圖
   const drawThumb = () => { const t = $('#whaleThumb'); if (t) { const c = t.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 260, 148); c.drawImage(M.whaleThumb, 0, 0); } };
@@ -3354,15 +3321,10 @@ function makeSeg(seg,onChange){
     const h = slogan(); if (!h) return; const w = get('wall');
     h.classList.remove('lt', 'dk', 'cust'); h.style.removeProperty('--mf-ink'); h.style.removeProperty('--mf-em');
     if (w === 'whale') { h.classList.add('lt'); return; }
-    if (w !== 'solid') return;
-    if (get('emC') !== 'default') h.style.setProperty('--mf-em', get('emC'));
-    if (get('textC') !== 'auto') { h.style.setProperty('--mf-ink', get('textC')); h.classList.add('cust'); return; }
-    const c = get('solid'), n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
-    h.classList.add((.299 * r + .587 * g + .114 * b) > 150 ? 'dk' : 'lt');
   }
   function applyTheme() { const t = resolve(); root.dataset.theme = t; WM.dark = t === 'dark'; if (WM.redraw) WM.redraw(); emit('theme'); }
   function applyWall() {
-    const w = get('wall'); root.dataset.wall = w; WM.mode = w; root.style.setProperty('--mf-solid', get('solid'));
+    let w = get('wall'); if (w === 'solid') { S.wall = 'mine'; save(); w = 'mine'; } root.dataset.wall = w; WM.mode = w; root.style.setProperty('--mf-solid', get('solid'));
     if (w === 'whale') ensureWhale(); if (WM.redraw) WM.redraw(); heroTone();
   }
   /* 鯨魚桌布：沿用聯絡頁的 ASCII 鯨魚；先在背景畫一張縮圖給設定頁用，之後只有選到才會動（看不到時自動暫停） */
