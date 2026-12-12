@@ -567,11 +567,15 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .ng { position: relative; flex: 1; display: flex; min-height: 0; min-width: 0; outline: 0; }
 .ng-nav { width: 150px; flex: 0 0 auto; padding: 12px 10px; margin: 0 0 10px 10px; border-radius: 16px; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); font-size: 12.5px; align-self: flex-start; }
 .ng-nav b { display: block; margin: 6px 8px; font-size: 10.5px; color: #9aa0ad; letter-spacing: .06em; }
-.ng-seg { --i: 0; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
-.ng-seg::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 32px; border-radius: 10px; background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(2px) var(--gl-fx); backdrop-filter: blur(2px) var(--gl-fx); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset 2px 2px 1.5px -1px rgba(255,255,255,1), inset -2px -2px 1.5px -1px rgba(255,255,255,.8), inset 0 0 12px rgba(255,255,255,.45), 0 5px 12px -4px rgba(0,0,0,.28); transform: translateY(calc(var(--i) * 32px)); transition: transform .38s cubic-bezier(.3,1.35,.5,1); }
-.ng-seg.dg::before { transition: none; }
-.ng-seg button { appearance: none; border: 0; background: none; position: relative; z-index: 1; display: block; width: 100%; height: 32px; text-align: left; padding: 0 10px; border-radius: 10px; font: inherit; color: #333; cursor: pointer; transition: color .2s; }
-.ng-seg button.on { color: #1d1d1f; font-weight: 700; }
+.ng-seg { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; } .ng-seg.drag { cursor: grabbing; }
+.ng-seg button { appearance: none; border: 0; background: none; position: relative; z-index: 1; display: block; width: 100%; height: 32px; text-align: left; padding: 0 10px; border-radius: 10px; font: inherit; color: #333; cursor: inherit; }
+.ng-seg button.on { color: transparent; }
+.ng-th { position: absolute; left: 0; top: 0; z-index: 2; border-radius: 999px; pointer-events: none; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 10px; font-size: 12.5px; font-weight: 700; color: #1d1d1f; white-space: nowrap; transition: background .18s, box-shadow .18s; }
+.ng-t { transition: opacity .1s; }
+.ng-th.lens { background: rgba(255,255,255,.14); -webkit-backdrop-filter: var(--ng-rf, none) blur(.8px) saturate(1.5) brightness(1.1); backdrop-filter: var(--ng-rf, none) blur(.8px) saturate(1.5) brightness(1.1);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 2px 2px 1.5px -1px rgba(255,255,255,.95), inset -2px -2px 1.5px -1px rgba(255,255,255,.65), inset 0 0 12px rgba(255,255,255,.3), inset 0 -6px 10px -6px rgba(255,255,255,.8), 0 0 0 .5px rgba(0,0,0,.08), 0 12px 20px -8px rgba(17,24,39,.42); }
+.ng-th.lens .ng-t { opacity: 0; }
+.ng-seg.drag button.on { color: #333; }
 .ng-main { flex: 1; min-width: 0; overflow: auto; padding: 14px; columns: 3; column-gap: 10px; scrollbar-width: thin; }
 .ng-ph { break-inside: avoid; margin: 0 0 10px; position: relative; cursor: pointer; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.06); box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 6px 14px -8px rgba(0,0,0,.3); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
 .ng-ph:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 10px 22px -8px rgba(0,0,0,.35); }
@@ -1687,6 +1691,46 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
   }
 
   // ---------- 作品畫廊：照現有的作品資料產生，點開看大圖，再開作品頁 ----------
+  // 液態玻璃滑塊（和「設定」裡的小／中／大同一套）：平常是白色膠囊；按住變成透明玻璃透鏡，可上下拖曳；放開後縮回並吸附
+  const NA_NS = 'http://www.w3.org/2000/svg', NA_CHROME = /Chrome\/|Edg\//.test(navigator.userAgent) && !/OPR\//.test(navigator.userAgent);
+  let naFsvg = null, naFid = 0;
+  function dmap(w,h,r,bez){const S=2,W=Math.max(2,Math.round(w/S)),H=Math.max(2,Math.round(h/S)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),D=im.data,rr=Math.min(r/S,Math.min(W,H)/2),b=bez/S;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=i+.5,py=j+.5,qx=Math.max(rr,Math.min(W-rr,px)),qy=Math.max(rr,Math.min(H-rr,py)),vx=px-qx,vy=py-qy,vl=Math.hypot(vx,vy);let nx,ny,dist;
+    if(vl>0){nx=vx/vl;ny=vy/vl;dist=rr-vl}else{const L=px,R=W-px,T=py,B=H-py,m=Math.min(L,R,T,B);dist=m;nx=m===L?-1:m===R?1:0;ny=m===T?-1:m===B?1:0}
+    const t=Math.max(0,1-Math.max(0,dist)/b),k=Math.pow(t,2.2),o=(j*W+i)*4;D[o]=128-nx*k*127;D[o+1]=128-ny*k*127;D[o+2]=128;D[o+3]=255}
+  x.putImageData(im,0,0);return c.toDataURL()}
+  function naVSeg(seg, onChange) {
+    const btns = [...seg.querySelectorAll('button')]; seg.tabIndex = 0;
+    const th = document.createElement('div'); th.className = 'ng-th'; th.innerHTML = '<span class="ng-t"></span>'; seg.appendChild(th); const tt = th.firstChild;
+    let sel = Math.max(0, btns.findIndex(b => b.classList.contains('on'))), x = 0, y = 0, w = 0, h = 0, active = false, raf = 0, last = 0, lw = 0, lh = 0, cyT = 0, img = null;
+    if (NA_CHROME) {
+      if (!naFsvg) { naFsvg = document.createElementNS(NA_NS, 'svg'); naFsvg.setAttribute('width', 0); naFsvg.setAttribute('height', 0); naFsvg.style.position = 'absolute'; document.body.appendChild(naFsvg); }
+      const id = 'naf' + (++naFid), f = document.createElementNS(NA_NS, 'filter'); f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '100%'); f.setAttribute('height', '100%'); f.setAttribute('color-interpolation-filters', 'sRGB');
+      f.innerHTML = '<feImage result="m" preserveAspectRatio="none" x="0" y="0"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="m" scale="9" xChannelSelector="R" yChannelSelector="G" result="dr"/><feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="m" scale="12" xChannelSelector="R" yChannelSelector="G" result="dg"/><feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="m" scale="15" xChannelSelector="R" yChannelSelector="G" result="db"/><feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/>'
+        + '<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>';
+      naFsvg.appendChild(f); img = f.querySelector('feImage'); th.style.setProperty('--ng-rf', 'url(#' + id + ')');
+    }
+    const rect = i => { const b = btns[i]; return { l: b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight, c: b.offsetTop + b.offsetHeight / 2 }; };
+    const near = c => { let bi = 0, bd = 1e9; btns.forEach((b, i) => { const d = Math.abs(rect(i).c - c); if (d < bd) { bd = d; bi = i; } }); return bi; };
+    const clampC = c => Math.max(rect(0).c, Math.min(rect(btns.length - 1).c, c));
+    const setText = i => { tt.textContent = btns[i].textContent; }, mark = () => btns.forEach((b, i) => b.classList.toggle('on', i === sel));
+    function target() { if (active) { const r = rect(near(cyT)); return { l: r.l - 6, t: cyT - (r.h + 14) / 2, w: r.w + 12, h: r.h + 14 }; } const r = rect(sel); return { l: r.l, t: r.t, w: r.w, h: r.h }; }
+    function draw() { th.style.left = x + 'px'; th.style.top = y + 'px'; th.style.width = w + 'px'; th.style.height = h + 'px'; if (img && active && (Math.abs(w - lw) >= 1 || Math.abs(h - lh) >= 1)) { lw = w; lh = h; img.setAttribute('width', Math.round(w)); img.setAttribute('height', Math.round(h)); img.setAttribute('href', dmap(w, h, h / 2, h * .46)); } }
+    function tick(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const T = target(), k = Math.min(1, dt * (active ? 20 : 14)); x += (T.l - x) * k; y += (T.t - y) * k; w += (T.w - w) * k; h += (T.h - h) * k; draw();
+      if (active || Math.abs(T.l - x) > .3 || Math.abs(T.w - w) > .3 || Math.abs(T.h - h) > .3 || Math.abs(T.t - y) > .3) raf = requestAnimationFrame(tick); else { raf = 0; x = T.l; y = T.t; w = T.w; h = T.h; draw(); } }
+    const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const py = e => e.clientY - seg.getBoundingClientRect().top;
+    seg.addEventListener('pointerdown', e => { if (!rect(0).w) return; seg.setPointerCapture(e.pointerId); active = true; seg.classList.add('drag'); th.classList.add('lens'); cyT = clampC(py(e)); go(); });
+    seg.addEventListener('pointermove', e => { if (active) { cyT = clampC(py(e)); go(); } });
+    const end = () => { if (!active) return; active = false; seg.classList.remove('drag'); th.classList.remove('lens'); const i = near(cyT), ch = i !== sel; sel = i; mark(); setText(sel); if (ch) onChange(sel); go(); };
+    seg.addEventListener('pointerup', end); seg.addEventListener('pointercancel', end); seg.addEventListener('lostpointercapture', end);
+    seg.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = Math.max(0, Math.min(btns.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); if (n !== sel) { sel = n; mark(); setText(sel); onChange(sel); go(); } e.preventDefault(); } });
+    new ResizeObserver(() => { if (raf || active) return; const r = rect(sel); if (!r.w) return; x = r.l; y = r.t; w = r.w; h = r.h; draw(); setText(sel); }).observe(seg);
+    mark(); setText(sel);
+  }
   function naGallery(body) {
     const CATS = [['all', '全部作品'], ['programming', '程式設計'], ['animation', '動態設計'], ['event', '活動視覺']];
     const gr = document.createElement('div'); gr.className = 'ng'; gr.tabIndex = 0;
@@ -1715,16 +1759,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     lb.querySelector('.ng-go').onclick = () => { const p = cur[ix]; if (p) openProject(p, cur); };
     lb.addEventListener('click', e => { if (e.target === lb) close(); });
     const seg = gr.querySelector('.ng-seg'), nb = [...seg.children];
-    function pickCat(b) { if (!b) return; nb.forEach(x => x.classList.toggle('on', x === b)); seg.style.setProperty('--i', nb.indexOf(b)); close(); draw(b.dataset.c); }
-    (function () {   // 玻璃滑塊：點選或上下拖曳，放開後吸附到最近的一項
-      let down = false, moved = false, y0 = 0, skip = false; const idxAt = e => Math.max(0, Math.min(nb.length - 1, (e.clientY - seg.getBoundingClientRect().top) / 32 - .5));
-      seg.addEventListener('pointerdown', e => { down = true; moved = false; y0 = e.clientY; });
-      seg.addEventListener('pointermove', e => { if (!down) return; if (!moved && Math.abs(e.clientY - y0) > 4) { moved = true; seg.classList.add('dg'); seg.setPointerCapture(e.pointerId); } if (moved) seg.style.setProperty('--i', idxAt(e)); });
-      const end = e => { if (!down) return; down = false; if (moved) { seg.classList.remove('dg'); void seg.offsetWidth; pickCat(nb[Math.round(idxAt(e))]); skip = true; setTimeout(() => { skip = false; }, 0); } };
-      seg.addEventListener('pointerup', end); seg.addEventListener('pointercancel', end);
-      seg.addEventListener('click', e => { if (!skip) pickCat(e.target.closest('button')); });
-    })();
-    gr.addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'ArrowLeft') show(ix - 1); else if (e.key === 'ArrowRight') show(ix + 1); else if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    naVSeg(seg, i => { close(); draw(nb[i].dataset.c); });
     draw('all'); setTimeout(() => gr.focus(), 300);
     body.__dispose = () => io.disconnect();
   }
