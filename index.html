@@ -756,7 +756,7 @@ body.win-resizing iframe { pointer-events: none; }
   }
   // ---------- 履歷（內容準備中） ----------
   function buildResume(host) {
-    host.insertAdjacentHTML('beforeend', `<div class="rs"><img src="${APPS.resume.icon}" alt=""><h2>履歷整理中</h2><p>完整履歷即將放上來。<br>想先了解我，可以看看「關於我」，或直接透過「聯絡」找我。</p><div class="rs-acts"><button class="pd-btn" data-open-app="about">關於我</button><button class="pd-btn ghost" data-open-app="contact">聯絡</button></div></div>`);
+    host.insertAdjacentHTML('beforeend', `<div class="rs"><img src="${APPS.resume.icon}" alt=""><h2>履歷整理中</h2><p>完整履歷即將放上來。</p></div>`);
   }
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
