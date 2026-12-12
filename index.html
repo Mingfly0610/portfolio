@@ -1366,6 +1366,21 @@ body.win-resizing iframe { pointer-events: none; }
     el.addEventListener('dblclick', () => openFile(f));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openFile(f); });
   });
+  // 雙擊桌面空白處：整理桌面（比照 macOS「整理」）——每個檔案吸附到離它最近的空格子，一格一個
+  function cleanUpDesk() {
+    const CW = 124, RH = 92, top = 40, rows = Math.max(1, Math.floor((innerHeight - top - 110) / RH)), cols = Math.max(1, Math.floor((innerWidth - 16) / CW));
+    const slots = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) slots.push({ x: innerWidth - 16 - (c + 1) * CW, y: top + r * RH, used: false });
+    const fs = FILES.filter(f => !f.trashed && f.el.offsetParent !== null || (!f.trashed && f.el.getClientRects().length));
+    const pairs = []; fs.forEach(f => { const cx = f.el.offsetLeft, cy = f.el.offsetTop; slots.forEach((sl, i) => pairs.push({ f, i, d: Math.hypot(sl.x - cx, sl.y - cy) })); });
+    pairs.sort((a, b) => a.d - b.d);
+    const done = new Set(); pairs.forEach(q => { if (done.has(q.f) || slots[q.i].used) return; slots[q.i].used = true; done.add(q.f); q.f.target = slots[q.i]; });
+    fs.forEach(f => { if (!f.target) return; f.pos = true; f.el.style.transition = 'left .42s cubic-bezier(.22,1,.36,1), top .42s cubic-bezier(.22,1,.36,1)'; f.el.style.left = f.target.x + 'px'; f.el.style.top = f.target.y + 'px'; f.target = null; });
+    setTimeout(() => fs.forEach(f => { f.el.style.transition = ''; }), 480);
+  }
+  document.addEventListener('dblclick', e => {
+    if (isPhone() || e.target.closest('.win, .dock, .menubar, #launchpad, .df, a, button, input, textarea, .egg-o, .ios')) return;
+    cleanUpDesk();
+  });
   addEventListener('keydown', e => { if (e.key === ' ' && sel && deskFocus && !isPhone() && !e.target.closest('input, textarea, button, a, [contenteditable]')) { e.preventDefault(); openFile(sel); } });   // 空白鍵快速預覽
 
   // 預覽視窗：圖檔用淺灰底顯示主視覺，影片用黑底播放完整影片
@@ -1836,6 +1851,68 @@ body.win-resizing iframe { pointer-events: none; }
   if (chromium) { document.documentElement.classList.add('lg-refract'); requestAnimationFrame(buildAll); addEventListener('resize', () => { clearTimeout(buildAll.t); buildAll.t = setTimeout(buildAll, 150); }); }
 })();
 
+// 桌布：踩地雷（電腦版；舊的 ASCII 背景備份在 _備份/index_踩地雷桌布前_ASCII背景.html，視窗太窄時仍用 ASCII）
+/* 踩地雷桌布：格子底、深色「已翻開」區塊、1/2/3/4 數字、黑色旗子、藍色字（MINGFLY／PORTFOLIO）*/
+function drawMineWall(ctx, W, H, opt) {
+  opt = opt || {};
+  const G = opt.G || (W < 768 ? 22 : 27);
+  const cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1;
+  const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + (s || 0) * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const sm = t => t * t * (3 - 2 * t);
+  const vn = (x, y, s) => { const x0 = Math.floor(x), y0 = Math.floor(y), fx = sm(x - x0), fy = sm(y - y0);
+    const a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  // 文字方塊：[欄偏移, 列偏移, 字, 是否紅色地雷]
+  const blocks = [
+    { fx: .30, fy: .035, cells: [['M',0,0],['I',1,0],['N',2,0],['G',3,0],['F',0,1],['L',1,1],['Y',2,1],['!',3,1]] },
+    { fx: .30, fy: .775, cells: [['P',0,0],['O',1,0],['R',2,0],['T',3,0],['F',0,1],['O',1,1],['L',2,1],['I',3,1],['O',4,1]] },
+    { fx: .05, fy: .905, cells: [['D',0,0],['E',1,0],['S',2,0],['I',3,0],['G',4,0],['N',5,0]] }
+  ];
+  const word = new Map();   // "c,r" -> 字
+  blocks.forEach(b => { const c0 = Math.round(b.fx * cols), r0 = Math.round(b.fy * rows); b.cells.forEach(([ch, dc, dr]) => word.set((c0 + dc) + ',' + (r0 + dr), ch)); });
+  const rev = new Uint8Array(cols * rows), mine = new Uint8Array(cols * rows), I = (c, r) => r * cols + c;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (word.has(c + ',' + r)) continue;
+    const v = vn(c / 12, r / 3.6, 7) * .7 + vn(c / 4.5, r / 2, 11) * .3 + (hash(c, r, 3) - .5) * .16;
+    rev[I(c, r)] = v > .585 ? 1 : 0;
+  }
+  { const cp = rev.slice(); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { if (word.has(c + ',' + r)) continue; let n = 0; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const cc = c + dc, rr = r + dr; if (cc >= 0 && rr >= 0 && cc < cols && rr < rows) n += cp[I(cc, rr)]; } rev[I(c, r)] = n >= 5 ? 1 : 0; } }
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (!rev[I(c, r)] && !word.has(c + ',' + r)) mine[I(c, r)] = hash(c, r, 5) < .13 ? 1 : 0;
+  const cnt = (c, r) => { let n = 0; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dc && !dr) continue; const cc = c + dc, rr = r + dr; if (cc >= 0 && rr >= 0 && cc < cols && rr < rows) n += mine[I(cc, rr)]; } return n; };
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ececef'; ctx.fillRect(0, 0, W, H);
+  const NUM = { 1: '#3f9b3a', 2: '#4a7fd6', 3: '#ee8a4b', 4: '#e5483f', 5: '#b23a8a', 6: '#2a9d9d' };
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.round(G * .56)}px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif`;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = c * G, y = r * G, k = I(c, r), w = word.get(c + ',' + r);
+    if (rev[k]) { ctx.fillStyle = '#d6d6d9'; ctx.fillRect(x, y, G, G); }
+    else if (w) { ctx.fillStyle = '#f3f3f5'; ctx.fillRect(x, y, G, G); }
+    else { ctx.fillStyle = (c + r) % 2 ? '#e9e9ec' : '#ececef'; ctx.fillRect(x, y, G, G); }
+  }
+  // 格線
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let c = 0; c <= cols; c++) { ctx.moveTo(c * G + .5, 0); ctx.lineTo(c * G + .5, H); }
+  for (let r = 0; r <= rows; r++) { ctx.moveTo(0, r * G + .5); ctx.lineTo(W, r * G + .5); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(150,152,160,.16)'; ctx.beginPath();
+  for (let c = 0; c <= cols; c++) { ctx.moveTo(c * G - .5, 0); ctx.lineTo(c * G - .5, H); }
+  for (let r = 0; r <= rows; r++) { ctx.moveTo(0, r * G - .5); ctx.lineTo(W, r * G - .5); }
+  ctx.stroke();
+  const flag = (x, y, red) => { const cx = x + G / 2, cy = y + G / 2;
+    if (red) { ctx.fillStyle = '#e53935'; ctx.fillRect(x + 1, y + 1, G - 1, G - 1); }
+    ctx.save(); ctx.fillStyle = ctx.strokeStyle = red ? (opt.redColor || '#fff') : '#26262b'; ctx.lineWidth = G * .07; opt.icon(ctx, { x: cx, y: cy }, G * (opt.iconScale || .62)); ctx.restore(); };
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = c * G, y = r * G, k = I(c, r), w = word.get(c + ',' + r);
+    if (!w && opt.quiet && opt.quiet.some(q => x + G > q.x0 && x < q.x1 && y + G > q.y0 && y < q.y1)) continue;   // 桌面檔案那一區：不畫數字和旗子，檔名才清楚
+    if (w === '!') { flag(x, y, true); continue; }
+    if (w) { ctx.fillStyle = '#4a7fd6'; ctx.fillText(w, x + G / 2, y + G / 2 + 1); continue; }
+    if (rev[k]) { const n = cnt(c, r); if (n) { ctx.fillStyle = NUM[Math.min(n, 6)]; ctx.fillText(n, x + G / 2, y + G / 2 + 1); } }
+    else if (mine[k]) { let adj = false; for (let dr = -1; dr <= 1 && !adj; dr++) for (let dc = -1; dc <= 1; dc++) { const cc = c + dc, rr = r + dr; if (cc >= 0 && rr >= 0 && cc < cols && rr < rows && rev[I(cc, rr)]) { adj = true; break; } } if (adj) flag(x, y, false); }
+  }
+}
+
+// 踩地雷桌布用的三角旗（旗桿在右、旗面朝左，有底線）
+function mineFlagIcon(x, c, s) { const px = c.x + s * .12; x.beginPath(); x.moveTo(px - s * .02, c.y - s * .42); x.lineTo(px - s * .44, c.y - s * .2); x.lineTo(px - s * .02, c.y + s * .02); x.closePath(); x.fill(); x.fillRect(px - s * .05, c.y - s * .44, s * .08, s * .78); x.fillRect(px - s * .26, c.y + s * .3, s * .52, s * .09); }
+
 // 桌布：沿用正式版首頁的 ASCII 背景（淡格線＋依波動變化的字元 " .-:;+=%"，參數與正式版相同）
 (function () {
   const cv = document.getElementById('wall'), ctx = cv.getContext('2d'); let t = 0, last = 0, W = 0, H = 0;
@@ -1844,7 +1921,9 @@ body.win-resizing iframe { pointer-events: none; }
   const SMALL = () => innerWidth < 768;
   function size() { const d = devicePixelRatio || 1; W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;   // 跟著實際大小（開場時首頁會暫時比視窗大）
     cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); cv.style.opacity = SMALL() ? .35 : 1; draw(); }
+  const DESK = () => !SMALL() && !matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)').matches;
   function draw() {
+    if (DESK()) { { const rows = Math.max(1, Math.floor((innerHeight - 40 - 110) / 92)); drawMineWall(ctx, W, H, { icon: mineFlagIcon, iconScale: .84, quiet: [{ x0: W - 16 - 5 * 124 - 14, x1: W, y0: 28, y1: 40 + rows * 92 + 8 }, { x0: W / 2 - 390, x1: W / 2 + 390, y0: H - 100, y1: H }] }); } return; return; }
     const G = SMALL() ? 15 : 22;
     ctx.clearRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(148,163,184,0.07)'; ctx.lineWidth = 1; ctx.beginPath();
@@ -1859,7 +1938,7 @@ body.win-resizing iframe { pointer-events: none; }
       if (k > 0) ctx.fillText(BG[Math.min(BG.length - 1, k)], x + G / 2, y + G / 2);
     }
   }
-  function loop(now) { if (rm.matches) return; if (!cv.offsetWidth) { requestAnimationFrame(loop); return; } const e = now - last; if (e >= 1000 / 30) { t += SPEED * Math.min(e, 100) / (1000 / 60); last = now; draw(); } requestAnimationFrame(loop); }
+  function loop(now) { if (rm.matches) return; if (!cv.offsetWidth) { requestAnimationFrame(loop); return; } const e = now - last; if (e >= 1000 / 30) { t += SPEED * Math.min(e, 100) / (1000 / 60); last = now; if (!DESK()) draw(); } requestAnimationFrame(loop); }
   addEventListener('resize', size); new ResizeObserver(() => { if (cv.clientWidth && (cv.clientWidth !== W || cv.clientHeight !== H)) size(); }).observe(cv); size(); requestAnimationFrame(loop);
 })();
 </script>
@@ -2669,6 +2748,73 @@ draw(0);
   document.addEventListener('pointerdown',e=>{ if(away&&e.target.closest('.win,.dock,#launchpad,.menubar')) back(); },true);
   new MutationObserver(m=>{ if(away&&m.some(r=>[...r.addedNodes].some(n=>n.classList&&n.classList.contains('win')))) back(); }).observe(document.body,{childList:true});
   document.addEventListener('keydown',e=>{ if(away&&e.key==='Escape') back(); });
+})();
+</script>
+
+<!-- ===== 液態玻璃 新版（視窗、導航列、按鈕、搜尋框）===== -->
+<style id="glass2-css">
+.g2{--g-x:30%;--g-y:0%;--g-o:.0}
+/* 視窗：更厚的玻璃（雙層亮邊、內側柔光、底部聚光），游標經過時高光跟著跑 */
+.win.is-glass.g2{background:radial-gradient(240px 150px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.4*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(165deg,rgba(255,255,255,.62),rgba(236,240,250,.4) 55%,rgba(244,246,252,.5));
+  -webkit-backdrop-filter:var(--g-rf,none) blur(26px) saturate(2) brightness(1.07);backdrop-filter:var(--g-rf,none) blur(26px) saturate(2) brightness(1.07);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 0 0 1px rgba(255,255,255,.18),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.65),inset 0 0 30px rgba(255,255,255,.2),inset 0 -16px 24px -16px rgba(255,255,255,.7),0 30px 70px -14px rgba(0,0,0,.36),0 8px 20px -6px rgba(0,0,0,.15)}
+/* 手機導航列 */
+.sheet-nav.g2{background:radial-gradient(200px 80px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.5*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.62),rgba(246,247,250,.4))!important;
+  -webkit-backdrop-filter:var(--g-rf,none) blur(18px) saturate(2) brightness(1.07);backdrop-filter:var(--g-rf,none) blur(18px) saturate(2) brightness(1.07);
+  box-shadow:0 .5px 0 rgba(0,0,0,.1),inset 0 1.5px 1px -.5px rgba(255,255,255,.95),inset 0 -2px 2px -1px rgba(255,255,255,.9),0 8px 18px -10px rgba(10,20,50,.25)!important}
+/* 「試玩」膠囊 */
+.pl-go.g2{background:radial-gradient(60px 40px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.6*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.12));
+  -webkit-backdrop-filter:var(--g-rf,none) blur(6px) saturate(2.1) brightness(1.1);backdrop-filter:var(--g-rf,none) blur(6px) saturate(2.1) brightness(1.1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.95),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.6),inset 0 -6px 8px -6px rgba(255,255,255,.7),0 6px 14px -4px rgba(0,0,0,.28);
+  transition:transform .55s linear(0,.32 8%,.78 18%,1.06 30%,1.09 38%,1.03 52%,.99 66%,1),opacity .2s}
+.pl-go.g2:active{transform:scale(.93);transition:transform .12s ease-out}
+.pl-card:active .pl-go.g2{transform:scale(.95)}
+/* 返回按鈕、搜尋框、提示的按壓彈性 */
+.nav-back{transition:transform .5s linear(0,.32 8%,.78 18%,1.06 30%,1.09 38%,1.03 52%,.99 66%,1),opacity .2s}
+.nav-back:active{transform:scale(.92);transition:transform .1s ease-out;opacity:.7}
+/* Dock／手機 Dock：保留原本的折射，只補厚度感 */
+.lg{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 2px 2px 1.5px -1px rgba(255,255,255,.9),inset -2px -2px 1.5px -1px rgba(255,255,255,.55),inset 0 0 22px rgba(255,255,255,.2),inset 0 -12px 18px -12px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08),0 14px 34px -12px rgba(17,24,39,.34),0 2px 6px -2px rgba(17,24,39,.12)}
+
+/* 按鈕（關於我／聯絡 等 .pd-btn）：主按鈕＝藍色玻璃，次要按鈕＝白色玻璃 */
+.pd-btn.g2{background:radial-gradient(70px 40px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.55*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(116,176,255,.96),rgba(48,114,238,.92));color:#fff;text-shadow:0 1px 2px rgba(10,40,120,.35);
+  -webkit-backdrop-filter:var(--g-rf,none) blur(6px) saturate(2) brightness(1.08);backdrop-filter:var(--g-rf,none) blur(6px) saturate(2) brightness(1.08);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.95),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.55),inset 0 -8px 10px -8px rgba(255,255,255,.55),0 8px 16px -6px rgba(37,99,235,.5),0 1px 3px rgba(37,99,235,.3);
+  transition:transform .55s linear(0,.32 8%,.78 18%,1.06 30%,1.09 38%,1.03 52%,.99 66%,1),filter .2s}
+.pd-btn.g2:hover{background:radial-gradient(70px 40px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.55*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(116,176,255,.98),rgba(37,99,235,.95));filter:brightness(1.04);transform:translateY(-1px)}
+.pd-btn.g2:active{transform:scale(.94);transition:transform .1s ease-out}
+.pd-btn.ghost.g2,.pd-btn.ghost.g2:hover{background:radial-gradient(70px 40px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.9*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.85),rgba(236,238,244,.6));color:#111;text-shadow:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.8),inset 0 -8px 10px -8px rgba(255,255,255,.9),0 0 0 .5px rgba(0,0,0,.08),0 6px 14px -6px rgba(17,24,39,.25)}
+/* 所有 App：搜尋框改玻璃，整片背景更通透 */
+#launchpad .lp-search.g2{background-color:rgba(255,255,255,.4);-webkit-backdrop-filter:var(--g-rf,none) blur(10px) saturate(2) brightness(1.08);backdrop-filter:var(--g-rf,none) blur(10px) saturate(2) brightness(1.08);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.7),inset 0 0 14px rgba(255,255,255,.3),inset 0 -8px 12px -8px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.06),0 10px 24px -10px rgba(17,24,39,.3)}
+#launchpad{-webkit-backdrop-filter:blur(40px) saturate(1.9) brightness(1.04);backdrop-filter:blur(40px) saturate(1.9) brightness(1.04)}
+</style>
+<script id="glass2-js">
+(function(){
+  const CH=/Chrome\/|Edg\//.test(navigator.userAgent)&&!/OPR\//.test(navigator.userAgent), NS='http://www.w3.org/2000/svg';
+  const SEL='.win.is-glass, .sheet-nav, .pl-go, .pd-btn, #launchpad .lp-search';
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.style.position='absolute';document.body.appendChild(svg);
+  function map(w,h,r,bez){const S=2,W=Math.max(2,Math.round(w/S)),H=Math.max(2,Math.round(h/S)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),D=im.data,rr=Math.min(r/S,Math.min(W,H)/2),b=bez/S;
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=i+.5,py=j+.5,qx=Math.max(rr,Math.min(W-rr,px)),qy=Math.max(rr,Math.min(H-rr,py)),vx=px-qx,vy=py-qy,vl=Math.hypot(vx,vy);let nx,ny,dist;
+      if(vl>0){nx=vx/vl;ny=vy/vl;dist=rr-vl}else{const L=px,R=W-px,T=py,B=H-py,m=Math.min(L,R,T,B);dist=m;nx=m===L?-1:m===R?1:0;ny=m===T?-1:m===B?1:0}
+      const t=Math.max(0,1-Math.max(0,dist)/b),k=Math.pow(t,2.2),o=(j*W+i)*4;D[o]=128-nx*k*127;D[o+1]=128-ny*k*127;D[o+2]=128;D[o+3]=255}
+    x.putImageData(im,0,0);return c.toDataURL()}
+  let n=0;const done=new WeakSet();
+  function setup(el){
+    if(done.has(el))return;done.add(el);el.classList.add('g2');
+    el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();el.style.setProperty('--g-x',(e.clientX-b.left)+'px');el.style.setProperty('--g-y',(e.clientY-b.top)+'px');el.style.setProperty('--g-o','1')});
+    el.addEventListener('pointerleave',()=>{el.style.setProperty('--g-o','0')});
+    if(!CH)return;
+    const id='g2f'+(++n),f=document.createElementNS(NS,'filter');f.setAttribute('id',id);f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');f.setAttribute('color-interpolation-filters','sRGB');
+    const sc=el.matches('.sheet-nav')?22:el.matches('.pl-go, .pd-btn')?26:el.matches('.lp-search')?30:44;
+    f.innerHTML='<feImage result="m" preserveAspectRatio="none" x="0" y="0"/><feDisplacementMap in="SourceGraphic" in2="m" scale="'+sc+'" xChannelSelector="R" yChannelSelector="G"/>';svg.appendChild(f);
+    const img=f.querySelector('feImage');let lw=0,lh=0,t=0;
+    const build=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||18;
+      img.setAttribute('width',w);img.setAttribute('height',h);img.setAttribute('href',map(Math.min(w,900),Math.min(h,600),r*Math.min(1,900/w),Math.min(h*.42,30)));el.style.setProperty('--g-rf','url(#'+id+')')};
+    new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,140)}).observe(el);build();
+  }
+  const scan=()=>document.querySelectorAll(SEL).forEach(setup);
+  scan();new MutationObserver(()=>{clearTimeout(scan.t);scan.t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
