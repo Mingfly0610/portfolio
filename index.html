@@ -1705,11 +1705,11 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 
   // ---------- 音樂：4 首動態作品的配樂；唱片、背景、頻譜都是 ASCII ----------
   function naMusic(body) {
-    const TRK = [['2026 台橡旺年會 ELT', 'a01', 'ASCII_A01', 50], ['2026 台灣就業通', 'a03', 'ASCII_A03', 49], ['OX 生存戰 片頭', 'a13', 'ASCII_A13', 15], ['2025 高雄智慧港都論壇', 'a09', 'ASCII_A09', 90]];
+    const TRK = [['2026 台橡旺年會 ELT', 'a01', 'ASCII_A01', 50], ['2026 台灣就業通', 'a03', 'ASCII_A03', 49], ['OX 生存戰 片頭', 'a13', 'ASCII_A13', 15], ['2025 高雄智慧港都論壇', 'a09', 'ASCII_A09', 90], ['求職島 背景音樂', 'a14', 'ASCII_A14', 20]];
     const root = document.createElement('div'); root.className = 'nm';
     root.innerHTML = `<canvas class="nm-bg"></canvas><div class="nm-body">
       <div class="nm-rec"><div class="nm-disc"><canvas class="nm-cov" width="580" height="580"></canvas></div><div class="nm-hole"></div><div class="nm-glass"></div></div>
-      <div class="nm-r"><h3 class="nm-mt"></h3><p>出自動態作品 · MingFly.</p><canvas class="nm-sp" width="520" height="72"></canvas><div class="nm-ls"></div></div></div>
+      <div class="nm-r"><h3 class="nm-mt"></h3><p class="nm-sub">出自動態作品 · MingFly.</p><canvas class="nm-sp" width="520" height="72"></canvas><div class="nm-ls"></div></div></div>
       <div class="nm-bar"><button class="nm-b" data-k="pv" aria-label="上一首"></button><button class="nm-b" data-k="pp" aria-label="播放／暫停"></button><button class="nm-b" data-k="nx" aria-label="下一首"></button>
         <span class="nm-t t1">0:00</span><div class="nm-sl pg"><div class="nm-trk"><div class="nm-fill pb"></div></div><div class="nm-th pth"></div></div><span class="nm-t t2">0:00</span>
         <button class="nm-b" data-k="vb" aria-label="音量"></button><div class="nm-sl vol vl"><div class="nm-trk"><div class="nm-fill vf" style="width:70%"></div></div><div class="nm-th vth" style="left:calc(70% - 7px)"></div></div></div>`;
@@ -1758,7 +1758,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       const dur = () => isFinite(au.duration) ? au.duration : T[ti].dur;
       function upd() { const d = dur(), r = Math.min(100, (au.currentTime || 0) / d * 100); $('.pb').style.width = r + '%'; $('.pth').style.left = 'calc(' + r + '% - 7px)'; $('.t1').textContent = fmt(au.currentTime || 0); $('.t2').textContent = fmt(d); }
       function load(k, play) {
-        ti = (k + T.length) % T.length; const t = T[ti]; COL = t.col; au.src = 'audio/' + t.file + '.m4a'; $('.nm-mt').textContent = t.name;
+        ti = (k + T.length) % T.length; const t = T[ti]; COL = t.col; au.src = 'audio/' + t.file + '.m4a'; $('.nm-mt').textContent = t.name; $('.nm-sub').textContent = (t.file === 'a14' ? '出自程式作品' : '出自動態作品') + ' · MingFly.';
         root.style.setProperty('--c1', mix(COL, .95, 18)); root.style.setProperty('--c2', mix(COL, .6)); root.style.setProperty('--c3', mix(COL, .36));
         $('.nm-ls').innerHTML = T.map((x, j) => `<div class="${j === ti ? 'on' : ''}" data-j="${j}"><span>${j + 1}　${x.name}</span><span>${fmt(x.dur)}</span></div>`).join(''); upd(); if (play) set(true);
       }
