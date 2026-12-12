@@ -606,6 +606,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nm-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; animation: nm-spin 8s linear infinite; animation-play-state: paused; will-change: transform; }
 .nm-rec.playing .nm-disc { animation-play-state: running; }
 .nm-cov { display: block; width: 100%; height: 100%; }
+.nm-stk { position: absolute; left: 29%; top: 29%; width: 42%; height: 42%; border-radius: 50%; animation: nm-spin 8s linear infinite; animation-play-state: paused; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); pointer-events: none; }
+.nm-rec.playing .nm-stk { animation-play-state: running; }
+.nm-stx { font-family: Syne, 'PingFang TC', sans-serif; font-weight: 800; letter-spacing: .6px; }
 .nm-hole { position: absolute; left: 50%; top: 50%; width: 7%; height: 7%; margin: -3.5% 0 0 -3.5%; border-radius: 50%; background: rgba(235,238,250,.85); box-shadow: inset 0 1px 2px rgba(0,0,0,.4), 0 0 0 2px rgba(255,255,255,.5); }
 .nm-glass { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 20deg, rgba(255,255,255,0) 0 6%, rgba(255,255,255,.34) 12%, rgba(255,255,255,0) 22% 50%, rgba(255,255,255,.24) 62%, rgba(255,255,255,0) 72%), radial-gradient(circle at 30% 22%, rgba(255,255,255,.35), transparent 42%); -webkit-backdrop-filter: blur(1.5px) var(--gl-fx); backdrop-filter: blur(1.5px) var(--gl-fx); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 3px 3px 2px -1px rgba(255,255,255,.9), inset -3px -3px 2px -1px rgba(255,255,255,.5), inset 0 0 24px rgba(255,255,255,.18), 0 0 0 .5px rgba(0,0,0,.15); }
 .nm-r { flex: 1 1 0; max-width: 62cqw; min-width: 0; display: flex; flex-direction: column; }
@@ -1769,7 +1772,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     const TRK = [['2026 台橡旺年會 ELT', 'a01', 'ASCII_A01', 50], ['2026 台灣就業通', 'a03', 'ASCII_A03', 49], ['OX 生存戰 片頭', 'a13', 'ASCII_A13', 15], ['2025 高雄智慧港都論壇', 'a09', 'ASCII_A09', 90], ['求職島 背景音樂', 'a14', 'ASCII_A14', 20]];
     const root = document.createElement('div'); root.className = 'nm';
     root.innerHTML = `<canvas class="nm-bg"></canvas><div class="nm-body">
-      <div class="nm-rec"><div class="nm-disc"><canvas class="nm-cov" width="580" height="580"></canvas></div><div class="nm-hole"></div><div class="nm-glass"></div></div>
+      <div class="nm-rec"><div class="nm-disc"><canvas class="nm-cov" width="580" height="580"></canvas></div><div class="nm-glass"></div><svg class="nm-stk" viewBox="0 0 100 100"><defs><path id="nm-rp" d="M50 50 m-35 0 a35 35 0 1 1 70 0 a35 35 0 1 1 -70 0"/></defs><circle cx="50" cy="50" r="49" fill="#3B82F6"/><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".6"/><circle cx="50" cy="50" r="22" fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".6"/><text class="nm-stx" fill="#fff"><textPath href="#nm-rp"></textPath></text></svg><div class="nm-hole"></div></div>
       <div class="nm-r"><h3 class="nm-mt"></h3><p class="nm-sub">出自動態作品 · MingFly.</p><canvas class="nm-sp" width="520" height="72"></canvas><div class="nm-ls"></div></div></div>
       <div class="nm-bar"><button class="nm-b" data-k="pv" aria-label="上一首"></button><button class="nm-b" data-k="pp" aria-label="播放／暫停"></button><button class="nm-b" data-k="nx" aria-label="下一首"></button>
         <span class="nm-t t1">0:00</span><div class="nm-sl pg"><div class="nm-trk"><div class="nm-fill pb"></div></div><div class="nm-th pth"></div></div><span class="nm-t t2">0:00</span>
@@ -1819,9 +1822,14 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       const dur = () => isFinite(au.duration) ? au.duration : T[ti].dur;
       function upd() { const d = dur(), r = Math.min(100, (au.currentTime || 0) / d * 100); $('.pb').style.width = r + '%'; $('.pth').style.left = 'calc(' + r + '% - 7px)'; $('.t1').textContent = fmt(au.currentTime || 0); $('.t2').textContent = fmt(d); }
       function load(k, play) {
-        ti = (k + T.length) % T.length; const t = T[ti]; COL = t.col; au.src = 'audio/' + t.file + '.m4a'; $('.nm-mt').textContent = t.name; $('.nm-sub').textContent = (t.file === 'a14' ? '出自程式作品' : '出自動態作品') + ' · MingFly.';
+        ti = (k + T.length) % T.length; const t = T[ti]; COL = t.col; au.src = 'audio/' + t.file + '.m4a'; $('.nm-mt').textContent = t.name; stick(t.file); $('.nm-sub').textContent = (t.file === 'a14' ? '出自程式作品' : '出自動態作品') + ' · MingFly.';
         root.style.setProperty('--c1', mix(COL, .95, 18)); root.style.setProperty('--c2', mix(COL, .6)); root.style.setProperty('--c3', mix(COL, .36));
         $('.nm-ls').innerHTML = T.map((x, j) => `<div class="${j === ti ? 'on' : ''}" data-j="${j}"><span>${j + 1}　${x.name}</span><span>${fmt(x.dur)}</span></div>`).join(''); upd(); if (play) set(true);
+      }
+      const RING = { a01: '台橡旺年會 ELT · 2026', a03: '台灣就業通 · 2026', a13: 'OX 生存戰 · 片頭', a09: '高雄智慧港都論壇 · 2025', a14: '求職島 · JOB ISLAND · 2026' };
+      function stick(f) {   // 貼紙外圈文字：作品名 · 年份 · MingFly.；字級依字數調整，剛好繞滿一圈
+        const txt = (RING[f] || '') + ' · MingFly. · ', w = [...txt].reduce((a, c) => a + (/[ -~]/.test(c) ? .62 : 1.05), 0), fs = Math.max(5.6, Math.min(9.6, 214 / (w + 2)));
+        const tx = $('.nm-stx'); tx.setAttribute('font-size', fs.toFixed(2)); const tp = tx.firstChild; tp.textContent = txt; tp.setAttribute('textLength', 218);
       }
       function set(v) { on = v; $('.nm-rec').classList.toggle('playing', v); btn('pp').innerHTML = v ? IC.pause : IC.play; if (v) { setupAudio(); au.play().catch(() => {}); } else au.pause(); }
       btn('pp').onclick = () => set(!on); btn('nx').onclick = () => load(ti + 1, on); btn('pv').onclick = () => { if ((au.currentTime || 0) > 3) au.currentTime = 0; else load(ti - 1, on); };
