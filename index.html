@@ -303,8 +303,8 @@ body.win-resizing iframe { pointer-events: none; }
 .pv-vid { display: block; flex: 0 0 auto; background: #000; cursor: pointer; }
 .pv-vid::-webkit-media-controls, .pv-vid::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 .pv-vid[hidden], .pv-embed[hidden], .pv-vc[hidden], .pv-arr[hidden] { display: none !important; }
-.pv-embed { position: relative; flex: 0 0 auto; overflow: hidden; background: #fff; box-sizing: border-box; }
-.pv-embed iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+.pv-embed { position: relative; flex: 0 0 auto; overflow: hidden; background: transparent; box-sizing: border-box; }
+.pv-embed iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
 /* 手機作品：影片與試玩畫面套上 iPhone 外框（黑邊＋金屬邊＋狀態列） */
 .pv.is-phone-media .pv-vid, .pv.is-phone-media .pv-embed { border: var(--pb, 10px) solid #050505; border-radius: var(--pr, 56px); outline: 3px solid #35363a; background: var(--sbimg) center var(--sby, 0px) / 100% var(--sbi, 34px) no-repeat, var(--sb, #111); }
 .pv.is-phone-media .pv-vid { box-sizing: border-box; padding-top: var(--sbh, 34px); object-fit: cover; }
@@ -1308,7 +1308,7 @@ body.win-resizing iframe { pointer-events: none; }
   window.__trashChanged = trashRefresh;
   function trashFile(f, r) {
     const el = f.el, b = el.getBoundingClientRect(); if (f.trashed) return;
-    f.trashed = true; TRASH.push({ kind: 'file', f }); if (sel === f) select(null);
+    f.trashed = true; TRASH.push({ kind: 'file', f }); if (selSet.has(f)) { selSet.delete(f); if (sel === f) sel = selSet.size ? [...selSet][selSet.size - 1] : null; } el.classList.remove('is-sel');
     el.style.pointerEvents = 'none'; el.style.transition = 'transform .34s cubic-bezier(.5,0,.75,.35), opacity .34s ease-in';
     el.style.transform = `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px, ${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(.1)`; el.style.opacity = '0';
     setTimeout(() => { el.style.display = 'none'; el.style.transition = el.style.transform = el.style.opacity = el.style.pointerEvents = ''; }, 360);
@@ -1341,32 +1341,65 @@ body.win-resizing iframe { pointer-events: none; }
     ov.querySelector('.tr-cancel').addEventListener('click', close); ov.querySelector('.tr-ok').addEventListener('click', ok);
     document.addEventListener('keydown', key, true);
   }
-  let sel = null;
-  function select(f) { if (sel) sel.el.classList.remove('is-sel'); sel = f; if (f) f.el.classList.add('is-sel'); }
+  let sel = null; const selSet = new Set();   // sel：空白鍵預覽用的那一個；selSet：目前選取的所有桌面檔案（可多選）
+  function setSel(list, primary) { selSet.forEach(f => f.el.classList.remove('is-sel')); selSet.clear(); list.forEach(f => { if (f && !f.trashed) { selSet.add(f); f.el.classList.add('is-sel'); } }); sel = primary !== undefined ? primary : (selSet.size ? [...selSet][selSet.size - 1] : null); }
+  function select(f) { setSel(f ? [f] : [], f || null); }
   // 只有最後一次點的是桌面（不是視窗、Dock、選單列）時，空白鍵才拿來預覽檔案
   let deskFocus = false;
   document.addEventListener('pointerdown', e => {
     deskFocus = !e.target.closest('.win, .dock, .menubar, #launchpad');
-    if (!e.target.closest('.df') && !e.target.closest('.win') && !e.target.closest('.dock')) select(null);
+    if (!e.target.closest('.df') && !e.target.closest('.win') && !e.target.closest('.dock') && !(e.shiftKey || e.metaKey || e.ctrlKey)) select(null);
   });
   FILES.forEach(f => {
     const el = f.el;
     el.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
-      select(f); el.setPointerCapture(e.pointerId);
-      const sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop; let moved = false;
+      // Shift／⌘／Ctrl + 點擊：加選或取消其中一個
+      if (e.shiftKey || e.metaKey || e.ctrlKey) { if (selSet.has(f)) { selSet.delete(f); el.classList.remove('is-sel'); sel = selSet.size ? [...selSet][selSet.size - 1] : null; } else { selSet.add(f); el.classList.add('is-sel'); sel = f; } return; }
+      if (!selSet.has(f)) select(f); else sel = f;   // 點到已選取的檔案：保留整批選取，拖曳時一起移動
+      el.setPointerCapture(e.pointerId);
+      const group = [...selSet].map(g => ({ g, ox: g.el.offsetLeft, oy: g.el.offsetTop }));
+      const sx = e.clientX, sy = e.clientY; let moved = false;
       const mv = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (!moved && Math.hypot(dx, dy) < 4) return;
-        moved = true; el.classList.add('is-drag');
-        el.style.left = (ox + dx) + 'px'; el.style.top = Math.max(32, oy + dy) + 'px';
+        moved = true;
+        const dyc = Math.max(dy, 32 - Math.min(...group.map(q => q.oy)));   // 整批不能拖進選單列
+        group.forEach(q => { q.g.el.classList.add('is-drag'); q.g.el.style.left = (q.ox + dx) + 'px'; q.g.el.style.top = (q.oy + dyc) + 'px'; });
         trashGlow(!!trashHit(ev.clientX, ev.clientY));
       };
-      const up = ev => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.classList.remove('is-drag'); trashGlow(false); if (moved) { f.pos = true; const tr = trashHit(ev.clientX, ev.clientY); if (tr) trashFile(f, tr); } };
+      const up = ev => {
+        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); group.forEach(q => q.g.el.classList.remove('is-drag')); trashGlow(false);
+        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(ev.clientX, ev.clientY); if (tr) group.forEach(q => trashFile(q.g, tr)); }
+        else if (selSet.size > 1) select(f);   // 沒拖動、只是點一下：和 macOS 一樣變成只選這一個
+      };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
     });
     el.addEventListener('dblclick', () => openFile(f));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openFile(f); });
+  });
+
+  // 在桌面空白處按住滑鼠拖曳：畫出選取框，框到的檔案一起選取（按住 Shift／⌘／Ctrl 可以加選）
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType !== 'mouse' || isPhone()) return;
+    if (e.target.closest('.df, .win, .dock, .menubar, #launchpad, .egg-o, .egg-tip, .tr-ov, a, button, input, textarea, .ios')) return;
+    const base = (e.shiftKey || e.metaKey || e.ctrlKey) ? [...selSet] : [];
+    const x0 = e.clientX, y0 = e.clientY; let box = null;
+    const mv = ev => {
+      if (!box) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return; box = document.createElement('div'); box.className = 'marquee'; document.body.appendChild(box); document.body.style.userSelect = 'none'; }
+      const l = Math.min(x0, ev.clientX), t = Math.min(y0, ev.clientY), r = Math.max(x0, ev.clientX), b = Math.max(y0, ev.clientY);
+      box.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px`;
+      const hit = FILES.filter(f => { if (f.trashed || f.el.style.display === 'none') return false; const q = f.el.getBoundingClientRect(); return q.right > l && q.left < r && q.bottom > t && q.top < b; });
+      setSel([...base, ...hit]);
+    };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (box) { box.remove(); document.body.style.userSelect = ''; } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  // ⌘／Ctrl + A：全選桌面檔案；Esc：取消選取
+  addEventListener('keydown', e => {
+    if (isPhone() || !deskFocus || e.target.closest('input, textarea, [contenteditable]')) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); setSel(FILES.filter(f => !f.trashed)); }
+    else if (e.key === 'Escape' && selSet.size) select(null);
   });
   // 雙擊桌面空白處：整理桌面（比照 macOS「整理」）——每個檔案吸附到離它最近的空格子，一格一個
   function cleanUpDesk() {
@@ -2756,17 +2789,25 @@ draw(0);
 <style id="lp-glass-css">
 /* 所有 App（Launchpad）：不滿版，改成置中的液態玻璃面板（左右約 9%、上緣約 7.5%、下緣停在 Dock 上方） */
 #launchpad{background:rgba(24,28,44,.05);-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:calc(7.5vh + 26px)}
+#launchpad{opacity:1;transition:visibility 0s linear .34s}
+#launchpad.is-on{opacity:1;transition:visibility 0s}
+/* 淡入淡出改由面板、搜尋框、圖示各自負責（自己的透明度不影響自己的背景模糊） */
+#launchpad .lp-panel{opacity:0;transition:opacity .34s ease,transform .38s cubic-bezier(.2,.9,.25,1)}
+#launchpad.is-on .lp-panel{opacity:1}
+#launchpad .lp-search,#launchpad .lp-grid{opacity:0;transition:opacity .3s ease,transform .38s cubic-bezier(.2,.9,.25,1)}
+#launchpad.is-on .lp-search,#launchpad.is-on .lp-grid{opacity:1}
 #launchpad .lp-panel{position:absolute;z-index:-1;left:0;right:0;margin:0 auto;width:min(960px,82%);top:7.5%;bottom:104px;border-radius:34px;
   background:radial-gradient(420px 260px at var(--g-x,30%) var(--g-y,0%),rgba(255,255,255,calc(.0*var(--g-o,0))),rgba(255,255,255,0) 70%),linear-gradient(165deg,rgba(255,255,255,.6),rgba(236,240,250,.38) 55%,rgba(244,246,252,.48));
   -webkit-backdrop-filter:var(--g-rf,none) blur(30px) saturate(1.9) brightness(1.06);backdrop-filter:var(--g-rf,none) blur(30px) saturate(1.9) brightness(1.06);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -14px 28px rgba(255,255,255,.35),inset 0 0 40px rgba(255,255,255,.28),0 24px 70px rgba(10,20,50,.22),0 4px 14px rgba(10,20,50,.1);
-  transform:scale(.965);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+  transform:scale(.965)}
 #launchpad.is-on .lp-panel{transform:none}
 </style>
 <style id="egg-layer-css">
 /* 電腦版：彩蛋物件放在視窗、Dock 底下（視窗 z-index 從 100 起算），只壓在桌面上；手機版維持原本最上層 */
 @media (min-width: 701px) and (hover: hover) { #egg { z-index: 50; } }
 </style>
+<style id="marquee-css">.marquee{position:fixed;z-index:60;pointer-events:none;border:1px solid rgba(59,130,246,.9);background:rgba(59,130,246,.12);border-radius:2px}</style>
 <!-- ===== 液態玻璃 新版（視窗、導航列、按鈕、搜尋框）===== -->
 <style id="glass2-css">
 .g2{--g-x:30%;--g-y:0%;--g-o:.0}
