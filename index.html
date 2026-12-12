@@ -2879,6 +2879,34 @@ draw(0);
   scan();new MutationObserver(()=>{clearTimeout(scan.t);scan.t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<!-- ===== 液態玻璃 一致化：全站沿用「滑桿透鏡／設定按鈕」那款（淡白透明＋亮邊＋內側弧光＋折射）===== -->
+<style id="glass3-css">
+:root{
+  --gl-edge:inset 0 0 0 1px rgba(255,255,255,.4),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.7),inset 0 0 12px rgba(255,255,255,.3),inset 0 -6px 10px -6px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.08);
+  --gl-edge-l:inset 0 0 0 1px rgba(255,255,255,.4),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.7),inset 0 0 26px rgba(255,255,255,.22),inset 0 -12px 18px -12px rgba(255,255,255,.7),0 0 0 .5px rgba(0,0,0,.1);
+  --gl-tint:rgba(255,255,255,.2);
+  --gl-fx:saturate(1.35) brightness(1.12);
+}
+html[data-theme=dark]{
+  --gl-edge:inset 0 0 0 1px rgba(255,255,255,.18),inset 2px 2px 1.5px -1px rgba(255,255,255,.55),inset -2px -2px 1.5px -1px rgba(255,255,255,.3),inset 0 0 12px rgba(255,255,255,.1),inset 0 -6px 10px -6px rgba(255,255,255,.3),0 0 0 .5px rgba(0,0,0,.4);
+  --gl-edge-l:inset 0 0 0 1px rgba(255,255,255,.16),inset 2px 2px 1.5px -1px rgba(255,255,255,.5),inset -2px -2px 1.5px -1px rgba(255,255,255,.28),inset 0 0 26px rgba(255,255,255,.07),inset 0 -12px 18px -12px rgba(255,255,255,.25),0 0 0 .5px rgba(0,0,0,.5);
+  --gl-tint:rgba(255,255,255,.1);
+}
+/* 小型：Dock、按鈕、膠囊、搜尋框、提示 ＝ 與滑桿透鏡同一款（透明度、模糊、飽和、亮度、邊緣一樣） */
+.lg{background:var(--gl-tint);-webkit-backdrop-filter:blur(3px) var(--gl-fx);backdrop-filter:blur(3px) var(--gl-fx);box-shadow:var(--gl-edge),0 14px 34px -12px rgba(17,24,39,.34),0 2px 6px -2px rgba(17,24,39,.12)}
+.lg-refract .lg{-webkit-backdrop-filter:var(--lg-filter) blur(1.5px) var(--gl-fx);backdrop-filter:var(--lg-filter) blur(1.5px) var(--gl-fx)}
+.lg::before{display:none}
+.pl-go.g2{background:radial-gradient(60px 40px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.5*var(--g-o))),rgba(255,255,255,0) 70%),var(--gl-tint);-webkit-backdrop-filter:var(--g-rf,none) blur(3px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(3px) var(--gl-fx);box-shadow:var(--gl-edge),0 6px 14px -6px rgba(0,0,0,.3)}
+.pd-btn.ghost.g2,.pd-btn.ghost.g2:hover{background:radial-gradient(70px 40px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.7*var(--g-o))),rgba(255,255,255,0) 70%),rgba(255,255,255,.34);color:#111;-webkit-backdrop-filter:var(--g-rf,none) blur(3px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(3px) var(--gl-fx);box-shadow:var(--gl-edge),0 8px 18px -9px rgba(17,24,39,.38)}
+.pd-btn.g2:not(.ghost){-webkit-backdrop-filter:var(--g-rf,none) blur(3px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(3px) var(--gl-fx);box-shadow:var(--gl-edge),0 8px 16px -6px rgba(37,99,235,.5)}
+#launchpad .lp-search.g2{background-color:var(--gl-tint);-webkit-backdrop-filter:var(--g-rf,none) blur(4px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(4px) var(--gl-fx);box-shadow:var(--gl-edge),0 10px 24px -10px rgba(17,24,39,.3)}
+.dock .tip{box-shadow:var(--gl-edge),0 6px 16px -6px rgba(0,0,0,.35)}
+/* 大型：視窗、所有 App 面板、選單列、手機導航列 ＝ 同樣的亮邊與弧光、同樣的飽和／亮度，只是為了文字清楚，底色稍濃、模糊稍大 */
+.win.is-glass.g2{background:radial-gradient(240px 150px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.3*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(165deg,rgba(255,255,255,.5),rgba(236,240,250,.34) 55%,rgba(244,246,252,.42));-webkit-backdrop-filter:var(--g-rf,none) blur(16px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(16px) var(--gl-fx);box-shadow:var(--gl-edge-l),0 30px 70px -14px rgba(0,0,0,.36),0 8px 20px -6px rgba(0,0,0,.15)}
+#launchpad .lp-panel{background:linear-gradient(165deg,rgba(255,255,255,.5),rgba(236,240,250,.3) 55%,rgba(244,246,252,.4));-webkit-backdrop-filter:var(--g-rf,none) blur(16px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(16px) var(--gl-fx);box-shadow:var(--gl-edge-l),0 24px 70px rgba(10,20,50,.22),0 4px 14px rgba(10,20,50,.1)}
+.menubar{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(245,247,251,.32));-webkit-backdrop-filter:blur(16px) var(--gl-fx);backdrop-filter:blur(16px) var(--gl-fx);box-shadow:inset 0 -1px 0 rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.7),0 1px 0 rgba(0,0,0,.08)}
+.sheet-nav.g2{background:radial-gradient(200px 80px at var(--g-x) var(--g-y),rgba(255,255,255,calc(.4*var(--g-o))),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,.5),rgba(246,247,250,.34))!important;-webkit-backdrop-filter:var(--g-rf,none) blur(14px) var(--gl-fx);backdrop-filter:var(--g-rf,none) blur(14px) var(--gl-fx);box-shadow:var(--gl-edge-l),0 8px 18px -10px rgba(10,20,50,.25)!important}
+</style>
 <style id="mfs-css">
 /* ===== 系統設定：深色模式、桌布、玻璃濃度、Dock、桌面圖標 ===== */
 :root { --mf-acc: #3B82F6; }
