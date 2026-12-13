@@ -832,8 +832,8 @@ html.reduce .mf-robot *, html.reduce .mf-robot { animation: none !important; tra
 .mf-robot-bubble { position: fixed; left: 0; top: 0; z-index: 899; padding: 7px 13px; font: 500 12.5px/1.4 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; white-space: nowrap; cursor: pointer; color: #232733; opacity: 0; pointer-events: none; transition: opacity .2s; --glass: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.14) 55%, rgba(255,255,255,.34)), rgba(255,255,255,.34); }
 .mf-robot-bubble.on { opacity: 1; pointer-events: auto; }
 /* 本體與尖角是同一個形狀：玻璃層與邊緣光共用一條路徑（由 JS 產生） */
-.mf-robot-bubble::before, .mf-robot-bubble::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -7px; z-index: -1; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
-.mf-robot-bubble.below::before, .mf-robot-bubble.below::after { top: -7px; bottom: 0; }
+.mf-robot-bubble::before, .mf-robot-bubble::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -9px; z-index: -1; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
+.mf-robot-bubble.below::before, .mf-robot-bubble.below::after { top: -9px; bottom: 0; }
 .mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-mask: var(--bshape) 0 0 / 100% 100% no-repeat; mask: var(--bshape) 0 0 / 100% 100% no-repeat; }
 .mf-robot-bubble::after { background-image: var(--brim); }
 html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,.14)), rgba(255,255,255,.08); }
@@ -2345,12 +2345,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const bubShape = (w, h, tx, below) => {
       const dark = document.documentElement.dataset.theme === 'dark', key = [w, h, tx, below, dark].join();
       if (key === bsKey) return; bsKey = key;
-      const T = 7, R = Math.min(15, h / 2), o = .5, y0 = below ? T + o : o, y1 = y0 + h - 1, x0 = o, x1 = w - o;
-      const c = Math.max(R + 9, Math.min(w - R - 9, tx)), ty = below ? o : y1 + T, hw = 7;
+      const T = 9, R = Math.min(15, h / 2), o = .5, y0 = below ? T + o : o, y1 = y0 + h - 1, x0 = o, x1 = w - o;
+      const c = Math.max(R + 11, Math.min(w - R - 11, tx)), hw = 9;
       const arc = (x, y) => `A${R} ${R} 0 0 1 ${x} ${y}`;
+      // 尖角：兩側是順順的凹弧，尖端圓角（像對話氣泡的小水滴）
+      const tl = (by, d, sg) => `H${c - sg * hw} Q${c - sg * 3.6} ${by} ${c - sg * 2.6} ${by + d * (T - 2.4)} Q${c - sg * 1.9} ${by + d * T} ${c} ${by + d * T} Q${c + sg * 1.9} ${by + d * T} ${c + sg * 2.6} ${by + d * (T - 2.4)} Q${c + sg * 3.6} ${by} ${c + sg * hw} ${by}`;
       const path = below
-        ? `M${x0 + R} ${y0} H${c - hw} Q${c - 2} ${y0} ${c} ${ty} Q${c + 2} ${y0} ${c + hw} ${y0} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`
-        : `M${x0 + R} ${y0} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} H${c + hw} Q${c + 2} ${y1} ${c} ${ty} Q${c - 2} ${y1} ${c - hw} ${y1} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`;
+        ? `M${x0 + R} ${y0} ${tl(y0, -1, 1)} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`
+        : `M${x0 + R} ${y0} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} ${tl(y1, 1, -1)} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`;
       const H = h + T, e = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
       const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${inner}</svg>`;
       const a = dark ? '.55' : '.95', b = dark ? '.12' : '.35';
