@@ -2312,21 +2312,61 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { k = norm(k); if (k && n.includes(k)) sc += k.length; }); if (sc > bs) { bs = sc; best = q; } });
       return best;
     };
-    const say = qa => {
+    const say = qa => sayRaw(qa ? qa.a : D.fallback, t => addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null));
+    const sayRaw = (text, build) => {
       busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
-      setTimeout(() => {
-        t.className = 'nb-m b'; t.textContent = qa ? qa.a : D.fallback;
-        addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null); down(); busy = false;
-      }, 380 + Math.random() * 260);
+      setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; }, 380 + Math.random() * 260);
     };
-    const ask = text => { text = text.trim(); if (!text || busy || !D) return; add('u', text); say(match(text)); };
+    // ---- 作品搜尋：小銘讀得懂 data/projects.js 裡每一件作品（名稱、客戶、內容全文） ----
+    let S = null, lastI = null;
+    const shortT = p => { const t = S.cleanTitle(p.title).replace(/^\d{4}年\s*/, ''); return p.year + '・' + (t.length > 20 ? t.slice(0, 20) + '…' : t); };
+    const pChip = (c, i, label, kind, extra) => { const b = chip(kind || '', label, ['data-pi', i]); if (extra) Object.keys(extra).forEach(k => b.setAttribute(k, extra[k])); c.appendChild(b); return b; };
+    const projChips = (t, i, skipSec) => {
+      const p = P[i], c = document.createElement('div'); c.className = 'nb-chips';
+      pChip(c, i, '開啟作品', 'app');
+      if (p.embed) pChip(c, i, '立即試玩', 'app', { 'data-trial': 1 });
+      S.sectionList(i).forEach(s => { if (s.k !== skipSec) pChip(c, i, s.h, '', { 'data-sec': s.k }); });
+      t.appendChild(c);
+    };
+    const askProject = (text, r) => {
+      if (r.kind === 'one') { lastI = r.i; sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
+      lastI = null;
+      if (r.kind === 'many') {
+        const shown = r.items.slice(0, 8), more = r.items.length - shown.length;
+        sayRaw('我找到 ' + r.items.length + ' 件和「' + text.trim() + '」有關的作品' + (more > 0 ? '，先列出最相關的 8 件' : '') + '，點下面可以直接開啟，也可以再問我其中一件的細節：', t => {
+          const c = document.createElement('div'); c.className = 'nb-chips'; shown.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); });
+          if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
+        }); return;
+      }
+      sayRaw('我不太確定你問的是哪一件，你是不是想找這些？', t => { const c = document.createElement('div'); c.className = 'nb-chips'; r.items.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); }); t.appendChild(c); });
+    };
+    const ask = text => {
+      text = text.trim(); if (!text || busy || !D) return; add('u', text);
+      const r = S ? S.answer(text) : { kind: null };
+      if (r.kind === 'one' || r.kind === 'many') return askProject(text, r);
+      if (S && lastI != null && norm(text).length <= 10) {   // 追問上一件作品：「設計想法」「用什麼軟體」
+        const k = S.followup(text, lastI);
+        if (k >= 0) { const i = lastI; return sayRaw(S.section(i, k), t => projChips(t, i, k)); }
+      }
+      const qa = match(text);
+      if (!qa && r.kind === 'maybe') return askProject(text, r);
+      say(qa);
+    };
     form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); });
     wrap.addEventListener('click', e => {
+      const pb = e.target.closest('[data-pi]');
+      if (pb && D && S) {
+        const i = +pb.dataset.pi, p = P[i]; if (!p) return;
+        if (pb.dataset.trial) { openTrial(p); return; }
+        if (pb.dataset.sec != null) { if (busy) return; add('u', pb.textContent); lastI = i; const k = +pb.dataset.sec; sayRaw(S.section(i, k), t => projChips(t, i, k)); return; }
+        if (!pb.classList.contains('app')) { if (busy) return; add('u', S.cleanTitle(p.title)); lastI = i; sayRaw(S.describe(i), t => projChips(t, i, 0)); return; }
+        openProject(p); return;
+      }
       const b = e.target.closest('[data-q]'); if (!b || busy || !D) return;
       const qa = byId(b.dataset.q); if (qa) { add('u', qa.q); say(qa); }
     });
-    naLoad('data/bot.js').then(() => {
-      D = window.MF_BOT; const g = add('b', D.greet); addChips(g, D.chips); setTimeout(() => inp.focus(), 60);
+    naLoad('data/bot.js').then(() => naLoad('data/bot-search.js').catch(() => {})).then(() => {
+      D = window.MF_BOT; if (window.MF_BOT_SEARCH) S = window.MF_BOT_SEARCH.create(P, D.qa); const g = add('b', D.greet); addChips(g, D.chips); setTimeout(() => inp.focus(), 60);
     }).catch(() => { add('b', '小銘暫時睡著了（問答資料載入失敗），請重新整理頁面再試一次。'); });
   }
 
