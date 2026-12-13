@@ -679,13 +679,13 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 /* --- 踩地雷（液態玻璃；配色比照桌布與 App 圖標） --- */
 .nx { --nx-pole: #2B2F3A; --nx-ink: #1d1d1f; --n1: #4285F4; --n2: #34A853; --n3: #EA4335; --n4: #E8A600; --n5: #9B59B6; --n6: #1AA6A6; --n7: #2B2F3A; --n8: #7d8496; position: absolute; inset: 0; display: flex; flex-direction: column; outline: 0; -webkit-user-select: none; user-select: none; color: var(--nx-ink); }
 html[data-theme=dark] .nx { --nx-pole: #d6d8de; --nx-ink: #f2f3f5; --n1: #6EA2FF; --n2: #4FC46D; --n3: #FF6B5E; --n4: #FFC83D; --n5: #C77DDB; --n6: #4cc0c0; --n7: #e6e8ee; }
-.nx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+.nx-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; }
 .nx-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }
 .nx-seg button { display: block; width: auto; height: 30px; padding: 0 16px; text-align: center; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--nx-ink); opacity: .75; }
 .nx-seg button.on { color: transparent; opacity: 1; } .nx-seg.drag button.on { color: var(--nx-ink); }
 .nx-seg .ng-th { justify-content: center; padding: 0; font-size: 13px; }
 html[data-theme=dark] .nx-seg .ng-th:not(.lens) { background: rgba(255,255,255,.9); }
-.nx-hud { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nx-hud { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .nx-lcd { min-width: 56px; text-align: center; font: 700 19px/1 ui-monospace,"SF Mono",Menlo,monospace; color: #EA4335; border-radius: 14px; padding: 11px 10px 10px; letter-spacing: .08em; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }
 html[data-theme=dark] .nx-lcd { color: #FF6B5E; }
 .nx-face svg { width: 26px; height: 26px; display: block; }
