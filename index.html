@@ -676,6 +676,32 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 @keyframes nc-pop { from { transform: scale(.4); opacity: 0; } }
 /* --- 桌面上的使用者檔案（相機拍的）預覽視窗：下載鈕 --- */
 .win.is-file .bar .f-dl { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; padding: 4px 14px; border-radius: 99px; font: 600 12px -apple-system,"PingFang TC",sans-serif; color: #fff; text-decoration: none; background: var(--bt-b); text-shadow: 0 1px 2px rgba(10,40,130,.4); box-shadow: var(--gl-edge); }
+/* --- 踩地雷（配色比照桌布與 App 圖標） --- */
+.nx { --nx-pole: #2B2F3A; --nx-bg: #ececef; --nx-a: #e4e4e8; --nx-o: #d6d6d9; --nx-ink: #2a3350; --nx-glass: rgba(255,255,255,.7); position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--nx-bg); outline: 0; -webkit-user-select: none; user-select: none; }
+html[data-theme=dark] .nx { --nx-pole: #d6d8de; --nx-bg: #181a21; --nx-a: #1d1f28; --nx-o: #2a2d3a; --nx-ink: #e6e8ee; --nx-glass: rgba(255,255,255,.08); }
+.nx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 10px; flex-wrap: wrap; }
+.nx-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(120,124,140,.18); }
+.nx-seg button { all: unset; cursor: pointer; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--nx-ink); opacity: .65; transition: background .2s, opacity .2s; }
+.nx-seg button.on { background: #4285F4; color: #fff; opacity: 1; }
+.nx-hud { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nx-lcd { min-width: 50px; text-align: center; font: 700 20px/1 ui-monospace,"SF Mono",Menlo,monospace; color: #EA4335; background: #20232d; border-radius: 9px; padding: 8px 8px 7px; letter-spacing: .06em; }
+.nx-face, .nx-fm { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--nx-glass); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 2px 8px rgba(30,40,70,.14); transition: transform .15s; }
+.nx-face:active, .nx-fm:active { transform: scale(.92); }
+.nx-fm svg { width: 22px; height: 22px; } .nx-fm.on { background: #EA4335; } .nx-fm.on svg rect, .nx-fm.on svg path { fill: #fff; }
+.nx-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 14px; }
+.nx-board { display: grid; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(120,124,140,.25), 0 8px 24px rgba(30,40,70,.12); }
+.nx-c { width: var(--c); height: var(--c); box-sizing: border-box; display: grid; place-items: center; cursor: pointer; background: var(--nx-bg); box-shadow: inset 1px 1px 0 rgba(255,255,255,.85), inset -1px -1px 0 rgba(150,152,160,.3); font: 700 calc(var(--c) * .56)/1 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif; }
+html[data-theme=dark] .nx-c { box-shadow: inset 1px 1px 0 rgba(255,255,255,.07), inset -1px -1px 0 rgba(0,0,0,.45); }
+.nx-c.a { background: var(--nx-a); } .nx-c:not(.o):hover { filter: brightness(1.05); }
+.nx-c.o { background: var(--nx-o); box-shadow: inset 0 0 0 .5px rgba(150,152,160,.3); cursor: default; }
+.nx-c i { font-style: normal; } .nx-c svg { width: 72%; height: 72%; display: block; }
+.nx-c.hit { background: #EA4335; } .nx-c.hit svg g, .nx-c.hit svg circle:first-of-type { stroke: #fff; fill: #fff; } .nx-c.hit svg circle:last-of-type { fill: #EA4335; }
+.nx-c.wrong { background: rgba(234,67,53,.28); }
+.nx-ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,24,40,.26); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } .nx-ov.on { display: flex; }
+.nx-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 30px; border-radius: 20px; background: var(--nx-glass); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 40px rgba(20,30,60,.28); color: var(--nx-ink); text-align: center; }
+html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
+.nx-card b { font-size: 22px; } .nx-card span { font-size: 13px; opacity: .8; }
+.nx-card button { all: unset; cursor: pointer; margin-top: 6px; padding: 8px 20px; border-radius: 999px; background: #4285F4; color: #fff; font-size: 14px; font-weight: 600; }
 </style>
 <script src="data/projects.js"></script>
 <script>
@@ -701,6 +727,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     gallery:  { name: '作品畫廊', icon: 'icons/gallery.svg',  na: 'gal',  light: true, glass: true, desktopOnly: true },
     music:    { name: '音樂',     icon: 'icons/music.svg',    na: 'mus',  dark: true, desktopOnly: true },
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true, desktopOnly: true },
+    mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', light: true, desktopOnly: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   const cleanTitle = t => t.replace(/^\d{4}年\s*/, '').replace(/([　-鿿＀-￯」）)])\s+(?=[　-鿿＀-￯「（(])/g, '$1').trim();
@@ -1323,7 +1350,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     const a = APPS[id], it = dock.querySelector(`[data-app="${id}"]`);
     if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; dockMinRemove(id); genie(w.el, id, false); } front(w); return; }
     if (it) { it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); }
-    const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
+    const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470], mine: [400, 560] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
     const el = document.createElement('div'); el.className = 'win';
     el.style.left = ((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = ((a.about || a.resume || a.trash || a.settings || a.na) ? (innerHeight - H) / 2 - 40 : a.aboutMe ? 38 : 48 + cascade * 24) + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
     cascade = (cascade + 1) % 5;
@@ -1700,7 +1727,96 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
   dock.addEventListener('mouseleave', () => { if (dd && dd.moved) return; mx = null; kick(); });
   // =================== 新 App：終端機、作品畫廊、音樂、相機（電腦版；放在「所有 App」） ===================
   const naLoad = src => new Promise((ok, no) => { if (document.querySelector(`script[data-na="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.dataset.na = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const buildNA = (k, body, win) => ({ term: naTerminal, gal: naGallery, mus: naMusic, cam: naCamera })[k](body, win);
+  const buildNA = (k, body, win) => ({ term: naTerminal, gal: naGallery, mus: naMusic, cam: naCamera, mine: naMine })[k](body, win);
+
+  // ---------- 踩地雷（開啟後直接進入遊戲：初級／中級／高級、第一下必安全、右鍵插旗、點數字快速展開） ----------
+  function naMine(body, win) {
+    const LV = { e: { n: '初級', c: 9, r: 9, m: 10 }, m: { n: '中級', c: 16, r: 16, m: 40 }, h: { n: '高級', c: 30, r: 16, m: 99 } };
+    const NC = { 1: '#4285F4', 2: '#34A853', 3: '#EA4335', 4: '#E8A600', 5: '#9B59B6', 6: '#1AA6A6', 7: '#2B2F3A', 8: '#7d8496' };
+    const FLAG = '<svg viewBox="0 0 24 24"><rect x="11" y="3" width="2.2" height="15" rx="1" fill="var(--nx-pole)"/><path d="M13 3 L20.5 6.4 L13 9.8 Z" fill="#EA4335"/><rect x="7" y="17.4" width="10" height="2.6" rx="1.3" fill="var(--nx-pole)"/></svg>';
+    const MINE = '<svg viewBox="0 0 24 24"><g stroke="var(--nx-pole)" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g><circle cx="12" cy="12" r="6" fill="var(--nx-pole)"/><circle cx="10" cy="10" r="1.7" fill="#fff" fill-opacity=".85"/></svg>';
+    body.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-seg"><button data-l="e">初級</button><button data-l="m">中級</button><button data-l="h">高級</button></div><div class="nx-hud"><span class="nx-cnt nx-lcd">010</span><button class="nx-face" title="重新開始（R）">🙂</button><span class="nx-tm nx-lcd">000</span><button class="nx-fm" title="插旗模式（觸控時用；電腦直接按右鍵）">' + FLAG + '</button></div></div><div class="nx-wrap"><div class="nx-board"></div></div><div class="nx-ov"><div class="nx-card"><b></b><span></span><button>再玩一次</button></div></div></div>';
+    const $ = s => body.querySelector(s), root = $('.nx'), bd = $('.nx-board'), wrap = $('.nx-wrap'), face = $('.nx-face'), cnt = $('.nx-cnt'), tm = $('.nx-tm'), ov = $('.nx-ov'), fm = $('.nx-fm');
+    const best = k => { try { return +localStorage.getItem('mf-mine-best-' + k) || 0; } catch (e) { return 0; } };
+    let lv = 'e', C, R, M, cells, state, started, flags, opened, t0, tmr, flagMode = false, cell = 30;
+    const pad3 = n => String(Math.max(-99, Math.min(999, n))).padStart(n < 0 ? 2 : 3, '0');
+    const idx = (c, r) => r * C + c, nb = (c, r) => { const o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if ((dc || dr) && c + dc >= 0 && c + dc < C && r + dr >= 0 && r + dr < R) o.push(idx(c + dc, r + dr)); } return o; };
+    function fit(resizeWin) {
+      const L = LV[lv];
+      if (resizeWin && win && !win.classList.contains('is-zoomed')) {
+        const want = L.c * 36 + 36, wantH = L.r * 36 + 36 + 74 + 38;
+        const w = Math.max(380, Math.min(want, innerWidth - 40)), h = Math.max(440, Math.min(wantH, innerHeight - 160));
+        const cx = win.offsetLeft + win.offsetWidth / 2; win.style.width = w + 'px'; win.style.height = h + 'px';
+        win.style.left = Math.max(10, Math.min(innerWidth - w - 10, cx - w / 2)) + 'px'; win.style.top = Math.max(32, Math.min(win.offsetTop, innerHeight - h - 10)) + 'px';
+      }
+      const aw = wrap.clientWidth - 24, ah = wrap.clientHeight - 24;
+      cell = Math.max(16, Math.min(44, Math.floor(Math.min(aw / C, ah / R)))); bd.style.setProperty('--c', cell + 'px');
+      bd.style.gridTemplateColumns = `repeat(${C}, ${cell}px)`;
+    }
+    function build() {
+      const L = LV[lv]; C = L.c; R = L.r; M = L.m; started = false; state = 'play'; flags = 0; opened = 0; clearInterval(tmr); tm.textContent = '000'; face.textContent = '🙂'; ov.classList.remove('on');
+      cells = Array.from({ length: C * R }, () => ({ m: 0, n: 0, o: 0, f: 0 }));
+      bd.innerHTML = cells.map((_, i) => `<div class="nx-c" data-i="${i}"></div>`).join(''); cnt.textContent = pad3(M);
+      body.querySelectorAll('.nx-seg button').forEach(b => b.classList.toggle('on', b.dataset.l === lv)); fit(false);
+    }
+    const el = i => bd.children[i];
+    function paint(i) {
+      const k = cells[i], e = el(i); e.className = 'nx-c' + (k.o ? ' o' : '') + (k.f ? ' f' : '') + (((i % C) + Math.floor(i / C)) % 2 ? ' a' : '');
+      if (k.o) { e.innerHTML = k.m ? MINE : k.n ? `<i style="color:${NC[k.n]}">${k.n}</i>` : ''; } else e.innerHTML = k.f ? FLAG : '';
+    }
+    function place(safe) {
+      const ban = new Set([safe, ...nb(safe % C, Math.floor(safe / C))]); let n = 0;
+      while (n < M) { const i = Math.floor(Math.random() * C * R); if (ban.has(i) || cells[i].m) continue; cells[i].m = 1; n++; }
+      cells.forEach((k, i) => { k.n = nb(i % C, Math.floor(i / C)).reduce((a, j) => a + cells[j].m, 0); });
+    }
+    function open(i) {
+      const st = [i];
+      while (st.length) { const j = st.pop(), k = cells[j]; if (k.o || k.f) continue; k.o = 1; opened++; paint(j); if (!k.n && !k.m) nb(j % C, Math.floor(j / C)).forEach(q => { if (!cells[q].o) st.push(q); }); }
+    }
+    function start(i) { started = true; place(i); t0 = Date.now(); tmr = setInterval(() => { tm.textContent = pad3(Math.floor((Date.now() - t0) / 1000)); }, 250); }
+    function end(won, hit) {
+      state = won ? 'won' : 'lost'; clearInterval(tmr); const sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      cells.forEach((k, i) => { if (won) { if (k.m && !k.f) { k.f = 1; paint(i); } } else { if (k.m && !k.f && !k.o) { k.o = 1; paint(i); } if (!k.m && k.f) { el(i).classList.add('wrong'); } } });
+      if (!won && hit != null) el(hit).classList.add('hit');
+      face.textContent = won ? '😎' : '😵'; cnt.textContent = won ? '000' : cnt.textContent; tm.textContent = pad3(sec);
+      let sub = '';
+      if (won) { const b = best(lv); if (!b || sec < b) { try { localStorage.setItem('mf-mine-best-' + lv, sec); } catch (e) {} sub = b ? `新紀錄！用時 ${sec} 秒（原本 ${b} 秒）` : `用時 ${sec} 秒（第一次紀錄）`; } else sub = `用時 ${sec} 秒（最佳 ${b} 秒）`; }
+      else sub = '踩到地雷了，再試一次吧';
+      setTimeout(() => { if (state === 'play') return; ov.querySelector('b').textContent = won ? '過關！' : '踩到地雷'; ov.querySelector('span').textContent = sub + (best(lv) && !won ? `　${LV[lv].n}最佳 ${best(lv)} 秒` : ''); ov.classList.add('on'); }, won ? 350 : 700);
+    }
+    function reveal(i) {
+      if (state !== 'play') return; const k = cells[i]; if (k.o || k.f) return;
+      if (!started) start(i);
+      if (k.m) { k.o = 1; paint(i); end(false, i); return; }
+      open(i); if (opened >= C * R - M) end(true);
+    }
+    function flag(i) { if (state !== 'play') return; const k = cells[i]; if (k.o) return; k.f = k.f ? 0 : 1; flags += k.f ? 1 : -1; paint(i); cnt.textContent = pad3(M - flags); }
+    function chord(i) {
+      if (state !== 'play') return; const k = cells[i]; if (!k.o || !k.n) return; const ns = nb(i % C, Math.floor(i / C));
+      if (ns.reduce((a, j) => a + cells[j].f, 0) !== k.n) return;
+      for (const j of ns) { if (state !== 'play') break; if (!cells[j].f && !cells[j].o) reveal(j); }
+    }
+    // 滑鼠：左鍵翻開、右鍵（或插旗模式）插旗、點已翻開的數字快速展開；觸控：長按插旗
+    let lp = 0, lpDone = false;
+    bd.addEventListener('contextmenu', e => e.preventDefault());
+    bd.addEventListener('pointerdown', e => {
+      const c = e.target.closest('.nx-c'); if (!c) return; const i = +c.dataset.i; lpDone = false;
+      if (state === 'play' && !cells[i].o) face.textContent = '😮';
+      if (e.button === 2) { flag(i); lpDone = true; return; }
+      if (e.pointerType === 'touch') { clearTimeout(lp); lp = setTimeout(() => { lpDone = true; flag(i); navigator.vibrate && navigator.vibrate(12); }, 380); }
+    });
+    const rel = () => { clearTimeout(lp); if (state === 'play') face.textContent = '🙂'; };
+    addEventListener('pointerup', rel); addEventListener('pointercancel', rel);
+    bd.addEventListener('click', e => { const c = e.target.closest('.nx-c'); if (!c || lpDone) { lpDone = false; return; } const i = +c.dataset.i; if (flagMode) flag(i); else if (cells[i].o) chord(i); else reveal(i); });
+    bd.addEventListener('dblclick', e => { const c = e.target.closest('.nx-c'); if (c) chord(+c.dataset.i); });
+    face.onclick = () => build(); ov.querySelector('button').onclick = () => build();
+    fm.onclick = () => { flagMode = !flagMode; fm.classList.toggle('on', flagMode); };
+    body.querySelectorAll('.nx-seg button').forEach(b => b.onclick = () => { lv = b.dataset.l; build(); fit(true); });
+    root.tabIndex = 0; root.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R' || e.key === 'F2') { build(); e.preventDefault(); } });
+    const ro = new ResizeObserver(() => fit(false)); ro.observe(wrap);
+    build(); requestAnimationFrame(() => { fit(true); root.focus({ preventScroll: true }); });
+    body.__dispose = () => { clearInterval(tmr); clearTimeout(lp); ro.disconnect(); removeEventListener('pointerup', rel); removeEventListener('pointercancel', rel); };
+  }
 
   // ---------- 終端機 ----------
   function naTerminal(body) {
