@@ -558,13 +558,16 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .win.is-na .body { overflow: hidden; }
 .win.is-na .bar .ttl small { display: none; }
 /* --- 終端機（深色） --- */
-.win.is-na-term { background: rgba(24,27,36,.94); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
-.win.is-na-term .bar { background: rgba(30,33,43,.55); color: #aab0bf; }
-.nt { position: absolute; inset: 0; overflow: auto; padding: 8px 18px 18px; font: 13px/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace; color: #e6e8ee; cursor: text; }
-.nt .g { color: #6ee7a0; } .nt .b { color: #7db4ff; } .nt .y { color: #ffd166; } .nt .d { color: #7d8496; } .nt .r { color: #ff7a7a; }
+.win.is-na.is-na-term { background: rgba(250,251,253,.86); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+.win.is-na.is-na-term .bar { background: rgba(240,242,247,.6); color: #4a5166; box-shadow: 0 1px 0 rgba(0,0,0,.07); }
+.nt { --t-ink: #23283a; --t-g: #1b8a4f; --t-b: #2f6fd6; --t-y: #b7791f; --t-d: #8a91a3; --t-r: #d64545; --t-caret: #1b8a4f; position: absolute; inset: 0; overflow: auto; padding: 8px 18px 18px; font: 13px/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace; color: var(--t-ink); cursor: text; }
+html[data-theme=dark] .win.is-na.is-na-term { background: rgba(24,27,36,.94); }
+html[data-theme=dark] .win.is-na.is-na-term .bar { background: rgba(30,33,43,.55); color: #aab0bf; box-shadow: 0 1px 0 rgba(255,255,255,.07); }
+html[data-theme=dark] .nt { --t-ink: #e6e8ee; --t-g: #6ee7a0; --t-b: #7db4ff; --t-y: #ffd166; --t-d: #7d8496; --t-r: #ff7a7a; --t-caret: #6ee7a0; }
+.nt .g { color: var(--t-g); } .nt .b { color: var(--t-b); } .nt .y { color: var(--t-y); } .nt .d { color: var(--t-d); } .nt .r { color: var(--t-r); }
 .nt-l { white-space: pre-wrap; word-break: break-word; }
-.nt-in { display: flex; gap: 8px; } .nt-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #e6e8ee; font: inherit; caret-color: #6ee7a0; }
-.nt a { color: #7db4ff; cursor: pointer; text-decoration: underline; }
+.nt-in { display: flex; gap: 8px; } .nt-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--t-ink); font: inherit; caret-color: var(--t-caret); }
+.nt a { color: var(--t-b); cursor: pointer; text-decoration: underline; }
 /* --- 作品畫廊（液態玻璃視窗；內容照作品資料產生） --- */
 .win.is-na-gal .body { display: flex; }
 .ng { position: relative; flex: 1; display: flex; min-height: 0; min-width: 0; outline: 0; }
@@ -729,11 +732,11 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     resume:  { name: '履歷',     icon: 'icons/resume.svg', resume: true, light: true },
     contact: { name: '聯絡',     icon: 'icons/contact.svg', contact: true, dark: true },
     settings: { name: '設定',   icon: 'icons/settings.svg', settings: true, light: true },   // 電腦版是視窗；手機版是全螢幕 App（見 mfp-js）
-    terminal: { name: '終端機',   icon: 'icons/terminal.svg', na: 'term', dark: true, desktopOnly: true },
+    terminal: { name: '終端機',   icon: 'icons/terminal.svg', na: 'term', own: true, desktopOnly: true },
     gallery:  { name: '作品畫廊', icon: 'icons/gallery.svg',  na: 'gal',  light: true, glass: true, desktopOnly: true },
     music:    { name: '音樂',     icon: 'icons/music.svg',    na: 'mus',  dark: true, desktopOnly: true },
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true, desktopOnly: true },
-    mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', light: true, glass: true, desktopOnly: true },
+    mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', own: true, glass: true, desktopOnly: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   const cleanTitle = t => t.replace(/^\d{4}年\s*/, '').replace(/([　-鿿＀-￯」）)])\s+(?=[　-鿿＀-￯「（(])/g, '$1').trim();
@@ -1382,7 +1385,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     if (a.light) el.classList.add('is-light'); if (a.dark) el.classList.add('is-dark'); if (a.about) el.classList.add('is-about'); if (a.about || a.resume || a.trash || a.settings || a.glass) el.classList.add('is-glass'); if (a.settings) el.classList.add('is-settings'); if (a.na) el.classList.add('is-na', 'is-na-' + a.na);
     if (a.cat) buildIndex(a.cat, body, openProject); else if (a.about) buildAbout(body); else if (a.aboutMe) buildAboutMe(body); else if (a.contact) buildContact(body); else if (a.frame) buildFrame(a, body);
     else if (a.play) buildPlay(body, openTrial, openProject); else if (a.resume) buildResume(body); else if (a.trash) buildTrash(body); else if (a.settings && window.__buildSettings) window.__buildSettings(body); else if (a.na) buildNA(a.na, body, el);
-    if (!a.light && !a.dark) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
+    if (!a.light && !a.dark && !a.own) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
     const w = wins[id] = { id, el, min: false, zoom: null };
     if (a.na === 'cam') { w.ratio = 704 / 470; const k = Math.min(parseFloat(el.style.width) / 704, parseFloat(el.style.height) / 470); el.style.width = 704 * k + 'px'; el.style.height = 470 * k + 'px'; }   // 相機視窗比例固定
     if (a.na === 'mus') w.minH = 360;   // 音樂：窄版控制列有兩層，高度不能太矮
