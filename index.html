@@ -676,32 +676,39 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 @keyframes nc-pop { from { transform: scale(.4); opacity: 0; } }
 /* --- 桌面上的使用者檔案（相機拍的）預覽視窗：下載鈕 --- */
 .win.is-file .bar .f-dl { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; padding: 4px 14px; border-radius: 99px; font: 600 12px -apple-system,"PingFang TC",sans-serif; color: #fff; text-decoration: none; background: var(--bt-b); text-shadow: 0 1px 2px rgba(10,40,130,.4); box-shadow: var(--gl-edge); }
-/* --- 踩地雷（配色比照桌布與 App 圖標） --- */
-.nx { --nx-pole: #2B2F3A; --nx-bg: #ececef; --nx-a: #e4e4e8; --nx-o: #d6d6d9; --nx-ink: #2a3350; --nx-glass: rgba(255,255,255,.7); position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--nx-bg); outline: 0; -webkit-user-select: none; user-select: none; }
-html[data-theme=dark] .nx { --nx-pole: #d6d8de; --nx-bg: #181a21; --nx-a: #1d1f28; --nx-o: #2a2d3a; --nx-ink: #e6e8ee; --nx-glass: rgba(255,255,255,.08); }
-.nx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 10px; flex-wrap: wrap; }
-.nx-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(120,124,140,.18); }
-.nx-seg button { all: unset; cursor: pointer; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--nx-ink); opacity: .65; transition: background .2s, opacity .2s; }
-.nx-seg button.on { background: #4285F4; color: #fff; opacity: 1; }
+/* --- 踩地雷（液態玻璃；配色比照桌布與 App 圖標） --- */
+.nx { --nx-pole: #2B2F3A; --nx-ink: #1d1d1f; --n1: #4285F4; --n2: #34A853; --n3: #EA4335; --n4: #E8A600; --n5: #9B59B6; --n6: #1AA6A6; --n7: #2B2F3A; --n8: #7d8496; position: absolute; inset: 0; display: flex; flex-direction: column; outline: 0; -webkit-user-select: none; user-select: none; color: var(--nx-ink); }
+html[data-theme=dark] .nx { --nx-pole: #d6d8de; --nx-ink: #f2f3f5; --n1: #6EA2FF; --n2: #4FC46D; --n3: #FF6B5E; --n4: #FFC83D; --n5: #C77DDB; --n6: #4cc0c0; --n7: #e6e8ee; }
+.nx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+.nx-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }
+.nx-seg button { display: block; width: auto; height: 30px; padding: 0 16px; text-align: center; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--nx-ink); opacity: .75; }
+.nx-seg button.on { color: transparent; opacity: 1; } .nx-seg.drag button.on { color: var(--nx-ink); }
+.nx-seg .ng-th { justify-content: center; padding: 0; font-size: 13px; }
+html[data-theme=dark] .nx-seg .ng-th:not(.lens) { background: rgba(255,255,255,.9); }
 .nx-hud { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.nx-lcd { min-width: 50px; text-align: center; font: 700 20px/1 ui-monospace,"SF Mono",Menlo,monospace; color: #EA4335; background: #20232d; border-radius: 9px; padding: 8px 8px 7px; letter-spacing: .06em; }
-.nx-face, .nx-fm { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--nx-glass); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 2px 8px rgba(30,40,70,.14); transition: transform .15s; }
-.nx-face:active, .nx-fm:active { transform: scale(.92); }
-.nx-fm svg { width: 22px; height: 22px; } .nx-fm.on { background: #EA4335; } .nx-fm.on svg rect, .nx-fm.on svg path { fill: #fff; }
+.nx-lcd { min-width: 56px; text-align: center; font: 700 19px/1 ui-monospace,"SF Mono",Menlo,monospace; color: #EA4335; border-radius: 14px; padding: 11px 10px 10px; letter-spacing: .08em; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }
+html[data-theme=dark] .nx-lcd { color: #FF6B5E; }
+.nx-face, .nx-fm { all: unset; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: rgba(255,255,255,.34); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 8px 18px -8px rgba(0,0,0,.35); transition: transform .15s, background .2s; }
+.nx-face:hover, .nx-fm:hover { background: rgba(255,255,255,.55); } .nx-face:active, .nx-fm:active { transform: scale(.92); }
+.nx-fm svg { width: 22px; height: 22px; } .nx-fm.on { background: rgba(234,67,53,.55); } .nx-fm.on svg rect { fill: #fff; }
 .nx-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 14px; }
-.nx-board { display: grid; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(120,124,140,.25), 0 8px 24px rgba(30,40,70,.12); }
-.nx-c { width: var(--c); height: var(--c); box-sizing: border-box; display: grid; place-items: center; cursor: pointer; background: var(--nx-bg); box-shadow: inset 1px 1px 0 rgba(255,255,255,.85), inset -1px -1px 0 rgba(150,152,160,.3); font: 700 calc(var(--c) * .56)/1 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif; }
-html[data-theme=dark] .nx-c { box-shadow: inset 1px 1px 0 rgba(255,255,255,.07), inset -1px -1px 0 rgba(0,0,0,.45); }
-.nx-c.a { background: var(--nx-a); } .nx-c:not(.o):hover { filter: brightness(1.05); }
-.nx-c.o { background: var(--nx-o); box-shadow: inset 0 0 0 .5px rgba(150,152,160,.3); cursor: default; }
+.nx-bwrap { padding: 8px; border-radius: 22px; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge), 0 16px 34px -18px rgba(20,30,60,.4); }
+.nx-board { display: grid; gap: 2px; }
+.nx-c { width: var(--c); height: var(--c); box-sizing: border-box; display: grid; place-items: center; cursor: pointer; border-radius: calc(var(--c) * .22); background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.9), inset 1.5px 1.5px 1.5px -1px rgba(255,255,255,.95), inset -1.5px -1.5px 1.5px -1px rgba(120,130,155,.3); font: 700 calc(var(--c) * .54)/1 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif; transition: transform .12s, background .15s; }
+html[data-theme=dark] .nx-c { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22), inset 1.5px 1.5px 1.5px -1px rgba(255,255,255,.3), inset -1.5px -1.5px 1.5px -1px rgba(0,0,0,.4); }
+.nx-c.a { background: rgba(255,255,255,.42); } html[data-theme=dark] .nx-c.a { background: rgba(255,255,255,.08); }
+.nx-c:not(.o):hover { background: rgba(255,255,255,.85); transform: scale(1.06); } html[data-theme=dark] .nx-c:not(.o):hover { background: rgba(255,255,255,.22); } .nx-c:not(.o):active { transform: scale(.92); }
+.nx-c.o { background: rgba(110,120,145,.14); box-shadow: inset 0 0 0 .5px rgba(120,130,150,.18), inset 1px 1px 3px rgba(80,90,120,.16); cursor: default; transform: none; }
+html[data-theme=dark] .nx-c.o { background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.06), inset 1px 1px 3px rgba(0,0,0,.4); }
 .nx-c i { font-style: normal; } .nx-c svg { width: 72%; height: 72%; display: block; }
-.nx-c.hit { background: #EA4335; } .nx-c.hit svg g, .nx-c.hit svg circle:first-of-type { stroke: #fff; fill: #fff; } .nx-c.hit svg circle:last-of-type { fill: #EA4335; }
-.nx-c.wrong { background: rgba(234,67,53,.28); }
-.nx-ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,24,40,.26); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } .nx-ov.on { display: flex; }
-.nx-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 30px; border-radius: 20px; background: var(--nx-glass); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 40px rgba(20,30,60,.28); color: var(--nx-ink); text-align: center; }
-html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
+.nx-c.hit { background: rgba(234,67,53,.8); } .nx-c.hit svg g { stroke: #fff; } .nx-c.hit svg circle:first-of-type { fill: #fff; } .nx-c.hit svg circle:last-of-type { fill: #EA4335; }
+.nx-c.wrong { background: rgba(234,67,53,.3); }
+.nx-ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,24,40,.18); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: inherit; } .nx-ov.on { display: flex; }
+.nx-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 34px; border-radius: 24px; background: rgba(255,255,255,.34); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 18px 44px -14px rgba(20,30,60,.45); color: var(--nx-ink); text-align: center; }
+html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
 .nx-card b { font-size: 22px; } .nx-card span { font-size: 13px; opacity: .8; }
-.nx-card button { all: unset; cursor: pointer; margin-top: 6px; padding: 8px 20px; border-radius: 999px; background: #4285F4; color: #fff; font-size: 14px; font-weight: 600; }
+.nx-card button { all: unset; cursor: pointer; margin-top: 6px; padding: 8px 22px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--nx-ink); background: rgba(255,255,255,.4); box-shadow: var(--gl-edge-l), 0 6px 14px -6px rgba(0,0,0,.35); transition: transform .15s, background .2s; }
+.nx-card button:hover { background: rgba(255,255,255,.65); } .nx-card button:active { transform: scale(.94); }
 </style>
 <script src="data/projects.js"></script>
 <script>
@@ -727,7 +734,7 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
     gallery:  { name: '作品畫廊', icon: 'icons/gallery.svg',  na: 'gal',  light: true, glass: true, desktopOnly: true },
     music:    { name: '音樂',     icon: 'icons/music.svg',    na: 'mus',  dark: true, desktopOnly: true },
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true, desktopOnly: true },
-    mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', light: true, desktopOnly: true },
+    mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', light: true, glass: true, desktopOnly: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   const cleanTitle = t => t.replace(/^\d{4}年\s*/, '').replace(/([　-鿿＀-￯」）)])\s+(?=[　-鿿＀-￯「（(])/g, '$1').trim();
@@ -1735,7 +1742,7 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
     const NC = { 1: '#4285F4', 2: '#34A853', 3: '#EA4335', 4: '#E8A600', 5: '#9B59B6', 6: '#1AA6A6', 7: '#2B2F3A', 8: '#7d8496' };
     const FLAG = '<svg viewBox="0 0 24 24"><rect x="11" y="3" width="2.2" height="15" rx="1" fill="var(--nx-pole)"/><path d="M13 3 L20.5 6.4 L13 9.8 Z" fill="#EA4335"/><rect x="7" y="17.4" width="10" height="2.6" rx="1.3" fill="var(--nx-pole)"/></svg>';
     const MINE = '<svg viewBox="0 0 24 24"><g stroke="var(--nx-pole)" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g><circle cx="12" cy="12" r="6" fill="var(--nx-pole)"/><circle cx="10" cy="10" r="1.7" fill="#fff" fill-opacity=".85"/></svg>';
-    body.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-seg"><button data-l="e">初級</button><button data-l="m">中級</button><button data-l="h">高級</button></div><div class="nx-hud"><span class="nx-cnt nx-lcd">010</span><button class="nx-face" title="重新開始（R）">🙂</button><span class="nx-tm nx-lcd">000</span><button class="nx-fm" title="插旗模式（觸控時用；電腦直接按右鍵）">' + FLAG + '</button></div></div><div class="nx-wrap"><div class="nx-board"></div></div><div class="nx-ov"><div class="nx-card"><b></b><span></span><button>再玩一次</button></div></div></div>';
+    body.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-seg ng-seg"><button data-l="e" class="on">初級</button><button data-l="m">中級</button><button data-l="h">高級</button></div><div class="nx-hud"><span class="nx-cnt nx-lcd">010</span><button class="nx-face" title="重新開始（R）">🙂</button><span class="nx-tm nx-lcd">000</span><button class="nx-fm" title="插旗模式（觸控時用；電腦直接按右鍵）">' + FLAG + '</button></div></div><div class="nx-wrap"><div class="nx-bwrap"><div class="nx-board"></div></div></div><div class="nx-ov"><div class="nx-card"><b></b><span></span><button>再玩一次</button></div></div></div>';
     const $ = s => body.querySelector(s), root = $('.nx'), bd = $('.nx-board'), wrap = $('.nx-wrap'), face = $('.nx-face'), cnt = $('.nx-cnt'), tm = $('.nx-tm'), ov = $('.nx-ov'), fm = $('.nx-fm');
     const best = k => { try { return +localStorage.getItem('mf-mine-best-' + k) || 0; } catch (e) { return 0; } };
     let lv = 'e', C, R, M, cells, state, started, flags, opened, t0, tmr, flagMode = false, cell = 30;
@@ -1744,12 +1751,12 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
     function fit(resizeWin) {
       const L = LV[lv];
       if (resizeWin && win && !win.classList.contains('is-zoomed')) {
-        const want = L.c * 36 + 36, wantH = L.r * 36 + 36 + 74 + 38;
+        const want = L.c * 38 + 58, wantH = L.r * 38 + 40 + 74 + 38;
         const w = Math.max(380, Math.min(want, innerWidth - 40)), h = Math.max(440, Math.min(wantH, innerHeight - 160));
         const cx = win.offsetLeft + win.offsetWidth / 2; win.style.width = w + 'px'; win.style.height = h + 'px';
-        win.style.left = Math.max(10, Math.min(innerWidth - w - 10, cx - w / 2)) + 'px'; win.style.top = Math.max(32, Math.min(win.offsetTop, innerHeight - h - 10)) + 'px';
+        win.style.left = Math.max(10, Math.min(innerWidth - w - 10, cx - w / 2)) + 'px'; win.style.top = Math.max(32, Math.min(win.offsetTop, innerHeight - h - 104)) + 'px';
       }
-      const aw = wrap.clientWidth - 24, ah = wrap.clientHeight - 24;
+      const aw = wrap.clientWidth - 24 - 16 - (C - 1) * 2, ah = wrap.clientHeight - 14 - 16 - (R - 1) * 2;
       cell = Math.max(16, Math.min(44, Math.floor(Math.min(aw / C, ah / R)))); bd.style.setProperty('--c', cell + 'px');
       bd.style.gridTemplateColumns = `repeat(${C}, ${cell}px)`;
     }
@@ -1757,12 +1764,12 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
       const L = LV[lv]; C = L.c; R = L.r; M = L.m; started = false; state = 'play'; flags = 0; opened = 0; clearInterval(tmr); tm.textContent = '000'; face.textContent = '🙂'; ov.classList.remove('on');
       cells = Array.from({ length: C * R }, () => ({ m: 0, n: 0, o: 0, f: 0 }));
       bd.innerHTML = cells.map((_, i) => `<div class="nx-c" data-i="${i}"></div>`).join(''); cnt.textContent = pad3(M);
-      body.querySelectorAll('.nx-seg button').forEach(b => b.classList.toggle('on', b.dataset.l === lv)); fit(false);
+      fit(false);
     }
     const el = i => bd.children[i];
     function paint(i) {
       const k = cells[i], e = el(i); e.className = 'nx-c' + (k.o ? ' o' : '') + (k.f ? ' f' : '') + (((i % C) + Math.floor(i / C)) % 2 ? ' a' : '');
-      if (k.o) { e.innerHTML = k.m ? MINE : k.n ? `<i style="color:${NC[k.n]}">${k.n}</i>` : ''; } else e.innerHTML = k.f ? FLAG : '';
+      if (k.o) { e.innerHTML = k.m ? MINE : k.n ? `<i style="color:var(--n${k.n})">${k.n}</i>` : ''; } else e.innerHTML = k.f ? FLAG : '';
     }
     function place(safe) {
       const ban = new Set([safe, ...nb(safe % C, Math.floor(safe / C))]); let n = 0;
@@ -1811,7 +1818,7 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
     bd.addEventListener('dblclick', e => { const c = e.target.closest('.nx-c'); if (c) chord(+c.dataset.i); });
     face.onclick = () => build(); ov.querySelector('button').onclick = () => build();
     fm.onclick = () => { flagMode = !flagMode; fm.classList.toggle('on', flagMode); };
-    body.querySelectorAll('.nx-seg button').forEach(b => b.onclick = () => { lv = b.dataset.l; build(); fit(true); });
+    naVSeg(body.querySelector('.nx-seg'), i => { lv = ['e', 'm', 'h'][i]; build(); fit(true); }, true);
     root.tabIndex = 0; root.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R' || e.key === 'F2') { build(); e.preventDefault(); } });
     const ro = new ResizeObserver(() => fit(false)); ro.observe(wrap);
     build(); requestAnimationFrame(() => { fit(true); root.focus({ preventScroll: true }); });
@@ -1865,7 +1872,7 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
     if(vl>0){nx=vx/vl;ny=vy/vl;dist=rr-vl}else{const L=px,R=W-px,T=py,B=H-py,m=Math.min(L,R,T,B);dist=m;nx=m===L?-1:m===R?1:0;ny=m===T?-1:m===B?1:0}
     const t=Math.max(0,1-Math.max(0,dist)/b),k=Math.pow(t,2.2),o=(j*W+i)*4;D[o]=128-nx*k*127;D[o+1]=128-ny*k*127;D[o+2]=128;D[o+3]=255}
   x.putImageData(im,0,0);return c.toDataURL()}
-  function naVSeg(seg, onChange) {
+  function naVSeg(seg, onChange, horiz) {
     const btns = [...seg.querySelectorAll('button')]; seg.tabIndex = 0;
     const th = document.createElement('div'); th.className = 'ng-th'; th.innerHTML = '<span class="ng-t"></span>'; seg.appendChild(th); const tt = th.firstChild;
     let sel = Math.max(0, btns.findIndex(b => b.classList.contains('on'))), x = 0, y = 0, w = 0, h = 0, active = false, raf = 0, last = 0, lw = 0, lh = 0, cyT = 0, img = null;
@@ -1879,21 +1886,21 @@ html[data-theme=dark] .nx-card { background: rgba(40,43,56,.8); }
         + '<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>';
       naFsvg.appendChild(f); img = f.querySelector('feImage'); th.style.setProperty('--ng-rf', 'url(#' + id + ')');
     }
-    const rect = i => { const b = btns[i]; return { l: b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight, c: b.offsetTop + b.offsetHeight / 2 }; };
+    const rect = i => { const b = btns[i]; return { l: b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight, c: horiz ? b.offsetLeft + b.offsetWidth / 2 : b.offsetTop + b.offsetHeight / 2 }; };
     const near = c => { let bi = 0, bd = 1e9; btns.forEach((b, i) => { const d = Math.abs(rect(i).c - c); if (d < bd) { bd = d; bi = i; } }); return bi; };
     const clampC = c => Math.max(rect(0).c, Math.min(rect(btns.length - 1).c, c));
     const setText = i => { tt.textContent = btns[i].textContent; }, mark = () => btns.forEach((b, i) => b.classList.toggle('on', i === sel));
-    function target() { if (active) { const r = rect(near(cyT)); return { l: r.l - 6, t: cyT - (r.h + 14) / 2, w: r.w + 12, h: r.h + 14 }; } const r = rect(sel); return { l: r.l, t: r.t, w: r.w, h: r.h }; }
+    function target() { if (active) { const r = rect(near(cyT)); return horiz ? { l: cyT - (r.w + 14) / 2, t: r.t - 6, w: r.w + 14, h: r.h + 12 } : { l: r.l - 6, t: cyT - (r.h + 14) / 2, w: r.w + 12, h: r.h + 14 }; } const r = rect(sel); return { l: r.l, t: r.t, w: r.w, h: r.h }; }
     function draw() { th.style.left = x + 'px'; th.style.top = y + 'px'; th.style.width = w + 'px'; th.style.height = h + 'px'; if (img && active && (Math.abs(w - lw) >= 1 || Math.abs(h - lh) >= 1)) { lw = w; lh = h; img.setAttribute('width', Math.round(w)); img.setAttribute('height', Math.round(h)); img.setAttribute('href', dmap(w, h, h / 2, h * .46)); } }
     function tick(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const T = target(), k = Math.min(1, dt * (active ? 20 : 14)); x += (T.l - x) * k; y += (T.t - y) * k; w += (T.w - w) * k; h += (T.h - h) * k; draw();
       if (active || Math.abs(T.l - x) > .3 || Math.abs(T.w - w) > .3 || Math.abs(T.h - h) > .3 || Math.abs(T.t - y) > .3) raf = requestAnimationFrame(tick); else { raf = 0; x = T.l; y = T.t; w = T.w; h = T.h; draw(); } }
     const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    const py = e => e.clientY - seg.getBoundingClientRect().top;
+    const py = e => horiz ? e.clientX - seg.getBoundingClientRect().left : e.clientY - seg.getBoundingClientRect().top;
     seg.addEventListener('pointerdown', e => { if (!rect(0).w) return; seg.setPointerCapture(e.pointerId); active = true; seg.classList.add('drag'); th.classList.add('lens'); cyT = clampC(py(e)); go(); });
     seg.addEventListener('pointermove', e => { if (active) { cyT = clampC(py(e)); go(); } });
     const end = () => { if (!active) return; active = false; seg.classList.remove('drag'); th.classList.remove('lens'); const i = near(cyT), ch = i !== sel; sel = i; mark(); setText(sel); if (ch) onChange(sel); go(); };
     seg.addEventListener('pointerup', end); seg.addEventListener('pointercancel', end); seg.addEventListener('lostpointercapture', end);
-    seg.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = Math.max(0, Math.min(btns.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); if (n !== sel) { sel = n; mark(); setText(sel); onChange(sel); go(); } e.preventDefault(); } });
+    seg.addEventListener('keydown', e => { if (e.key === (horiz ? 'ArrowRight' : 'ArrowDown') || e.key === (horiz ? 'ArrowLeft' : 'ArrowUp')) { const n = Math.max(0, Math.min(btns.length - 1, sel + (e.key === (horiz ? 'ArrowRight' : 'ArrowDown') ? 1 : -1))); if (n !== sel) { sel = n; mark(); setText(sel); onChange(sel); go(); } e.preventDefault(); } });
     new ResizeObserver(() => { if (raf || active) return; const r = rect(sel); if (!r.w) return; x = r.l; y = r.t; w = r.w; h = r.h; draw(); setText(sel); }).observe(seg);
     mark(); setText(sel);
   }
