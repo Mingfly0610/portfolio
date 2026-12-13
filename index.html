@@ -829,12 +829,14 @@ html[data-theme=dark] .nb-chip.app { background: linear-gradient(180deg, rgba(86
 html.reduce .mf-robot *, html.reduce .mf-robot { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .mf-robot * { animation: none !important; } }
 /* 說話泡泡 */
-.mf-robot-bubble { position: fixed; left: 0; top: 0; z-index: 899; padding: 7px 13px; border-radius: 15px; font: 500 12.5px/1.4 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; white-space: nowrap; cursor: pointer; color: #232733; background: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.14) 55%, rgba(255,255,255,.34)), rgba(255,255,255,.34); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 10px 22px -10px rgba(25,35,80,.45); opacity: 0; pointer-events: none; transition: opacity .2s; --tx: 50%; }
+.mf-robot-bubble { position: fixed; left: 0; top: 0; z-index: 899; padding: 7px 13px; font: 500 12.5px/1.4 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; white-space: nowrap; cursor: pointer; color: #232733; opacity: 0; pointer-events: none; transition: opacity .2s; --glass: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.14) 55%, rgba(255,255,255,.34)), rgba(255,255,255,.34); }
 .mf-robot-bubble.on { opacity: 1; pointer-events: auto; }
-.mf-robot-bubble::after { content: ""; position: absolute; left: var(--tx); top: 100%; width: 14px; height: 7px; margin-left: -7px; background: rgba(255,255,255,.4); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.mf-robot-bubble.below::after { top: auto; bottom: 100%; clip-path: polygon(50% 0, 0 100%, 100% 100%); }
-html[data-theme=dark] .mf-robot-bubble { color: #eceef5; background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,.14)), rgba(255,255,255,.08); }
-html[data-theme=dark] .mf-robot-bubble::after { background: rgba(255,255,255,.12); }
+/* 本體與尖角是同一個形狀：玻璃層與邊緣光共用一條路徑（由 JS 產生） */
+.mf-robot-bubble::before, .mf-robot-bubble::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -7px; z-index: -1; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
+.mf-robot-bubble.below::before, .mf-robot-bubble.below::after { top: -7px; bottom: 0; }
+.mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-mask: var(--bshape) 0 0 / 100% 100% no-repeat; mask: var(--bshape) 0 0 / 100% 100% no-repeat; }
+.mf-robot-bubble::after { background-image: var(--brim); }
+html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,.14)), rgba(255,255,255,.08); }
 </style>
 <script src="data/projects.js"></script>
 <script>
@@ -2338,6 +2340,23 @@ html[data-theme=dark] .mf-robot-bubble::after { background: rgba(255,255,255,.12
     const cur = { x: 0, y: 0, v: false };
     const setMode = (m, d, k) => { mode = m; t = d; kind = k || ''; MODES.forEach(c => el.classList.toggle(c, c === m)); [...el.classList].filter(c => c.startsWith('k-')).forEach(c => el.classList.remove(c)); if (kind) el.classList.add('k-' + kind); };
     const land = () => { el.classList.add('land'); setTimeout(() => el.classList.remove('land'), 280); };
+    // 對話泡泡：本體＋尖角畫成同一條路徑，做成遮罩（玻璃）與描邊（邊緣光），所以尖角和泡泡完全一體
+    let bsKey = '';
+    const bubShape = (w, h, tx, below) => {
+      const dark = document.documentElement.dataset.theme === 'dark', key = [w, h, tx, below, dark].join();
+      if (key === bsKey) return; bsKey = key;
+      const T = 7, R = Math.min(15, h / 2), o = .5, y0 = below ? T + o : o, y1 = y0 + h - 1, x0 = o, x1 = w - o;
+      const c = Math.max(R + 9, Math.min(w - R - 9, tx)), ty = below ? o : y1 + T, hw = 7;
+      const arc = (x, y) => `A${R} ${R} 0 0 1 ${x} ${y}`;
+      const path = below
+        ? `M${x0 + R} ${y0} H${c - hw} Q${c - 2} ${y0} ${c} ${ty} Q${c + 2} ${y0} ${c + hw} ${y0} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`
+        : `M${x0 + R} ${y0} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} H${c + hw} Q${c + 2} ${y1} ${c} ${ty} Q${c - 2} ${y1} ${c - hw} ${y1} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`;
+      const H = h + T, e = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
+      const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${inner}</svg>`;
+      const a = dark ? '.55' : '.95', b = dark ? '.12' : '.35';
+      bub.style.setProperty('--bshape', e(svg(`<path d="${path}" fill="#000"/>`)));
+      bub.style.setProperty('--brim', e(svg(`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${a}"/><stop offset=".5" stop-color="#fff" stop-opacity="${b}"/><stop offset="1" stop-color="#fff" stop-opacity="${dark ? '.4' : '.7'}"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#g)" stroke-width="1.2"/>`)));
+    };
     const say = (txt, ms = 3200) => { if (reduced() || mode === 'held') return; bub.textContent = txt; bub.classList.add('on'); clearTimeout(bt); bt = setTimeout(() => bub.classList.remove('on'), ms); };
     const CHAT = ['點我，問問小銘吧', '作品都可以點開來看喔', '雙擊桌面可以整理圖示', '要不要玩一局踩地雷？', '想合作？到「聯絡」留言', '到「設定」可以換主題', '檔案可以拖到垃圾桶', '我是 OX 生存戰來的'];
     const canReact = () => ['idle', 'walk', 'wave', 'sit', 'sleep'].includes(mode) && !drag && !reduced();
@@ -2396,7 +2415,7 @@ html[data-theme=dark] .mf-robot-bubble::after { background: rgba(255,255,255,.12
       el.style.transform = `translate(${x}px, ${y}px)`;
       if (bub.classList.contains('on')) {
         const bw = bub.offsetWidth, bh = bub.offsetHeight, below = y < 60, bx = clamp(x + W / 2 - bw / 2, 8, innerWidth - bw - 8);
-        bub.classList.toggle('below', below); bub.style.setProperty('--tx', (x + W / 2 - bx) + 'px'); bub.style.transform = `translate(${bx}px, ${below ? y + H + 8 : y - bh - 8}px)`;
+        bub.classList.toggle('below', below); bubShape(bw, bh, Math.round(x + W / 2 - bx), below); bub.style.transform = `translate(${bx}px, ${below ? y + H + 8 : y - bh - 8}px)`;
       }
       requestAnimationFrame(loop);
     }
