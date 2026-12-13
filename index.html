@@ -2555,7 +2555,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const mates = xable ? [...dock.children].filter(c => (c.classList.contains('it') && !c.classList.contains('trash-it') && !c.classList.contains('ph')) || c.classList.contains('min-sep')) : [...dock.children].filter(c => minIt ? c.classList.contains('min-it') : ((c.classList.contains('it') && !c.classList.contains('min-it') && !c.classList.contains('trash-it')) || (c.classList.contains('sep') && !c.classList.contains('min-sep') && !c.classList.contains('trash-sep') && !c.classList.contains('is-edge'))));
     const icons = mates.filter(c => c.classList.contains('it'));
     const mid = lmid;
-    const x = Math.max(mid(xable ? mates[0] : icons[0]), Math.min(mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
+    const trEl = dock.querySelector('.it.trash-it'), toTr = it.classList.contains('rc') && !wins[it.dataset.app] && trEl;   // 已關閉的「最近開啟」可以一路拖過分隔線，到垃圾桶上面
+    const x = Math.max(mid(xable ? mates[0] : icons[0]), Math.min(toTr ? Math.max(mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), mid(trEl)) : mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
     const slot = lmid(it);
     const kk = dkScale(dock);
     setTx(it, (x - slot) / kk);
