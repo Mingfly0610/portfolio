@@ -741,6 +741,36 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
 .nb-inp button svg { width: 16px; height: 16px; }
 @keyframes nb-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes nb-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* ---- 小銘機器人：在 Dock 頂邊上散步（電腦版） ---- */
+.mf-robot { position: fixed; left: 0; top: 0; width: 46px; height: 60px; z-index: 899; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; filter: drop-shadow(0 3px 3px rgba(20,30,60,.22)); outline: none; }
+.mf-robot svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.mf-robot.held { cursor: grabbing; }
+.mf-robot .rb-in { transform-origin: 23px 58px; }
+.mf-robot.walk .rb-in { animation: rb-bob .5s ease-in-out infinite; }
+.mf-robot.land .rb-in { animation: rb-land .26s ease-out; }
+.mf-robot .rb-eyes { transform: translateX(calc(var(--dir, 0) * 3px)); transition: transform .25s; }
+.mf-robot .rb-e1 { transform-origin: 17px 20px; animation: rb-blink 4.2s infinite; }
+.mf-robot .rb-e2 { transform-origin: 29px 20px; animation: rb-blink 4.2s infinite; }
+.mf-robot .rb-ant { transform-origin: 23px 9px; animation: rb-ant 1.8s ease-in-out infinite; }
+.mf-robot .rb-aL { transform-origin: 7px 37px; } .mf-robot .rb-aR { transform-origin: 39px 37px; }
+.mf-robot .rb-lL { transform-origin: 17px 48px; } .mf-robot .rb-lR { transform-origin: 29px 48px; }
+.mf-robot.walk .rb-aL { animation: rb-swing .5s ease-in-out infinite; }
+.mf-robot.walk .rb-aR { animation: rb-swing .5s ease-in-out infinite reverse; }
+.mf-robot.walk .rb-lL { animation: rb-step .5s ease-in-out infinite; }
+.mf-robot.walk .rb-lR { animation: rb-step .5s ease-in-out infinite -.25s; }
+.mf-robot.wave .rb-aR { animation: rb-wave .5s ease-in-out infinite; }
+.mf-robot.held .rb-aL { transform: rotate(125deg); } .mf-robot.held .rb-aR { transform: rotate(-125deg); }
+.mf-robot.held .rb-lL { animation: rb-kick .3s ease-in-out infinite; } .mf-robot.held .rb-lR { animation: rb-kick .3s ease-in-out infinite -.15s; }
+@keyframes rb-bob { 0%, 100% { transform: translateY(0) rotate(calc(var(--dir, 1) * 2deg)); } 50% { transform: translateY(-2px) rotate(calc(var(--dir, 1) * -2deg)); } }
+@keyframes rb-land { 0% { transform: scale(1.14, .84); } 60% { transform: scale(.96, 1.05); } 100% { transform: none; } }
+@keyframes rb-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes rb-ant { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes rb-swing { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+@keyframes rb-step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3.5px); } }
+@keyframes rb-wave { 0%, 100% { transform: rotate(-155deg); } 50% { transform: rotate(-118deg); } }
+@keyframes rb-kick { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .mf-robot * { animation: none !important; } }
 </style>
 <script src="data/projects.js"></script>
 <script>
@@ -2215,6 +2245,59 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
       D = window.MF_BOT; const g = add('b', D.greet); addChips(g, D.chips); setTimeout(() => inp.focus(), 60);
     }).catch(() => { add('b', '小銘暫時睡著了（問答資料載入失敗），請重新整理頁面再試一次。'); });
   }
+
+  // =================== 小銘機器人：在 Dock 頂邊上散步（點一下開小銘、可拖曳、會停下轉向揮手） ===================
+  function mfRobot() {
+    const dock = document.querySelector('.dock'); if (!dock || document.querySelector('.mf-robot')) return;
+    const el = document.createElement('div'); el.className = 'mf-robot idle'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.title = '點我找小銘'; el.setAttribute('aria-label', '小銘機器人，點一下開啟對話');
+    el.innerHTML = '<svg viewBox="0 0 46 60" aria-hidden="true"><g class="rb-in"><g class="rb-aL"><rect x="5" y="36" width="4" height="11" rx="2" fill="#42A5F5"/></g><g class="rb-aR"><rect x="37" y="36" width="4" height="11" rx="2" fill="#42A5F5"/></g><g class="rb-lL"><rect x="13" y="47" width="8" height="7" rx="2" fill="#2F7BE0"/><rect x="11" y="53" width="11" height="5" rx="2.5" fill="#0E1F44"/></g><g class="rb-lR"><rect x="25" y="47" width="8" height="7" rx="2" fill="#2F7BE0"/><rect x="24" y="53" width="11" height="5" rx="2.5" fill="#0E1F44"/></g><rect x="11" y="34" width="24" height="15" rx="4" fill="#2F7BE0"/><g class="rb-ant"><line x1="23" y1="9" x2="23" y2="3.5" stroke="#B8C4E0" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="3" r="3" fill="#E53935"/></g><rect x="5" y="9" width="36" height="25" rx="7" fill="#42A5F5"/><rect x="9" y="13" width="28" height="17" rx="4.5" fill="#0E1F44"/><g class="rb-eyes"><rect class="rb-e1" x="14" y="17" width="6" height="6" rx="1.6" fill="#FFC928"/><rect class="rb-e2" x="26" y="17" width="6" height="6" rx="1.6" fill="#FFC928"/></g></g></svg>';
+    document.body.appendChild(el);
+    const W = 46, H = 60, SPEED = 38, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, rnd = (a, b) => a + Math.random() * (b - a);
+    const lim = () => { const r = dock.getBoundingClientRect(); return { a: r.left + 30, b: Math.max(r.left + 30, r.right - 30 - W), g: r.top - H + 4 }; };
+    let l = lim(), x = rnd(l.a, l.b), y = l.g, dir = Math.random() < .5 ? -1 : 1, mode = 'idle', t = rnd(.6, 1.6), vy = 0, drag = null, last = performance.now();
+    const setMode = (m, d) => { mode = m; t = d; el.classList.remove('walk', 'idle', 'wave', 'held', 'fall'); el.classList.add(m); };
+    const next = () => {
+      const r = Math.random();
+      if (reduce) return setMode('idle', 999);
+      if (mode === 'walk') { if (r < .35) setMode('idle', rnd(.8, 2.2)); else if (r < .5) { dir = -dir; setMode('walk', rnd(2, 5)); } else if (r < .62) setMode('wave', 1.6); else setMode('walk', rnd(2, 5)); }
+      else { if (r < .3) dir = -dir; setMode('walk', rnd(2, 5)); }
+    };
+    const land = () => { el.classList.add('land'); setTimeout(() => el.classList.remove('land'), 280); };
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const hide = isPhone() || !dock.offsetWidth; el.style.display = hide ? 'none' : '';
+      if (!hide) {
+        l = lim();
+        if (mode === 'held') { /* 位置由指標決定 */ }
+        else if (mode === 'fall') {
+          vy += 2400 * dt; y += vy * dt; x += (Math.min(l.b, Math.max(l.a, x)) - x) * Math.min(1, dt * 10);
+          if (y >= l.g) { y = l.g; vy = 0; land(); setMode('idle', rnd(.6, 1.4)); }
+        } else {
+          y += (l.g - y) * Math.min(1, dt * 12);
+          if (mode === 'walk') { x += dir * SPEED * dt; if (x <= l.a) { x = l.a; dir = 1; } else if (x >= l.b) { x = l.b; dir = -1; } }
+          else x = Math.min(l.b, Math.max(l.a, x));
+          if ((t -= dt) <= 0) next();
+        }
+        el.style.setProperty('--dir', mode === 'walk' ? dir : 0);
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      }
+      requestAnimationFrame(loop);
+    }
+    const openBot = () => { setMode('wave', 1.2); if (!isPhone()) openWin('askming'); };
+    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { vy = 0; setMode('fall', 0); } else openBot(); };
+    el.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) {} drag = { sx: e.clientX, sy: e.clientY, ox: e.clientX - x, oy: e.clientY - y, moved: false }; });
+    el.addEventListener('pointermove', e => {
+      if (!drag) return; if (!e.buttons) return endDrag();
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; setMode('held', 999); }
+      if (drag.moved) { x = Math.min(innerWidth - W, Math.max(0, e.clientX - drag.ox)); y = Math.min(innerHeight - H, Math.max(34, e.clientY - drag.oy)); }
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, endDrag));
+    el.addEventListener('dblclick', e => e.stopPropagation());
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBot(); } });
+    if (reduce) setMode('idle', 999); else setMode('idle', rnd(.6, 1.6));
+    requestAnimationFrame(loop);
+  }
+  setTimeout(mfRobot, 600);
 
   // Launchpad
   const lp = document.getElementById('launchpad'), lpGrid = lp.querySelector('.lp-grid'), lpSearch = lp.querySelector('.lp-search');
