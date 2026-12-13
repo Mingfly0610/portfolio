@@ -126,7 +126,7 @@ const sx8=i=>(i-3.5)*1.12, sx4=i=>(i-1.5)*1.95;
 
 
 /* ---------- 怪事（低頻率，不看它才會發生）---------- */
-const FX={nextMirror:16,nextDark:50,nextEye:55,nextPlate:35,nextVanish:60,nextBrown:22,peek:null,nextDrop:70,drop:null,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
+const FX={nextMirror:8,nextDark:50,nextEye:55,nextPlate:35,nextVanish:60,nextBrown:22,peek:null,nextDrop:70,drop:null,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
 const PLATE_TXT=['別回頭','它在看你','你不是第一個','不要一直看','還在嗎'];
 const wv=new T.Vector3();
 function seenInfo(it){it.holder.getWorldPosition(wv);wv.y+=1.0;const a=it.face*Math.PI/2,dot=Math.sin(a)*cam.position.x+Math.cos(a)*cam.position.z;
@@ -211,7 +211,7 @@ function peekUpdate(dt){const e=FX.peek;if(!e)return;e.t+=dt;const T_IN=.18,HOLD
 function fxUpdate(dt,now){
   fxNow=now;
   // 鏡中異象
-  FX.nextMirror-=dt;if(FX.nextMirror<=0&&!FX.mirror){if(startMirror(Math.random()<.55?'ghost':'turn')!==false)FX.nextMirror=22+Math.random()*28;else FX.nextMirror=2}
+  FX.nextMirror-=dt;if(FX.nextMirror<=0&&!FX.mirror){if(startMirror(Math.random()<.55?'ghost':'turn')!==false)FX.nextMirror=9+Math.random()*14;else FX.nextMirror=2}
   if(FX.mirror&&now>FX.mirror.until+1&&!faceObservable(FX.mirror.it.face)){if(FX.mirror.type==='ghost'&&FX.ghost&&FX.ghost.parent)FX.ghost.parent.remove(FX.ghost);FX.mirror=null;FX.ghost=null}
   // 熄燈換位
   FX.nextDark-=dt;if(FX.nextDark<=0&&FX.darkT<0){startDark();FX.nextDark=70+Math.random()*50}
