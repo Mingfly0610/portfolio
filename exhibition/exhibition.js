@@ -133,11 +133,13 @@ function seenInfo(it){it.holder.getWorldPosition(wv);wv.y+=1.0;const a=it.face*M
   const v=wv.clone().project(cam);const inView=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&dot>HW-.3;
   return {seen:inView,center:inView&&Math.abs(v.x)<.3&&Math.abs(v.y)<.38}}
 function mkGhost(){if(FX.ghost)return FX.ghost;const g=new T.Group();const fig=mk(Math.random()<.5,{hair:(Math.random()*4)|0,hat:3,outfit:(Math.random()*8)|0,color:(Math.random()*8)|0,pants:(Math.random()*4)|0});g.add(fig);fitTo(fig,0,JS);fig.traverse(o=>{if(o.isMesh)o.castShadow=false});g.visible=false;FX.ghost=g;return g}
-function startMirror(type){const vill=items.filter(i=>i.hp&&!i.headOff);const it=vill[(Math.random()*vill.length)|0];if(!it)return;
+// 觀眾這一刻「看得到」某一面（含兩側的斜角鏡）：鏡中異象只在觀眾看不到的時候出現／消失
+function faceObservable(f){const a=f*Math.PI/2,l=Math.hypot(cam.position.x,cam.position.z)||1;return (Math.sin(a)*cam.position.x+Math.cos(a)*cam.position.z)/l>-.35}
+function startMirror(type,force){const vill=items.filter(i=>i.hp&&!i.headOff&&(force||!faceObservable(i.face)));const it=vill[(Math.random()*vill.length)|0];if(!it)return false;
   FX.mirror={type,it,until:performance.now()/1000+7+Math.random()*3,t0:0};
   if(type==='ghost'){const g=mkGhost();faces[it.face].add(g);const sgn=Math.random()<.5?-1:1;g.position.set(Math.max(-3.1,Math.min(3.1,it.holder.position.x+sgn*(it.face===0?1.3:.56))),PL+it.tier*TH+.12,CORE+.75);g.rotation.y=Math.PI}}
 let fxNow=0;
-FXH.on=()=>{const e=FX.mirror;if(!e||fxNow>e.until)return;e.saved=e.it.spin.rotation.y;
+FXH.on=()=>{const e=FX.mirror;if(!e)return;e.saved=e.it.spin.rotation.y;
   if(e.type==='ghost'&&FX.ghost)FX.ghost.visible=true;
   else if(e.type==='turn'){e.it.spin.rotation.y=Math.PI;if(e.it.hp)e.hsaved=e.it.hp.rotation.z,e.it.hp.rotation.z=.5}
   e.on=true};
@@ -151,9 +153,9 @@ function faceMat(it){if(it.fm!==undefined)return it.fm;it.fm=null;if(it.hp)it.hp
 function pickSeenVillager(){const c=items.filter(i=>i.hp&&!i.headOff&&i.seen);return c.length?c[(Math.random()*c.length)|0]:null}
 function startDark(){FX.darkT=0;FX.darkSwap=false;window.__sfx&&window.__sfx('dark')}
 function mkPlateTex(txt){return tex(512,80,(g,w,hh)=>{g.fillStyle='#1b1b1b';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,hh-8,22):g.rect(4,4,w-8,hh-8);g.fill();g.strokeStyle='rgba(160,20,20,.55)';g.lineWidth=3;g.stroke();g.fillStyle='#b3261e';g.font='700 34px "PingFang TC","Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,hh/2+2)})}
-function doSwap(){const byKey={};items.forEach(i=>{const k=i.face+'_'+i.tier;(byKey[k]=byKey[k]||[]).push(i)});const keys=Object.keys(byKey);
-  for(let n=0;n<2;n++){const arr=byKey[keys[(Math.random()*keys.length)|0]];if(arr.length<2)continue;const a=arr[(Math.random()*arr.length)|0];let b=arr[(Math.random()*arr.length)|0];if(a===b)continue;const x=a.holder.position.x;a.holder.position.x=b.holder.position.x;b.holder.position.x=x}
-  for(let n=0;n<3;n++){const it=items[(Math.random()*items.length)|0];it.spin.rotation.y+=(Math.random()<.5?-1:1)*(.9+Math.random()*.7);it.rec=false;it.hold=5;if(it.hp&&!it.headOff)it.hp.rotation.z=(Math.random()-.5)*.3}}
+function doSwap(){const byKey={};const pool=items.filter(i=>!i.seen&&!i.headOff);items.forEach(i=>{if(i.seen||i.headOff)return;const k=i.face+'_'+i.tier;(byKey[k]=byKey[k]||[]).push(i)});const keys=Object.keys(byKey);
+  for(let n=0;n<2;n++){const arr=byKey[keys[(Math.random()*keys.length)|0]];if(!arr||arr.length<2)continue;const a=arr[(Math.random()*arr.length)|0];let b=arr[(Math.random()*arr.length)|0];if(a===b)continue;const x=a.holder.position.x;a.holder.position.x=b.holder.position.x;b.holder.position.x=x}
+  for(let n=0;n<3&&pool.length;n++){const it=pool[(Math.random()*pool.length)|0];it.spin.rotation.y+=(Math.random()<.5?-1:1)*(.9+Math.random()*.7);it.rec=false;it.hold=5;it.odd=true;it.oddT=0;if(it.hp&&!it.headOff)it.hp.rotation.z=(Math.random()-.5)*.3}}
 /* 頭突然掉下來：落地彈跳、滾動，最後停住（物理模擬，座標在公仔台座的區域座標裡） */
 function startDrop(it){const hp=it.hp;hp.updateMatrixWorld(true);const b=new T.Box3().setFromObject(hp),c=b.getCenter(new T.Vector3()),sz=b.getSize(new T.Vector3());
   const hd=new T.Group();it.holder.add(hd);hd.position.copy(it.holder.worldToLocal(c.clone()));
@@ -178,12 +180,12 @@ function dropUpdate(dt){const d=FX.drop;if(!d)return;d.t+=dt;const it=d.it,hd=d.
       if(touch&&Math.hypot(v.x,v.z)<.09&&Math.abs(v.y)<.05&&w.length()<.5){d.phase=2;break}
     }
     if(d.t>14)d.phase=2;return}
-  d.rest+=dt;if((d.rest>7&&!it.seen)||d.rest>60){it.headOff=false;d.saved.parent.add(d.hp);d.hp.position.copy(d.saved.pos);d.hp.rotation.copy(d.saved.rot);d.hp.scale.copy(d.saved.scale);it.holder.remove(hd);FX.drop=null}}
+  d.rest+=dt;if(d.rest>7&&!it.seen){it.headOff=false;d.saved.parent.add(d.hp);d.hp.position.copy(d.saved.pos);d.hp.rotation.copy(d.saved.rot);d.hp.scale.copy(d.saved.scale);it.holder.remove(hd);FX.drop=null}}
 function fxUpdate(dt,now){
   fxNow=now;
   // 鏡中異象
-  FX.nextMirror-=dt;if(FX.nextMirror<=0&&!FX.mirror){startMirror(Math.random()<.55?'ghost':'turn');FX.nextMirror=22+Math.random()*28}
-  if(FX.mirror&&now>FX.mirror.until+1){if(FX.mirror.type==='ghost'&&FX.ghost&&FX.ghost.parent)FX.ghost.parent.remove(FX.ghost);FX.mirror=null;FX.ghost=null}
+  FX.nextMirror-=dt;if(FX.nextMirror<=0&&!FX.mirror){if(startMirror(Math.random()<.55?'ghost':'turn')!==false)FX.nextMirror=22+Math.random()*28;else FX.nextMirror=2}
+  if(FX.mirror&&now>FX.mirror.until+1&&!faceObservable(FX.mirror.it.face)){if(FX.mirror.type==='ghost'&&FX.ghost&&FX.ghost.parent)FX.ghost.parent.remove(FX.ghost);FX.mirror=null;FX.ghost=null}
   // 熄燈換位
   FX.nextDark-=dt;if(FX.nextDark<=0&&FX.darkT<0){startDark();FX.nextDark=70+Math.random()*50}
   let dk=1;
@@ -198,7 +200,7 @@ function fxUpdate(dt,now){
   if(FX.plate){const e=FX.plate;e.t+=dt;const bad=e.t<3.2&&!((e.t>.8&&e.t<.9)||(e.t>1.7&&e.t<1.78));e.it.pm.material.map=bad?e.tex:e.it.plate;if(e.t>3.3){e.it.pm.material.map=e.it.plate;e.tex.dispose();FX.plate=null}}
   // 公仔不見了：趁你沒看的時候消失一陣子，再悄悄回來
   FX.nextVanish-=dt;if(FX.nextVanish<=0&&!FX.vanish){const c=items.filter(i=>!i.seen&&i.holder.visible);if(c.length){const it=c[(Math.random()*c.length)|0];it.holder.visible=false;FX.vanish={it,t:0}}FX.nextVanish=60+Math.random()*70}
-  if(FX.vanish){const e=FX.vanish;e.t+=dt;if(e.t>60||(e.t>22&&!e.it.seen)){e.it.holder.visible=true;FX.vanish=null}}
+  if(FX.vanish){const e=FX.vanish;e.t+=dt;if(e.t>22&&!e.it.seen){e.it.holder.visible=true;FX.vanish=null}}
   // 燈光忽明忽暗（局部變暗＋抖動）
   FX.nextBrown-=dt;if(FX.nextBrown<=0&&FX.brownT<0&&FX.darkT<0){FX.brownT=0;window.__sfx&&window.__sfx('brown');FX.nextBrown=26+Math.random()*34}
   FX.shake=0;
@@ -208,7 +210,7 @@ function fxUpdate(dt,now){
   FX.nextDrop-=dt;if(FX.nextDrop<=0&&!FX.drop){const c=items.filter(i=>i.hp&&!i.headOff&&i.seen&&!(FX.eye&&FX.eye.it===i)&&!(FX.mirror&&FX.mirror.it===i)&&!(FX.vanish&&FX.vanish.it===i));if(c.length)startDrop(c[(Math.random()*c.length)|0]);FX.nextDrop=75+Math.random()*90}
   dropUpdate(dt);
   FX.elapsed+=dt;  return dk}
-window.__fx=(n)=>{if(n==='ghost')startMirror('ghost');if(n==='turn')startMirror('turn');if(n==='dark')startDark();if(n==='drop'){const it=items.find(i=>i.hp&&i.seen&&!i.headOff);if(it&&!FX.drop)startDrop(it)}if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen);if(it){it.holder.visible=false;FX.vanish={it,t:0}}}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
+window.__fx=(n)=>{if(n==='ghost')startMirror('ghost',1);if(n==='turn')startMirror('turn',1);if(n==='dark')startDark();if(n==='drop'){const it=items.find(i=>i.hp&&i.seen&&!i.headOff);if(it&&!FX.drop)startDrop(it)}if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen);if(it){it.holder.visible=false;FX.vanish={it,t:0}}}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
   if(n==='tilt'){items.forEach(i=>{if(i.hp)i.stare=30})};if(FX.mirror)FX.mirror.until=1e9};
 window.__itemInfo=i=>{const it=items[i];const v=new T.Vector3();it.holder.getWorldPosition(v);return [v.x,v.y,v.z,it.face]};
 window.__fxInfo=()=>FX.mirror?{face:FX.mirror.it.face,gx:FX.ghost?FX.ghost.position.x:null,idx:items.indexOf(FX.mirror.it)}:null;
@@ -251,7 +253,7 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
   if(hover&&hover.face!==facing()){hover=null;tip.style.opacity=0;renderer.domElement.style.cursor='grab'}
   items.forEach(it=>{const on=it===hover||it===focus;it.speed+=((on?1.4:0)-it.speed)*Math.min(1,dt*6);it.spin.rotation.y+=it.speed*dt*1.6;
     const sv=seenInfo(it);it.seen=sv.seen;if(on)it.rec=true;
-    it.hold=Math.max(0,(it.hold||0)-dt);
+    if(it.odd){if(it.seen){it.oddT+=dt;if(it.oddT>4)it.odd=false}else it.oddT=0;it.hold=it.odd?5:0}else it.hold=Math.max(0,(it.hold||0)-dt);
     if(!on&&Math.abs(it.speed)<.02&&it.hold<=0){const lp=it.holder.worldToLocal(cam.position.clone());const tg=Math.max(-1.15,Math.min(1.15,Math.atan2(lp.x,lp.z)));const d=((it.spin.rotation.y-tg+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;it.spin.rotation.y-=d*Math.min(1,dt*1.3);if(Math.abs(d)<.05)it.rec=false}
     if(it.hp&&!it.headOff){if(sv.center)it.stare+=dt;else it.stare=Math.max(0,it.stare-dt*2);const k=Math.max(0,Math.min(1,(it.stare-7)/14));const tz=it.tiltDir*k*.8;it.hp.rotation.z+=(tz-it.hp.rotation.z)*Math.min(1,dt*1.5)}
     {const lp=it.holder.worldToLocal(cam.position.clone()),pt=Math.atan2(lp.y-1.25,Math.hypot(lp.x,lp.z));
