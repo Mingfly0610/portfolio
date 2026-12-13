@@ -1293,6 +1293,21 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
 
   dock.insertAdjacentHTML('beforeend', '<span class="sep trash-sep"></span><div class="it trash-it" data-app="trash"><span class="tip">垃圾桶</span><img src="icons/trash.svg" alt="垃圾桶" draggable="false"></div>');
 
+  // 固定在 Dock 的 App（分隔線左邊）：可以從「所有 App」拖進來、也可以和「最近開啟」互相拖曳，順序與內容記在這個瀏覽器
+  const PIN_KEY = 'mf-dock-pins';
+  const dockMk = id => { const d = document.createElement('div'); d.className = 'it'; d.dataset.app = id; d.innerHTML = `<span class="tip">${APPS[id].name}</span><img src="${APPS[id].icon}" alt="${APPS[id].name}" draggable="false">`; return d; };
+  const fixedItems = () => [...dock.children].filter(c => c.classList.contains('it') && !c.classList.contains('min-it') && !c.classList.contains('trash-it') && !c.classList.contains('ph'));
+  const fixedEnd = () => dock.querySelector('.sep.min-sep') || dock.querySelector('.sep.trash-sep');
+  const savePins = () => { try { localStorage.setItem(PIN_KEY, JSON.stringify(fixedItems().map(x => x.dataset.app))); } catch (e) {} };
+  try {
+    const sv = JSON.parse(localStorage.getItem(PIN_KEY) || 'null');
+    if (Array.isArray(sv)) {
+      const ids = sv.filter((id, i) => APPS[id] && !APPS[id].launcher && sv.indexOf(id) === i); ids.unshift('apps');
+      const have = new Map(fixedItems().map(x => [x.dataset.app, x])); fixedItems().forEach(x => x.remove());
+      ids.forEach(id => dock.querySelector('.sep.trash-sep').before(have.get(id) || dockMk(id)));
+    }
+  } catch (e) {}
+
   const wins = {}; let zTop = 100, cascade = 0;
   // 視窗不能整個拖出畫面：標題列至少留 120px 在畫面內，也不能鑽到選單列上面
   function clampWin(el) {
@@ -2135,6 +2150,40 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     lp.classList.toggle('is-on', on); dock.querySelector('[data-app="apps"]').classList.toggle('run', on);
     if (on) { lpSearch.value = ''; lpGrid.querySelectorAll('.lp-app').forEach(x => x.classList.remove('is-hidden')); setTimeout(() => lpSearch.focus(), 50); }
   }
+  // 從「所有 App」把圖示拖到 Dock：放開就固定在 Dock 的那個位置（已經固定的不重複加）
+  (function () {
+    let g = null;
+    lpGrid.addEventListener('dragstart', e => e.preventDefault());   // 圖片本身的原生拖曳會打斷 pointer 事件
+    lpGrid.addEventListener('pointerdown', e => { const a = e.target.closest('.lp-app'); if (!a || e.button !== 0) return; g = { a, id: a.dataset.app, sx: e.clientX, sy: e.clientY, moved: false, ghost: null, ph: null }; });
+    addEventListener('pointermove', e => {
+      if (!g) return;
+      if (!g.moved) {
+        if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 8) return;
+        g.moved = true; const im = g.a.querySelector('img'), gh = document.createElement('img'); gh.src = im.getAttribute('src'); gh.draggable = false;
+        gh.style.cssText = 'position:fixed;left:0;top:0;width:64px;height:64px;z-index:99999;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(17,24,39,.3));transform:translate(-50%,-50%) scale(1.04)'; document.body.appendChild(gh); g.ghost = gh; g.a.style.opacity = '.4';
+      }
+      g.ghost.style.left = e.clientX + 'px'; g.ghost.style.top = e.clientY + 'px';
+      const db = dock.getBoundingClientRect(), over = e.clientY > db.top - 50 && e.clientY < db.bottom + 30 && e.clientX > db.left - 30 && e.clientX < db.right + 30;
+      const pinned = fixedItems().some(x => x.dataset.app === g.id);
+      if (over && !pinned) {
+        if (!g.ph) { g.ph = document.createElement('div'); g.ph.className = 'it ph'; g.ph.style.visibility = 'hidden'; }
+        const items = fixedItems(), k = items.findIndex(x => e.clientX < lmid(x)), ref = k < 0 ? fixedEnd() : items[k];
+        if (g.ph.parentNode !== dock || g.ph.nextSibling !== ref) dock.insertBefore(g.ph, ref);
+      } else if (g.ph) { g.ph.remove(); g.ph = null; }
+    });
+    const end = () => {
+      if (!g) return; const d = g; g = null; if (!d.moved) return;
+      d.a.style.opacity = ''; d.ghost.remove();
+      const eat = ev => { ev.stopImmediatePropagation(); ev.preventDefault(); }; lp.addEventListener('click', eat, true); setTimeout(() => lp.removeEventListener('click', eat, true), 60);
+      if (!d.ph) return;
+      let item = dock.querySelector(`.it.rc[data-app="${CSS.escape(d.id)}"]`);
+      if (item) item.classList.remove('min-it', 'rc', 'rc-app'); else { item = dockMk(d.id); if (wins[d.id]) item.classList.add('run'); }
+      d.ph.replaceWith(item); item.classList.add('bounce'); setTimeout(() => item.classList.remove('bounce'), 1400);
+      if (!dock.querySelector('.it.min-it')) { const sp = dock.querySelector('.sep.min-sep'); if (sp) sp.remove(); }
+      savePins(); mx = null; kick();
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  })();
   lp.addEventListener('click', e => { const a = e.target.closest('.lp-app'); if (e.target === lpSearch) return; launchpad(false); if (a) setTimeout(() => openWin(a.dataset.app), 120); });
   lpSearch.addEventListener('input', () => { const q = lpSearch.value.trim().toLowerCase(); lpGrid.querySelectorAll('.lp-app').forEach(x => x.classList.toggle('is-hidden', !!q && !APPS[x.dataset.app].name.toLowerCase().includes(q))); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && lp.classList.contains('is-on')) launchpad(false); });
@@ -2180,11 +2229,12 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
       dd.moved = true; it.classList.add('is-dragging'); it.classList.remove('slide'); document.body.classList.add('dock-dragging');
     }
     // App 圖示可以跨過分隔線（左右兩區互相移動）；縮小的視窗只在自己那一區
-    const minIt = it.classList.contains('min-it');
-    const mates = [...dock.children].filter(c => minIt ? c.classList.contains('min-it') : ((c.classList.contains('it') && !c.classList.contains('min-it') && !c.classList.contains('trash-it')) || (c.classList.contains('sep') && !c.classList.contains('min-sep') && !c.classList.contains('trash-sep') && !c.classList.contains('is-edge'))));
+    const minIt = it.classList.contains('min-it'), xable = it.dataset.app !== 'apps' && (!minIt || it.classList.contains('rc-app'));
+    if (xable && !dock.querySelector('.sep.min-sep')) { dock.querySelector('.sep.trash-sep').insertAdjacentHTML('beforebegin', '<span class="sep min-sep"></span>'); }   // 拖曳時分隔線一定要在，才能把 App 拖過去（固定 ↔ 最近開啟）
+    const mates = xable ? [...dock.children].filter(c => (c.classList.contains('it') && !c.classList.contains('trash-it') && !c.classList.contains('ph')) || c.classList.contains('min-sep')) : [...dock.children].filter(c => minIt ? c.classList.contains('min-it') : ((c.classList.contains('it') && !c.classList.contains('min-it') && !c.classList.contains('trash-it')) || (c.classList.contains('sep') && !c.classList.contains('min-sep') && !c.classList.contains('trash-sep') && !c.classList.contains('is-edge'))));
     const icons = mates.filter(c => c.classList.contains('it'));
     const mid = lmid;
-    const x = Math.max(mid(icons[0]), Math.min(mid(icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
+    const x = Math.max(mid(xable ? mates[0] : icons[0]), Math.min(mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
     const slot = lmid(it);
     const kk = dkScale(dock);
     setTx(it, (x - slot) / kk);
@@ -2198,6 +2248,16 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
   function dragEnd(e) {
     if (!dd || (e && e.pointerId !== dd.pid)) return;
     const it = dd.it;
+    if (dd.moved) {
+      const ms = dock.querySelector('.sep.min-sep'), id = it.dataset.app;
+      if (ms && it.dataset.app !== 'apps' && (!it.classList.contains('min-it') || it.classList.contains('rc-app'))) {
+        const right = !!(it.compareDocumentPosition(ms) & Node.DOCUMENT_POSITION_PRECEDING), wasRc = it.classList.contains('min-it');
+        if (right && !wasRc) { it.classList.add('min-it', 'rc', 'rc-app'); rcOpen[id] = () => openWin(id); }   // 拖到右邊：不再固定，變成「最近開啟」
+        else if (!right && wasRc) { it.classList.remove('min-it', 'rc', 'rc-app'); }                          // 拖到左邊：固定在 Dock
+      }
+      if (!dock.querySelector('.it.min-it')) { const sp = dock.querySelector('.sep.min-sep'); if (sp) sp.remove(); }
+      savePins();
+    }
     if (dd.moved) { eatClick = true; it.classList.remove('is-dragging'); it.classList.add('slide'); setTx(it, 0); document.body.classList.remove('dock-dragging'); tidySep(); setTimeout(() => { eatClick = false; }, 0); }
     dd = null;
     if (!dock.matches(':hover')) { mx = null; kick(); }
@@ -4145,7 +4205,7 @@ function startWhale(el){
     },
     tidy() { if (window.__mfDesk) window.__mfDesk.tidy(); toast('已整理桌面'); },
     resetDesk() { if (window.__mfDesk) window.__mfDesk.reset(); toast('桌面圖標已回到原本位置'); },
-    resetAll() { resetting = true; try { localStorage.removeItem(KEY); } catch (e) {} toast('已重設全部設定，重新載入中⋯', 1200); setTimeout(() => { location.reload(); }, 700); }
+    resetAll() { resetting = true; try { localStorage.removeItem(KEY); localStorage.removeItem('mf-dock-pins'); } catch (e) {} toast('已重設全部設定，重新載入中⋯', 1200); setTimeout(() => { location.reload(); }, 700); }
   };
   function applyAll() { applyTheme(); applyAcc(); applyGlass(); applyDock(); applyIcon(); applyReduce(); applyWall(); }
   applyAll();
