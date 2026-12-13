@@ -102,10 +102,13 @@ const loader=new T.GLTFLoader();
 const PRESETS=[{id:'astronaut',name:'太空人'},{id:'cat',name:'橘貓咪'},{id:'robot',name:'機器人'},{id:'knight',name:'小騎士'},{id:'frog',name:'青蛙君'},{id:'berry',name:'莓果怪'}];
 let glbLeft=PRESETS.length;const ld=document.getElementById('loading');
 PRESETS.forEach((p,i)=>{
-  loader.load('models/'+p.id+'.glb',gltf=>{const g=gltf.scene;g.traverse(o=>{if(o.isMesh&&o.material){o.material.roughness=.55;o.material.metalness=0}});
+  const onG=gltf=>{const g=gltf.scene;g.traverse(o=>{if(o.isMesh&&o.material){o.material.roughness=.55;o.material.metalness=0}});
     const row=i<3?1:0, col=i%3;                               // 上排 3 隻、下排 3 隻，比求職島的公仔大一點
     place(g,0,row,(col-1)*2.6,{label:p.name,sub:'OX SURVIVAL',accent:0xffc928,h:2.05,zoff:.1});
-    if(--glbLeft<=0&&ld)ld.classList.add('done')},undefined,e=>{console.error('glb',p.id,e);if(--glbLeft<=0&&ld)ld.classList.add('done')});
+    if(--glbLeft<=0&&ld)ld.classList.add('done')};
+  const onE=e=>{console.error('glb',p.id,e);if(--glbLeft<=0&&ld)ld.classList.add('done')};
+  if(window.OX_GLB){const bin=atob(window.OX_GLB[p.id]),buf=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)buf[k]=bin.charCodeAt(k);loader.parse(buf.buffer,'',onG,onE)}   // 本機直接開檔（file://）時用內嵌版
+  else loader.load('models/'+p.id+'.glb',onG,undefined,onE);
 });
 const JI=0x35c7b5; let JS=null;
 {const r=Mascot2(false,{hair:0,hat:0,outfit:0,color:0,pants:0}).root;const q=new T.Group();q.add(r);q.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(q);JS=1.72/(bb.max.y-bb.min.y)}
