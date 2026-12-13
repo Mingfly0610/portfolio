@@ -156,6 +156,8 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 .dock .tip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(110,110,110,.62); border-bottom: 0; }
 .dock .it:hover .tip { opacity: 1; }
+.dock .it.trash-it.drop-hot img { transform: scale(1.28) translateY(-6px); filter: drop-shadow(0 0 10px rgba(59,130,246,.65)); transition: transform .18s cubic-bezier(.3,1.4,.5,1), filter .18s; }
+.dock .it.min-it.rc-app img { object-fit: contain; border-radius: 0; background: none; box-shadow: none; }
 .dock .it.min-it img { object-fit: cover; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.18); }
 .dock .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(0,0,0,.16); } .dock .sep.is-edge { display: none; }
 
@@ -1250,7 +1252,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 
   // =================== 電腦 ===================
   const dock = document.getElementById('dock');
-  const order = ['apps', 'works', 'code', 'motion', 'visual', 'play', '|', 'about', 'resume', 'contact', 'settings'];
+  const order = ['apps', 'works', 'code', 'motion', 'visual', 'play', 'about', 'resume', 'contact', 'settings'];
   order.forEach(id => {
     if (id === '|') { dock.insertAdjacentHTML('beforeend', '<span class="sep"></span>'); return; }
     dock.insertAdjacentHTML('beforeend', `<div class="it" data-app="${id}"><span class="tip">${APPS[id].name}</span><img src="${APPS[id].icon}" alt="${APPS[id].name}" draggable="false"></div>`);
@@ -1275,6 +1277,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
         const x0 = e.clientX, y0 = e.clientY, L = el.offsetLeft, T = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight, MW = 360, MH = w.minH || 240;
         el.classList.add('resizing'); document.body.classList.add('win-resizing'); document.body.style.cursor = getComputedStyle(h).cursor; h.setPointerCapture(e.pointerId); w.zoom = null;
         const mv = ev => {
+          if (!ev.buttons) { up(); return; }   // 滑鼠早就放開了卻沒收到放開事件 → 立刻結束，避免卡在縮放狀態
           const dx = ev.clientX - x0, dy = ev.clientY - y0;
           if (w.ratio) {   // 相機：只能等比縮放
             const r = w.ratio, hz = d.includes('e') || d.includes('w');
@@ -1289,11 +1292,13 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
           if (d.includes('w')) { const nw = Math.max(MW, Math.min(L + W - 4, W - dx)); el.style.width = nw + 'px'; el.style.left = (L + W - nw) + 'px'; }
           if (d.includes('n')) { const nh = Math.max(MH, Math.min(T + H - 30, H - dy)); el.style.height = nh + 'px'; el.style.top = (T + H - nh) + 'px'; }
         };
-        const up = () => { el.classList.remove('resizing'); document.body.classList.remove('win-resizing'); document.body.style.cursor = ''; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
-        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+        const up = () => { el.classList.remove('resizing'); document.body.classList.remove('win-resizing'); document.body.style.cursor = ''; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); h.removeEventListener('lostpointercapture', up); try { h.releasePointerCapture(e.pointerId); } catch (_) {} };
+        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); h.addEventListener('lostpointercapture', up);
       });
     });
   }
+  // 保險：若縮放／拖曳狀態因任何原因卡住（放開事件掉了），滑鼠一動就解除
+  addEventListener('pointermove', e => { if (!e.buttons && (document.body.classList.contains('win-resizing') || document.body.style.cursor)) { document.body.classList.remove('win-resizing'); document.body.style.cursor = ''; document.querySelectorAll('.win.resizing,.win.dragging').forEach(x => x.classList.remove('resizing', 'dragging')); } }, true);
   // 關閉或縮小後，最上層的視窗變成目前的視窗（選單列跟著換名字）
   function frontTop() {
     const live = Object.values(wins).filter(w => !w.min && w.el.isConnected).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0));
@@ -1333,12 +1338,12 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     const w = wins[id] = { id, el, min: false, zoom: null };
     if (a.na === 'cam') { w.ratio = 704 / 470; const k = Math.min(parseFloat(el.style.width) / 704, parseFloat(el.style.height) / 470); el.style.width = 704 * k + 'px'; el.style.height = 470 * k + 'px'; }   // 相機視窗比例固定
     if (a.na === 'mus') w.minH = 360;   // 音樂：窄版控制列有兩層，高度不能太矮
-    if (it) it.classList.add('run'); front(w); genie(el, id, false);
+    if (it) it.classList.add('run'); else rcAdd(id, w, () => openWin(id), true); front(w); genie(el, id, false);
     if (!a.about) addResize(el, w);   // 「關於 MingFly OS」比照 macOS 的關於視窗，不能調整大小
     el.addEventListener('pointerdown', () => front(w));
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
-      if (act === 'close') { genie(el, id, true); setTimeout(() => { if (body.__dispose) body.__dispose(); el.remove(); }, 420); delete wins[id]; if (it) it.classList.remove('run'); frontTop(); }
+      if (act === 'close') { genie(el, id, true); setTimeout(() => { if (body.__dispose) body.__dispose(); el.remove(); }, 420); delete wins[id]; if (it) it.classList.remove('run'); else dockClosed(id); frontTop(); }
       if (act === 'min') { w.min = true; if (!dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`)) dockMinAdd(id, w); genie(el, id, true); frontTop(); }   // 沒有 Dock 圖示的視窗（關於 MingFly OS）縮小後也放進 Dock
       if (act === 'zoom' && !a.about) {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
@@ -1350,9 +1355,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
-      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      const mv = ev => { if (!ev.buttons) { up(); return; } el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
+      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.removeEventListener('lostpointercapture', up); try { bar.releasePointerCapture(e.pointerId); } catch (_) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); bar.addEventListener('lostpointercapture', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
   }
@@ -1376,8 +1381,25 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     dock.querySelector('.trash-sep').before(it);
     const mv = it.querySelector('video'); if (mv) { const seek = () => { try { mv.currentTime = Math.min(1, (mv.duration || 2) / 2); } catch (e) {} }; mv.addEventListener('loadedmetadata', seek, { once: true }); }
   }
+  // 「最近開啟」：不在 Dock 固定區的 App（相機、音樂…）與桌面開啟的作品圖片／影片，開啟後排在分隔線右邊，關掉後仍留著，點一下再開
+  const rcOpen = {}, RC_MAX = 6;
+  function rcAdd(id, w, reopen, isApp) {
+    rcOpen[id] = reopen;
+    let it = dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`);
+    if (!it) {
+      dockMinAdd(id, w); it = dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`); if (!it) return;
+      it.classList.add('rc'); if (isApp) it.classList.add('rc-app');
+      const rcs = [...dock.querySelectorAll('.it.rc')];   // 超過上限就丟掉最舊且已關閉的
+      for (const x of rcs) { if (dock.querySelectorAll('.it.rc').length <= RC_MAX) break; if (!wins[x.dataset.app]) x.remove(); }
+    }
+    it.classList.add('run');
+  }
+  function dockClosed(id) {   // 視窗關閉：最近開啟的項目留著（只拿掉「執行中」小點），其他的移除
+    const it = dock.querySelector(`.it.min-it[data-app="${CSS.escape(id)}"]`);
+    if (it && it.classList.contains('rc')) it.classList.remove('run'); else dockMinRemove(id);
+  }
   function dockMinRemove(id) {
-    const it = dock.querySelector(`.it.min-it[data-app="${CSS.escape(id)}"]`); if (it) it.remove();
+    const it = dock.querySelector(`.it.min-it[data-app="${CSS.escape(id)}"]`); if (it && it.classList.contains('rc')) return; if (it) it.remove();
     if (!dock.querySelector('.it.min-it')) { const sp = dock.querySelector('.sep.min-sep'); if (sp) sp.remove(); }
   }
   function restoreMin(id) { const w = wins[id]; if (!w) return dockMinRemove(id); w.min = false; dockMinRemove(id); genie(w.el, id, false); front(w); }
@@ -1411,9 +1433,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
-      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      const mv = ev => { if (!ev.buttons) { up(); return; } el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
+      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.removeEventListener('lostpointercapture', up); try { bar.releasePointerCapture(e.pointerId); } catch (_) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); bar.addEventListener('lostpointercapture', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
     return w;
@@ -1474,11 +1496,16 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
   // =================== 垃圾桶：桌面檔案與彩蛋物件都能拖進來，開視窗可以看、放回或清空 ===================
   const TRASH = window.__TRASH = [];
   const trashImg = () => dock.querySelector('[data-app="trash"] img');
-  const trashHit = (x, y) => { const t = trashImg(); if (!t) return null; const it = t.closest('[data-app]') || t, a = t.getBoundingClientRect(), b = it.getBoundingClientRect(), d = dock.getBoundingClientRect(), p = 26;
-    /* 圖示放大／位移中也要穩定：取圖示與 Dock 項目的聯集，並把命中區往上、往左右放寬（含 Dock 整條高度） */
-    const l = Math.min(a.left, b.left) - p, r = Math.max(a.right, b.right) + p, tp = Math.min(a.top, b.top, d.top) - p, bt = Math.max(a.bottom, b.bottom, d.bottom) + p;
-    return (x > l && x < r && y > tp && y < bt) ? a : null; };
-  const trashGlow = on => { const t = trashImg(); if (t) t.classList.toggle('egg-over', on); };
+  // 丟垃圾桶的判定：游標進到垃圾桶附近（範圍放寬），或「被拖的圖示本體」壓到垃圾桶上面，兩者任一成立就算
+  const trashHit = (x, y, rects) => { const t = trashImg(); if (!t) return null; const it = t.closest('[data-app]') || t, a = t.getBoundingClientRect(), b = it.getBoundingClientRect(), d = dock.getBoundingClientRect();
+    const l = Math.min(a.left, b.left), r = Math.max(a.right, b.right), tp = Math.min(a.top, b.top), bt = Math.max(a.bottom, b.bottom);
+    /* 游標：往左右放寬 46px、往上放寬 70px（含 Dock 整條高度）；圖示放大／位移中也穩定 */
+    if (x > l - 46 && x < r + 46 && y > Math.min(tp, d.top) - 70 && y < Math.max(bt, d.bottom) + 40) return a;
+    /* 被拖的圖示：只要有一角壓到垃圾桶（含周圍 10px）就算 */
+    if (rects && rects.some(q => q.right > l - 10 && q.left < r + 10 && q.bottom > tp - 10 && q.top < bt + 10)) return a;
+    return null; };
+  const trashGlow = on => { const t = trashImg(); if (t) { t.classList.toggle('egg-over', on); const it = t.closest('.it'); if (it) it.classList.toggle('drop-hot', on); } };
+  const dragRects = group => group.map(q => (q.g.el.querySelector('.df-th') || q.g.el).getBoundingClientRect());
   function trashRefresh() { const w = wins.trash; if (w) buildTrash(w.el.querySelector('.body')); }
   window.__trashChanged = trashRefresh;
   function trashFile(f, r) {
@@ -1541,11 +1568,11 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
         moved = true;
         const dyc = Math.max(dy, 32 - Math.min(...group.map(q => q.oy)));   // 整批不能拖進選單列
         group.forEach(q => { q.g.el.classList.add('is-drag'); q.g.el.style.left = (q.ox + dx) + 'px'; q.g.el.style.top = (q.oy + dyc) + 'px'; });
-        trashGlow(!!trashHit(ev.clientX, ev.clientY));
+        trashGlow(!!trashHit(ev.clientX, ev.clientY, dragRects(group)));
       };
       const up = ev => {
         el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); group.forEach(q => q.g.el.classList.remove('is-drag')); trashGlow(false);
-        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(ev.clientX, ev.clientY); if (tr) group.forEach(q => trashFile(q.g, tr)); }
+        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(ev.clientX, ev.clientY, dragRects(group)); if (tr) group.forEach(q => trashFile(q.g, tr)); }
         else if (selSet.size > 1) select(f);   // 沒拖動、只是點一下：和 macOS 一樣變成只選這一個
       };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
@@ -1613,11 +1640,12 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     document.body.appendChild(el);
     if (f.vid && window.__mkPlayer) window.__mkPlayer(el.querySelector('.vp'));
     const w = wins[id] = { id, el, min: false, zoom: null };
+    rcAdd(id, w, () => openFile(f), false);
     front(w); genie(el, id, false); addResize(el, w);   // 圖片／影片視窗也能拉邊緣調整大小
     el.addEventListener('pointerdown', () => front(w));
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
-      if (act === 'close') { const v = el.querySelector('video'); if (v) v.pause(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; dockMinRemove(id); frontTop(); }
+      if (act === 'close') { const v = el.querySelector('video'); if (v) v.pause(); genie(el, id, true); setTimeout(() => el.remove(), 420); delete wins[id]; dockClosed(id); frontTop(); }
       if (act === 'min') { w.min = true; const v = el.querySelector('video'); if (v) v.pause(); dockMinAdd(id, w); genie(el, id, true); frontTop(); }
       if (act === 'zoom') {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
@@ -1628,9 +1656,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl, .f-dl')) return;   // 紅黃綠燈與「下載」不是拖曳區（否則點擊會被拖曳吃掉，下載沒反應）
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
-      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      const mv = ev => { if (!ev.buttons) { up(); return; } el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
+      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.removeEventListener('lostpointercapture', up); try { bar.releasePointerCapture(e.pointerId); } catch (_) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); bar.addEventListener('lostpointercapture', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl, .f-dl')) el.querySelector('[data-a="zoom"]').click(); });
     if (f.url && f.vid) naFixDur(el.querySelector('video'));
@@ -2048,7 +2076,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     if (!dock.matches(':hover')) { mx = null; kick(); }
   }
   addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
-  dock.addEventListener('click', e => { if (eatClick) { eatClick = false; return; } const it = e.target.closest('.it'); if (!it) return; if (it.classList.contains('trash-it')) { launchpad(false); openWin('trash'); return; } if (it.classList.contains('min-it')) { restoreMin(it.dataset.app); return; } if (APPS[it.dataset.app].launcher) launchpad(!lp.classList.contains('is-on')); else { launchpad(false); openWin(it.dataset.app); } });
+  dock.addEventListener('click', e => { if (eatClick) { eatClick = false; return; } const it = e.target.closest('.it'); if (!it) return; if (it.classList.contains('trash-it')) { launchpad(false); openWin('trash'); return; } if (it.classList.contains('rc') && !wins[it.dataset.app]) { const f = rcOpen[it.dataset.app]; if (f) f(); return; } if (it.classList.contains('min-it')) { const ww = wins[it.dataset.app]; if (ww && !ww.min) front(ww); else restoreMin(it.dataset.app); return; } if (APPS[it.dataset.app].launcher) launchpad(!lp.classList.contains('is-on')); else { launchpad(false); openWin(it.dataset.app); } });
   document.querySelectorAll('.menubar [data-open]').forEach(m => m.addEventListener('click', () => openWin(m.dataset.open)));
 
   // =================== 手機 ===================
@@ -3112,7 +3140,7 @@ draw(0);
     const overTrash=o=>{ const t=trashEl(); if(!t) return null; const r=t.getBoundingClientRect(), it=t.closest('[data-app]')||t, ir=it.getBoundingClientRect(), dk=document.querySelector('.dock').getBoundingClientRect(), pad=26,
       L=Math.min(r.left,ir.left)-pad, Rr=Math.max(r.right,ir.right)+pad, T=Math.min(r.top,ir.top,dk.top)-pad-30, B=Math.max(r.bottom,ir.bottom,dk.bottom)+pad, cx=o.x+S/2, cy=o.y+S/2, bx=o.x+S/2, by=o.y+S;
       /* 物件中心、物件底緣中點、游標任一個進入（放寬後的）垃圾桶範圍就算丟進去；Dock 放大／位移中也穩定 */
-      const inb=(x,y)=>x>L&&x<Rr&&y>T&&y<B; return (inb(cx,cy)||inb(bx,by)||(o.px!=null&&inb(o.px,o.py)))?r:null; };
+      const inb=(x,y)=>x>L&&x<Rr&&y>T&&y<B; const hit=o.x+S>L+pad*.5&&o.x<Rr-pad*.5&&o.y+S>T+pad&&o.y<B; return (hit||inb(cx,cy)||inb(bx,by)||(o.px!=null&&inb(o.px,o.py)))?r:null; };
     const glow=on=>{ const t=trashEl(); if(t) t.classList.toggle('egg-over',on); };
     function sink(o,r){ if(o.dead) return; o.dead=true; glow(false); o.drag=false; if(window.__TRASH){ window.__TRASH.push({kind:'egg',src:o.src}); window.__trashChanged&&window.__trashChanged(); } const tx=r.left+r.width/2-S/2, ty=r.top+r.height/2-S/2;
       o.el.style.transition='transform .34s cubic-bezier(.5,0,.75,.35),opacity .34s ease-in'; o.el.style.transform='translate('+tx+'px,'+ty+'px) scale(.08) rotate('+(o.rot+120)+'deg)'; o.el.style.opacity='0'; setTimeout(()=>gone(o),360); }
