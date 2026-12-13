@@ -716,8 +716,8 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
 .nx-card button:hover { background: rgba(255,255,255,.65); } .nx-card button:active { transform: scale(.94); }
 
 /* ---- 小銘（對話機器人）---- */
-.nb { --nb-bot: rgba(255,255,255,.72); --nb-ink2: #6b7180; --nb-usr: #4285F4; --nb-chip: rgba(255,255,255,.6); --nb-line: rgba(0,0,0,.07); position: absolute; inset: 0; display: flex; flex-direction: column; color: #232733; }
-html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; --nb-usr: #4a86f0; --nb-chip: rgba(255,255,255,.1); --nb-line: rgba(255,255,255,.08); color: #eceef5; }
+.nb { --nb-glass: rgba(255,255,255,.3); --nb-bot: rgba(255,255,255,.72); --nb-ink2: #6b7180; --nb-usr: #4285F4; --nb-chip: rgba(255,255,255,.6); --nb-line: rgba(0,0,0,.07); position: absolute; inset: 0; display: flex; flex-direction: column; color: #232733; }
+html[data-theme=dark] .nb { --nb-glass: rgba(255,255,255,.07); --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; --nb-usr: #4a86f0; --nb-chip: rgba(255,255,255,.1); --nb-line: rgba(255,255,255,.08); color: #eceef5; }
 .nb-head { display: flex; align-items: center; gap: 12px; padding: 10px 18px 8px; flex: none; }
 .nb-head img { width: 46px; height: 46px; }
 .nb-head b { font-size: 16px; display: block; line-height: 1.3; }
@@ -725,12 +725,13 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
 .nb-head span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #34A853; }
 .nb-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 18px 10px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
 .nb-m { max-width: 84%; padding: 9px 13px; border-radius: 18px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; animation: nb-in .22s ease-out; }
-.nb-m.b { align-self: flex-start; background: var(--nb-bot); border-bottom-left-radius: 6px; box-shadow: var(--gl-edge); }
-.nb-m.u { align-self: flex-end; background: var(--nb-usr); color: #fff; border-bottom-right-radius: 6px; }
+.nb-m.b { align-self: flex-start; border-bottom-left-radius: 6px; background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 55%, rgba(255,255,255,.3)), var(--nb-glass); -webkit-backdrop-filter: blur(6px) var(--gl-fx); backdrop-filter: blur(6px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 10px 22px -12px rgba(25,35,80,.4); }
+.nb-m.u { align-self: flex-end; color: #fff; border-bottom-right-radius: 6px; background: linear-gradient(135deg, rgba(255,255,255,.4), rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(90,152,255,.94), rgba(54,114,238,.9)); -webkit-backdrop-filter: blur(6px) var(--gl-fx); backdrop-filter: blur(6px) var(--gl-fx); box-shadow: inset 0 0 0 1px rgba(255,255,255,.34), inset 2px 2px 1.5px -1px rgba(255,255,255,.8), inset -2px -2px 1.5px -1px rgba(255,255,255,.35), 0 8px 18px -8px rgba(40,100,230,.55); text-shadow: 0 1px 1px rgba(10,40,110,.25); }
 .nb-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; white-space: normal; }
 .nb-chip { font: inherit; font-size: 12.5px; color: inherit; padding: 5px 11px; border: 0; border-radius: 99px; background: var(--nb-chip); box-shadow: var(--gl-edge); cursor: pointer; transition: transform .15s; }
 .nb-chip:hover { transform: translateY(-1px); }
-.nb-chip.app { color: var(--nb-usr); font-weight: 600; }
+.nb-chip.app { color: #fff; font-weight: 600; background: linear-gradient(180deg, rgba(96,156,255,.92), rgba(56,118,240,.86)); text-shadow: 0 1px 1px rgba(10,40,110,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.38), inset 2px 2px 1.5px -1px rgba(255,255,255,.85), inset -2px -2px 1.5px -1px rgba(255,255,255,.4), inset 0 -6px 10px -6px rgba(255,255,255,.5), 0 3px 8px rgba(40,100,230,.28), 0 0 0 .5px rgba(20,60,160,.35); }
+html[data-theme=dark] .nb-chip.app { background: linear-gradient(180deg, rgba(86,140,250,.8), rgba(52,108,230,.74)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 2px 2px 1.5px -1px rgba(255,255,255,.6), inset -2px -2px 1.5px -1px rgba(255,255,255,.28), inset 0 -6px 10px -6px rgba(255,255,255,.3), 0 3px 8px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.45); }
 .nb-typing { display: inline-flex; gap: 5px; padding: 13px 14px; }
 .nb-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--nb-ink2); animation: nb-dot 1s infinite; }
 .nb-typing i:nth-child(2) { animation-delay: .15s; } .nb-typing i:nth-child(3) { animation-delay: .3s; }
@@ -741,6 +742,101 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
 .nb-inp button svg { width: 16px; height: 16px; }
 @keyframes nb-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes nb-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* ---- 小銘機器人：在 Dock 頂邊上散步（電腦版） ---- */
+.mf-robot { position: fixed; left: 0; top: 0; width: 46px; height: 60px; z-index: 899; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; filter: drop-shadow(0 3px 3px rgba(20,30,60,.22)); outline: none; }
+.mf-robot svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.mf-robot.held { cursor: grabbing; }
+.mf-robot .rb-in { transform-origin: 23px 58px; }
+.mf-robot .rb-p { opacity: 0; pointer-events: none; }
+.mf-robot .rb-eyes { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .16s; }
+.mf-robot .rb-e1 { transform-origin: 17px 20px; animation: rb-blink 4.2s infinite; }
+.mf-robot .rb-e2 { transform-origin: 29px 20px; animation: rb-blink 4.2s infinite; }
+.mf-robot .rb-ant { transform-origin: 23px 9px; animation: rb-ant 1.8s ease-in-out infinite; }
+.mf-robot .rb-aL { transform-origin: 7px 37px; transition: transform .2s; } .mf-robot .rb-aR { transform-origin: 39px 37px; transition: transform .2s; }
+.mf-robot .rb-lL { transform-origin: 17px 48px; } .mf-robot .rb-lR { transform-origin: 29px 48px; }
+/* 走路 */
+.mf-robot.walk .rb-in { animation: rb-bob .5s ease-in-out infinite; }
+.mf-robot.walk .rb-aL { animation: rb-swing .5s ease-in-out infinite; } .mf-robot.walk .rb-aR { animation: rb-swing .5s ease-in-out infinite reverse; }
+.mf-robot.walk .rb-lL { animation: rb-step .5s ease-in-out infinite; } .mf-robot.walk .rb-lR { animation: rb-step .5s ease-in-out infinite -.25s; }
+.mf-robot.land .rb-in { animation: rb-land .26s ease-out; }
+/* 揮手 */
+.mf-robot.wave .rb-aR { animation: rb-wave .5s ease-in-out infinite; }
+/* 被抓起來 */
+.mf-robot.held .rb-aL, .mf-robot.fall .rb-aL { transform: rotate(125deg); } .mf-robot.held .rb-aR, .mf-robot.fall .rb-aR { transform: rotate(-125deg); }
+.mf-robot.held .rb-lL, .mf-robot.fall .rb-lL { animation: rb-kick .3s ease-in-out infinite; } .mf-robot.held .rb-lR, .mf-robot.fall .rb-lR { animation: rb-kick .3s ease-in-out infinite -.15s; }
+/* 跳 */
+.mf-robot.jump .rb-aL { transform: rotate(45deg); } .mf-robot.jump .rb-aR { transform: rotate(-45deg); }
+.mf-robot.jump .rb-lL, .mf-robot.jump .rb-lR { transform: translateY(-4px); }
+/* 坐在視窗上緣晃腳 */
+.mf-robot.sit .rb-in { transform: translateY(2px); }
+.mf-robot.sit .rb-lL { animation: rb-dangle 1.3s ease-in-out infinite; } .mf-robot.sit .rb-lR { animation: rb-dangle 1.3s ease-in-out infinite -.65s; }
+/* 睡覺 */
+.mf-robot.sleep .rb-in { animation: rb-breathe 3.2s ease-in-out infinite; }
+.mf-robot.sleep .rb-e1, .mf-robot.sleep .rb-e2 { animation: none; transform: scaleY(.1); }
+.mf-robot.sleep .rb-ant { animation: none; transform: rotate(-32deg); }
+.mf-robot.sleep .rb-zz { opacity: 1; }
+.mf-robot .rb-zz text { font: 800 7px/1 -apple-system, sans-serif; fill: #6b7a99; animation: rb-zz 2.4s ease-out infinite; }
+.mf-robot .rb-zz text:nth-child(2) { animation-delay: .8s; } .mf-robot .rb-zz text:nth-child(3) { animation-delay: 1.6s; }
+/* 暈眩 */
+.mf-robot.dizzy .rb-in { animation: rb-wobble .42s ease-in-out infinite; }
+.mf-robot.dizzy .rb-e1, .mf-robot.dizzy .rb-e2 { animation: none; transform: scaleY(.5); }
+.mf-robot.dizzy .rb-stars { opacity: 1; } .mf-robot .rb-spin { animation: rb-spin 1s linear infinite; }
+/* 對網站裡發生的事有反應 */
+.mf-robot.k-dance .rb-in { animation: rb-dance .5s ease-in-out infinite; }
+.mf-robot.k-dance .rb-hp, .mf-robot.k-dance .rb-notes { opacity: 1; }
+.mf-robot.k-dance .rb-aL { animation: rb-armup .5s ease-in-out infinite; } .mf-robot.k-dance .rb-aR { animation: rb-armupR .5s ease-in-out infinite; }
+.mf-robot.k-dance .rb-lL { animation: rb-step .25s ease-in-out infinite; } .mf-robot.k-dance .rb-lR { animation: rb-step .25s ease-in-out infinite -.125s; }
+.mf-robot .rb-notes text { animation: rb-note 1.2s ease-out infinite; } .mf-robot .rb-notes text:nth-child(2) { animation-delay: .6s; }
+.mf-robot.k-cam .rb-aR { transform: rotate(-78deg); } .mf-robot.k-cam .rb-cam { opacity: 1; }
+.mf-robot .rb-flash { transform-origin: 41px 47px; }
+.mf-robot.k-cam .rb-flash { animation: rb-flash 1.1s ease-out infinite; }
+.mf-robot.k-type .rb-kb { opacity: 1; }
+.mf-robot.k-type .rb-aL { animation: rb-tapL .22s ease-in-out infinite; } .mf-robot.k-type .rb-aR { animation: rb-tapR .22s ease-in-out infinite; }
+.mf-robot.k-flag .rb-flag { opacity: 1; } .mf-robot.k-flag .rb-aR { transform: rotate(-12deg); }
+.mf-robot .rb-pen { transform-origin: 40.8px 27px; }
+.mf-robot.k-flag .rb-pen { animation: rb-flagwave .5s ease-in-out infinite; }
+.mf-robot.k-clap .rb-aL { animation: rb-clapL .28s ease-in-out infinite; } .mf-robot.k-clap .rb-aR { animation: rb-clapR .28s ease-in-out infinite; }
+.mf-robot.k-yawn .rb-yawn { opacity: 1; }
+.mf-robot.k-yawn .rb-aL, .mf-robot.k-stretch .rb-aL { transform: rotate(150deg); } .mf-robot.k-yawn .rb-aR, .mf-robot.k-stretch .rb-aR { transform: rotate(-150deg); }
+.mf-robot.k-yawn .rb-in, .mf-robot.k-stretch .rb-in { animation: rb-stretch 1.1s ease-in-out infinite alternate; }
+.mf-robot.k-cool .rb-sg { opacity: 1; animation: rb-drop .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes rb-bob { 0%, 100% { transform: translateY(0) rotate(calc(var(--dir, 1) * 2deg)); } 50% { transform: translateY(-2px) rotate(calc(var(--dir, 1) * -2deg)); } }
+@keyframes rb-land { 0% { transform: scale(1.14, .84); } 60% { transform: scale(.96, 1.05); } 100% { transform: none; } }
+@keyframes rb-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes rb-ant { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes rb-swing { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+@keyframes rb-step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3.5px); } }
+@keyframes rb-wave { 0%, 100% { transform: rotate(-155deg); } 50% { transform: rotate(-118deg); } }
+@keyframes rb-kick { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes rb-dangle { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@keyframes rb-breathe { 0%, 100% { transform: translateY(2px) rotate(-5deg); } 50% { transform: translateY(3px) rotate(-3deg); } }
+@keyframes rb-zz { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -12px) scale(1.25); } }
+@keyframes rb-wobble { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes rb-spin { to { transform: rotate(360deg); } }
+@keyframes rb-dance { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }
+@keyframes rb-armup { 0%, 100% { transform: rotate(40deg); } 50% { transform: rotate(130deg); } }
+@keyframes rb-armupR { 0%, 100% { transform: rotate(-130deg); } 50% { transform: rotate(-40deg); } }
+@keyframes rb-note { 0% { opacity: 0; transform: translateY(2px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+@keyframes rb-flash { 0% { opacity: 0; transform: scale(.3); } 10% { opacity: 1; transform: scale(1); } 45%, 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes rb-tapL { 0%, 100% { transform: rotate(-50deg); } 50% { transform: rotate(-64deg); } }
+@keyframes rb-tapR { 0%, 100% { transform: rotate(64deg); } 50% { transform: rotate(50deg); } }
+@keyframes rb-flagwave { 0%, 100% { transform: scaleX(1) skewY(0); } 50% { transform: scaleX(.82) skewY(6deg); } }
+@keyframes rb-clapL { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-70deg); } }
+@keyframes rb-clapR { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(70deg); } }
+@keyframes rb-stretch { from { transform: scaleY(1); } to { transform: scaleY(1.05); } }
+@keyframes rb-drop { from { transform: translateY(-16px); } to { transform: none; } }
+html.reduce .mf-robot *, html.reduce .mf-robot { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .mf-robot * { animation: none !important; } }
+/* 說話泡泡 */
+.mf-robot-bubble { position: fixed; left: 0; top: 0; z-index: 899; padding: 7px 13px; font: 500 12.5px/1.4 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; white-space: nowrap; cursor: pointer; color: #232733; opacity: 0; pointer-events: none; transition: opacity .2s; --glass: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.14) 55%, rgba(255,255,255,.34)), rgba(255,255,255,.34); }
+.mf-robot-bubble.on { opacity: 1; pointer-events: auto; }
+/* 本體與尖角是同一個形狀：玻璃層與邊緣光共用一條路徑（由 JS 產生） */
+.mf-robot-bubble::before, .mf-robot-bubble::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -9px; z-index: -1; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
+.mf-robot-bubble.below::before, .mf-robot-bubble.below::after { top: -9px; bottom: 0; }
+.mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-mask: var(--bshape) 0 0 / 100% 100% no-repeat; mask: var(--bshape) 0 0 / 100% 100% no-repeat; }
+.mf-robot-bubble::after { background-image: var(--brim); }
+html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,.14)), rgba(255,255,255,.08); }
 </style>
 <script src="data/projects.js"></script>
 <script>
@@ -767,7 +863,7 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
     music:    { name: '音樂',     icon: 'icons/music.svg',    na: 'mus',  dark: true, desktopOnly: true },
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true, desktopOnly: true },
     mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', own: true, glass: true, desktopOnly: true },
-    askming:  { name: '小銘',     icon: 'icons/askming.svg', na: 'bot', own: true, glass: true, desktopOnly: true },
+    askming:  { name: '小銘',     icon: 'icons/askming.svg?v=3', na: 'bot', own: true, glass: true, desktopOnly: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   const cleanTitle = t => t.replace(/^\d{4}年\s*/, '').replace(/([　-鿿＀-￯」）)])\s+(?=[　-鿿＀-￯「（(])/g, '$1').trim();
@@ -1404,6 +1500,7 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
   function openWin(id) {
     const a = APPS[id], it = dock.querySelector(`[data-app="${id}"]`);
     if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; dockMinRemove(id); genie(w.el, id, false); } front(w); return; }
+    if (window.__rbReact) window.__rbReact(id);
     if (it) { it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); }
     const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470], mine: [400, 560], bot: [440, 600] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
     const el = document.createElement('div'); el.className = 'win';
@@ -1592,7 +1689,7 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
   window.__trashChanged = trashRefresh;
   function trashFile(f, r) {
     const el = f.el, b = el.getBoundingClientRect(); if (f.trashed) return;
-    f.trashed = true; TRASH.push({ kind: 'file', f }); if (selSet.has(f)) { selSet.delete(f); if (sel === f) sel = selSet.size ? [...selSet][selSet.size - 1] : null; } el.classList.remove('is-sel');
+    f.trashed = true; if (window.__rbClap) window.__rbClap(); TRASH.push({ kind: 'file', f }); if (selSet.has(f)) { selSet.delete(f); if (sel === f) sel = selSet.size ? [...selSet][selSet.size - 1] : null; } el.classList.remove('is-sel');
     el.style.pointerEvents = 'none'; el.style.transition = 'transform .34s cubic-bezier(.5,0,.75,.35), opacity .34s ease-in';
     el.style.transform = `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px, ${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(.1)`; el.style.opacity = '0';
     setTimeout(() => { el.style.display = 'none'; el.style.transition = el.style.transform = el.style.opacity = el.style.pointerEvents = ''; }, 360);
@@ -2178,7 +2275,7 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
   // =================== 小銘：用關鍵字回答的作品集小助理（答案在 data/bot.js） ===================
   function naBot(body) {
     const wrap = document.createElement('div'); wrap.className = 'nb';
-    wrap.innerHTML = '<div class="nb-head"><img src="icons/askming.svg" alt=""><div><b>小銘</b><span>MingFly. 的作品集助理</span></div></div><div class="nb-msgs"></div><form class="nb-inp"><input placeholder="輸入問題或關鍵字…" autocomplete="off" spellcheck="false"><button type="submit" aria-label="送出"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>';
+    wrap.innerHTML = '<div class="nb-head"><img src="icons/askming.svg?v=3" alt=""><div><b>小銘</b><span>MingFly. 的作品集助理</span></div></div><div class="nb-msgs"></div><form class="nb-inp"><input placeholder="輸入問題或關鍵字…" autocomplete="off" spellcheck="false"><button type="submit" aria-label="送出"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>';
     body.appendChild(wrap);
     const msgs = wrap.querySelector('.nb-msgs'), form = wrap.querySelector('form'), inp = form.querySelector('input');
     let D = null, busy = false;
@@ -2215,6 +2312,139 @@ html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; 
       D = window.MF_BOT; const g = add('b', D.greet); addChips(g, D.chips); setTimeout(() => inp.focus(), 60);
     }).catch(() => { add('b', '小銘暫時睡著了（問答資料載入失敗），請重新整理頁面再試一次。'); });
   }
+
+  // =================== 小銘機器人：在 Dock 頂邊上散步（點一下開小銘、可拖曳、會跟著游標看、對網站裡的事有反應） ===================
+  function mfRobot() {
+    const dock = document.querySelector('.dock'); if (!dock || document.querySelector('.mf-robot')) return;
+    const root = document.documentElement, S = () => window.MFS;
+    const el = document.createElement('div'); el.className = 'mf-robot idle'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.title = '點我找小銘'; el.setAttribute('aria-label', '小銘機器人，點一下開啟對話');
+    el.innerHTML = '<svg viewBox="0 0 46 60" aria-hidden="true"><g class="rb-in"><g class="rb-aL"><circle cx="8.5" cy="37.5" r="2.6" fill="#B8C4E0"/><line x1="8" y1="38" x2="6.2" y2="42" stroke="#B8C4E0" stroke-width="2.4" stroke-linecap="round"/><rect x="3.8" y="41" width="4.6" height="5.6" rx="1.8" fill="#2F7BE0"/><path d="M4.1 48.6 a2.2 2.2 0 1 0 3.8 0" transform="rotate(180 6 48.8)" fill="none" stroke="#FFC928" stroke-width="1.7" stroke-linecap="round"/></g><g class="rb-aR"><circle cx="37.5" cy="37.5" r="2.6" fill="#B8C4E0"/><line x1="38" y1="38" x2="39.8" y2="42" stroke="#B8C4E0" stroke-width="2.4" stroke-linecap="round"/><rect x="37.8" y="41" width="4.6" height="5.6" rx="1.8" fill="#2F7BE0"/><path d="M38.1 48.6 a2.2 2.2 0 1 0 3.8 0" transform="rotate(180 40 48.8)" fill="none" stroke="#FFC928" stroke-width="1.7" stroke-linecap="round"/></g><g class="rb-lL"><rect x="15" y="47" width="4" height="6" fill="#B8C4E0"/><rect x="13" y="51" width="8" height="4" rx="1.6" fill="#2F7BE0"/><rect x="11.5" y="53.6" width="11" height="4.8" rx="2.2" fill="#101D42"/></g><g class="rb-lR"><rect x="27" y="47" width="4" height="6" fill="#B8C4E0"/><rect x="25" y="51" width="8" height="4" rx="1.6" fill="#2F7BE0"/><rect x="23.5" y="53.6" width="11" height="4.8" rx="2.2" fill="#101D42"/></g><rect x="19" y="32" width="8" height="4" fill="#B8C4E0"/><rect x="11" y="35" width="24" height="14.5" rx="4.5" fill="#2F7BE0"/><rect x="15" y="37" width="16" height="10" rx="2" fill="#4CABF7"/><circle cx="19.6" cy="40.4" r="2.3" fill="none" stroke="#fff" stroke-width="1"/><path d="M19.6 40.4 l1.5 -1.3" stroke="#E53935" stroke-width="1" stroke-linecap="round"/><circle cx="25" cy="39.4" r="1" fill="#35C759"/><circle cx="28.2" cy="39.4" r="1" fill="#E53935"/><circle cx="25" cy="42.4" r="1" fill="#FFC928"/><circle cx="28.2" cy="42.4" r="1" fill="#fff"/><path d="M18 44.4h10M18 46h10" stroke="#101D42" stroke-width=".8" stroke-linecap="round"/><g class="rb-ant"><rect x="20" y="7.4" width="6" height="2.6" rx="1" fill="#B8C4E0"/><line x1="23" y1="8" x2="23" y2="4" stroke="#B8C4E0" stroke-width="1.6" stroke-linecap="round"/><circle cx="23" cy="3" r="2.9" fill="#E53935"/><circle cx="22" cy="2" r=".8" fill="#fff" opacity=".8"/></g><circle cx="5.4" cy="21.5" r="4" fill="#2F7BE0"/><circle cx="4.4" cy="21.5" r="1.8" fill="#FFC928"/><circle cx="40.6" cy="21.5" r="4" fill="#2F7BE0"/><circle cx="41.6" cy="21.5" r="1.8" fill="#FFC928"/><rect x="5.5" y="9.5" width="35" height="24.5" rx="7.5" fill="#4CABF7"/><rect x="8.5" y="12.5" width="29" height="19" rx="5" fill="#2F7BE0"/><rect x="10.3" y="14" width="25.4" height="16" rx="3.6" fill="#101D42"/><g class="rb-eyes"><g class="rb-e1"><rect x="14.3" y="17" width="5.4" height="6.2" rx="1.2" fill="#FFC928"/><circle cx="18.2" cy="18.5" r=".95" fill="#fff"/></g><g class="rb-e2"><rect x="26.3" y="17" width="5.4" height="6.2" rx="1.2" fill="#FFC928"/><circle cx="30.2" cy="18.5" r=".95" fill="#fff"/></g><path d="M19.6 25.4 q3.4 3 6.8 0" fill="none" stroke="#FFC928" stroke-width="1.3" stroke-linecap="round"/></g></g></svg>';
+    const ins = (sel, h) => el.querySelector(sel).insertAdjacentHTML('beforeend', h);
+    ins('.rb-in', '<g class="rb-p rb-hp"><path d="M3.5 17 A9.5 9.5 0 0 1 13 7.5 H33 A9.5 9.5 0 0 1 42.5 17" fill="none" stroke="#FF7A59" stroke-width="2.2" stroke-linecap="round"/><rect x="0.8" y="15" width="5.4" height="13" rx="2.7" fill="#FF7A59"/><rect x="39.8" y="15" width="5.4" height="13" rx="2.7" fill="#FF7A59"/><rect x="4.4" y="17.2" width="1.8" height="8.6" rx=".9" fill="#E5603E"/><rect x="39.8" y="17.2" width="1.8" height="8.6" rx=".9" fill="#E5603E"/></g>'
+      + '<g class="rb-p rb-notes"><text x="41" y="14" font-size="8" fill="#FF7A59">♪</text><text x="0" y="16" font-size="7" fill="#4285F4">♫</text></g>'
+      + '<g class="rb-p rb-kb"><rect x="8" y="44.6" width="30" height="6" rx="1.6" fill="#2B2F3A"/><path d="M11 46.5h24M11 48.7h24" stroke="#9aa3b8" stroke-width="1.2" stroke-dasharray="1.6 1.2"/></g>'
+      + '<g class="rb-p rb-sg"><rect x="12.4" y="16" width="10" height="8" rx="2.6" fill="#0a0e1c"/><rect x="23.6" y="16" width="10" height="8" rx="2.6" fill="#0a0e1c"/><path d="M22.4 18h1.2M10.4 17l2 .6M33.6 17.6l2-.6" stroke="#0a0e1c" stroke-width="1.2" stroke-linecap="round"/><path d="M14 17.8l3-.1M25.2 17.8l3-.1" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/></g>'
+      + '<ellipse class="rb-p rb-yawn" cx="23" cy="26.2" rx="2.6" ry="3" fill="#101D42" stroke="#FFC928" stroke-width="1.1"/>'
+      + '<g class="rb-p rb-zz"><text x="33" y="10">z</text><text x="36" y="6">Z</text><text x="39" y="2">Z</text></g>'
+      + '<g class="rb-p rb-stars"><g transform="translate(23 5) scale(1 .38)"><g class="rb-spin"><circle cx="11" cy="0" r="1.9" fill="#FFC928"/><circle cx="-5.5" cy="9.5" r="1.9" fill="#FFC928"/><circle cx="-5.5" cy="-9.5" r="1.9" fill="#FFC928"/></g></g></g>');
+    ins('.rb-aR', '<g class="rb-p rb-cam"><rect x="36.4" y="44.4" width="9.4" height="6.2" rx="1.4" fill="#2B2F3A"/><rect x="38.2" y="43" width="3.4" height="1.6" rx=".6" fill="#2B2F3A"/><circle cx="41.1" cy="47.5" r="1.9" fill="#4285F4"/></g><circle class="rb-p rb-flash" cx="41" cy="47" r="6" fill="#fff"/>'
+      + '<g class="rb-p rb-flag"><line x1="40.8" y1="50" x2="40.8" y2="22" stroke="#2B2F3A" stroke-width="1.5" stroke-linecap="round"/><polygon class="rb-pen" points="40.8,22.5 51.5,26.5 40.8,30.5" fill="#E53935"/></g>');
+    document.body.appendChild(el);
+    const bub = document.createElement('div'); bub.className = 'mf-robot-bubble'; document.body.appendChild(bub);
+    const W = 46, H = 60, SPEED = 38, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const mq = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => root.classList.contains('reduce') || mq.matches;
+    const MODES = ['walk', 'idle', 'wave', 'held', 'fall', 'jump', 'react', 'sleep', 'dizzy', 'sit'];
+    const dockLim = () => { const r = dock.getBoundingClientRect(); if (!r.width || r.top > innerHeight - 14) return { a: 24, b: Math.max(24, innerWidth - 24 - W), g: innerHeight - H + 2 }; return { a: r.left + 30, b: Math.max(r.left + 30, r.right - 30 - W), g: r.top - H + 4 }; };
+    let l = dockLim(), x = rnd(l.a, l.b), y = l.g, dir = Math.random() < .5 ? -1 : 1, mode = 'idle', kind = '', t = rnd(.6, 1.6), vy = 0, drag = null, onWin = null, onWinT = 0, jmp = null, dropH = 0;
+    let last = performance.now(), lastAct = last, lastMove = 0, greetCd = 0, nextChat = last + rnd(20000, 40000), nextYawn = last + 90000, lastHour = new Date().getHours(), bt = 0, prevDark = root.dataset.theme === 'dark';
+    const cur = { x: 0, y: 0, v: false };
+    const setMode = (m, d, k) => { mode = m; t = d; kind = k || ''; MODES.forEach(c => el.classList.toggle(c, c === m)); [...el.classList].filter(c => c.startsWith('k-')).forEach(c => el.classList.remove(c)); if (kind) el.classList.add('k-' + kind); };
+    const land = () => { el.classList.add('land'); setTimeout(() => el.classList.remove('land'), 280); };
+    // 對話泡泡：本體＋尖角畫成同一條路徑，做成遮罩（玻璃）與描邊（邊緣光），所以尖角和泡泡完全一體
+    let bsKey = '';
+    const bubShape = (w, h, tx, below) => {
+      const dark = document.documentElement.dataset.theme === 'dark', key = [w, h, tx, below, dark].join();
+      if (key === bsKey) return; bsKey = key;
+      const T = 9, R = Math.min(15, h / 2), o = .5, y0 = below ? T + o : o, y1 = y0 + h - 1, x0 = o, x1 = w - o;
+      const c = Math.max(R + 11, Math.min(w - R - 11, tx)), hw = 9;
+      const arc = (x, y) => `A${R} ${R} 0 0 1 ${x} ${y}`;
+      // 尖角：兩側是順順的凹弧，尖端圓角（像對話氣泡的小水滴）
+      const tl = (by, d, sg) => `H${c - sg * hw} Q${c - sg * 3.6} ${by} ${c - sg * 2.6} ${by + d * (T - 2.4)} Q${c - sg * 1.9} ${by + d * T} ${c} ${by + d * T} Q${c + sg * 1.9} ${by + d * T} ${c + sg * 2.6} ${by + d * (T - 2.4)} Q${c + sg * 3.6} ${by} ${c + sg * hw} ${by}`;
+      const path = below
+        ? `M${x0 + R} ${y0} ${tl(y0, -1, 1)} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`
+        : `M${x0 + R} ${y0} H${x1 - R} ${arc(x1, y0 + R)} V${y1 - R} ${arc(x1 - R, y1)} ${tl(y1, 1, -1)} H${x0 + R} ${arc(x0, y1 - R)} V${y0 + R} ${arc(x0 + R, y0)}Z`;
+      const H = h + T, e = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
+      const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${inner}</svg>`;
+      const a = dark ? '.55' : '.95', b = dark ? '.12' : '.35';
+      bub.style.setProperty('--bshape', e(svg(`<path d="${path}" fill="#000"/>`)));
+      bub.style.setProperty('--brim', e(svg(`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${a}"/><stop offset=".5" stop-color="#fff" stop-opacity="${b}"/><stop offset="1" stop-color="#fff" stop-opacity="${dark ? '.4' : '.7'}"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#g)" stroke-width="1.2"/>`)));
+    };
+    const say = (txt, ms = 3200) => { if (reduced() || mode === 'held') return; bub.textContent = txt; bub.classList.add('on'); clearTimeout(bt); bt = setTimeout(() => bub.classList.remove('on'), ms); };
+    const CHAT = ['點我，問問小銘吧', '作品都可以點開來看喔', '雙擊桌面可以整理圖示', '要不要玩一局踩地雷？', '想合作？到「聯絡」留言', '到「設定」可以換主題', '檔案可以拖到垃圾桶', '我是 OX 生存戰來的'];
+    const canReact = () => ['idle', 'walk', 'wave', 'sit', 'sleep'].includes(mode) && !drag && !reduced();
+    const react = (k, dur, txt) => { if (!canReact()) return; setMode('react', dur, k); if (txt) say(txt, Math.min(3200, dur * 1000)); };
+    const ground = () => { if (onWin) { const r = onWin.el.getBoundingClientRect(); return { a: r.left + 16, b: Math.max(r.left + 16, r.right - 16 - W), g: r.top - H + 4 }; } return dockLim(); };
+    const pickWin = () => {
+      const ws = Object.values(wins).filter(w => !w.min && w.el.isConnected).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0));
+      for (const w of ws) { const r = w.el.getBoundingClientRect(); if (r.width >= 180 && r.top - H >= 34 && r.top < l.g - 40 && r.bottom > 0) return w; } return null;
+    };
+    const jumpTo = w => { const r = w.el.getBoundingClientRect(), tx = rnd(r.left + 16, r.right - 16 - W), ty = r.top - H + 4; jmp = { sx: x, sy: y, tx, w, u: 0, dur: .55 + Math.hypot(tx - x, ty - y) / 1600 }; setMode('jump', 99); };
+    const leaveWin = () => { onWin = null; dropH = 0; vy = -240; setMode('fall', 0); };
+    const next = () => {
+      const r = Math.random();
+      if (reduced()) return setMode('idle', 999);
+      if (onWin) { if (r < .5) setMode('walk', rnd(2, 4)); else if (r < .75) setMode('sit', rnd(2.5, 4.5)); else if (r < .88) setMode('wave', 1.6); else setMode('idle', rnd(1, 2)); if (mode === 'walk' && Math.random() < .4) dir = -dir; return; }
+      if (r < .07) { const w = pickWin(); if (w) return jumpTo(w); }
+      if (mode === 'walk') { if (r < .35) setMode('idle', rnd(.8, 2.2)); else if (r < .5) { dir = -dir; setMode('walk', rnd(2, 5)); } else if (r < .62) setMode('wave', 1.6); else setMode('walk', rnd(2, 5)); }
+      else { if (r < .3) dir = -dir; setMode('walk', rnd(2, 5)); }
+    };
+    const wake = txt => { setMode('wave', 1.3); if (txt) say(txt, 1800); };
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const hide = isPhone() || !dock.offsetWidth || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
+      if (hide) { bub.classList.remove('on'); requestAnimationFrame(loop); return; }
+      l = onWin ? ground() : dockLim();
+      if (onWin && (!onWin.el.isConnected || onWin.min || l.g + H < 34 + H || onWin.el.getBoundingClientRect().width < 150)) leaveWin();
+      if (mode === 'held') { /* 位置由指標決定 */ }
+      else if (mode === 'jump') {
+        const w = jmp.w, r = w.el.getBoundingClientRect(), tx = clamp(jmp.tx, r.left + 16, Math.max(r.left + 16, r.right - 16 - W)), ty = r.top - H + 4;
+        if (!w.el.isConnected || w.min || ty < 34) { jmp = null; dropH = 0; vy = 0; setMode('fall', 0); }
+        else { jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
+          if (u >= 1) { onWin = w; onWinT = rnd(9, 16); x = tx; y = ty; jmp = null; land(); setMode('idle', .7); } }
+      } else if (mode === 'fall') {
+        vy += 2400 * dt; y += vy * dt; x += (clamp(x, l.a, l.b) - x) * Math.min(1, dt * 10);
+        if (y >= l.g && vy > 0) { y = l.g; vy = 0; land(); if (dropH > 230 && !reduced()) { setMode('dizzy', 1.9); say('頭好暈⋯', 1800); } else setMode('idle', rnd(.6, 1.4)); dropH = 0; }
+      } else {
+        y += (l.g - y) * Math.min(1, dt * 12);
+        if (mode === 'walk') { x += dir * SPEED * dt; if (x <= l.a) { x = l.a; dir = 1; } else if (x >= l.b) { x = l.b; dir = -1; } }
+        else x = clamp(x, l.a, l.b);
+        if ((t -= dt) <= 0) next();
+        if (onWin && mode !== 'react' && mode !== 'sleep' && (onWinT -= dt) <= 0) leaveWin();
+        if (!reduced()) {
+          if ((mode === 'idle' || mode === 'walk') && now - lastAct > 45000) setMode('sleep', 1e9);
+          if (cur.v && (mode === 'idle' || mode === 'walk') && now > greetCd && now - lastMove < 1500) { const dx = cur.x - (x + 23), dy = cur.y - (y + 30); if (Math.hypot(dx, dy) < 85) { greetCd = now + 9000; if (Math.abs(dx) > 6) dir = dx > 0 ? 1 : -1; setMode('wave', 1.3); } }
+          if (now > nextChat && (mode === 'idle' || mode === 'walk' || mode === 'sit') && !bub.classList.contains('on')) { nextChat = now + rnd(28000, 55000); say(CHAT[Math.floor(Math.random() * CHAT.length)]); }
+          const d = new Date(), hh = d.getHours();
+          if (d.getMinutes() === 0 && hh !== lastHour) { lastHour = hh; react('stretch', 2.2, '整點了，伸個懶腰'); }
+          if (now > nextYawn && (hh >= 23 || hh < 5)) { nextYawn = now + rnd(80000, 120000); react('yawn', 2.4, '好睏⋯'); }
+        }
+      }
+      // 眼睛：看游標；走路時偏向前進方向
+      const near = cur.v && Math.hypot(cur.x - (x + 23), cur.y - (y + 20)) < 520;
+      let ex = near ? clamp((cur.x - (x + 23)) / 70, -1, 1) * 2.4 : 0, ey = near ? clamp((cur.y - (y + 20)) / 70, -1, 1) * 1.5 : 0;
+      if (mode === 'walk') ex = clamp(dir * 2.4 + ex * .5, -2.4, 2.4);
+      el.style.setProperty('--ex', ex.toFixed(2) + 'px'); el.style.setProperty('--ey', ey.toFixed(2) + 'px'); el.style.setProperty('--dir', mode === 'walk' ? dir : 0);
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      if (bub.classList.contains('on')) {
+        const bw = bub.offsetWidth, bh = bub.offsetHeight, below = y < 60, bx = clamp(x + W / 2 - bw / 2, 8, innerWidth - bw - 8);
+        bub.classList.toggle('below', below); bubShape(bw, bh, Math.round(x + W / 2 - bx), below); bub.style.transform = `translate(${bx}px, ${below ? y + H + 8 : y - bh - 8}px)`;
+      }
+      requestAnimationFrame(loop);
+    }
+    const openBot = () => { setMode('wave', 1.2); if (!isPhone()) openWin('askming'); };
+    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { vy = 0; dropH = Math.max(0, dockLim().g - y); setMode('fall', 0); } else openBot(); };
+    el.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) {} drag = { sx: e.clientX, sy: e.clientY, ox: e.clientX - x, oy: e.clientY - y, moved: false }; });
+    el.addEventListener('pointermove', e => {
+      if (!drag) return; if (!e.buttons) return endDrag();
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; onWin = null; jmp = null; bub.classList.remove('on'); setMode('held', 999); }
+      if (drag.moved) { x = clamp(e.clientX - drag.ox, 0, innerWidth - W); y = clamp(e.clientY - drag.oy, 34, innerHeight - H); }
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, endDrag));
+    el.addEventListener('dblclick', e => e.stopPropagation());
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBot(); } });
+    bub.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+    bub.addEventListener('click', () => { bub.classList.remove('on'); openBot(); });
+    document.addEventListener('pointermove', e => { cur.x = e.clientX; cur.y = e.clientY; cur.v = true; lastAct = lastMove = performance.now(); if (mode === 'sleep' && Math.hypot(e.clientX - (x + 23), e.clientY - (y + 30)) < 100) wake('嗨～我醒了'); }, { passive: true });
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastAct = performance.now(); }, true));
+    // 其他功能呼叫的反應
+    window.__rbReact = id => { const m = { music: ['dance', 4.5, '音樂時間！'], camera: ['cam', 2.6, '笑一個～'], mine: ['flag', 3, '小心地雷！'], terminal: ['type', 3, '我也來敲指令'] }[id]; if (m) react(m[0], m[1], m[2]); };
+    window.__rbClap = () => react('clap', 1.8, '丟得好！');
+    if (S() && S().on) S().on(k => { if (k !== 'theme') return; const dk = root.dataset.theme === 'dark'; if (dk && !prevDark) react('cool', 3.4, '好暗，戴個墨鏡'); prevDark = dk; });
+    if (reduced()) setMode('idle', 999); else setMode('idle', rnd(.6, 1.6));
+    try { if (!sessionStorage.getItem('mf-rb-hi')) { sessionStorage.setItem('mf-rb-hi', '1'); setTimeout(() => say('嗨，點我可以問問題'), 2500); } } catch (_) {}
+    requestAnimationFrame(loop);
+  }
+  setTimeout(mfRobot, 600);
 
   // Launchpad
   const lp = document.getElementById('launchpad'), lpGrid = lp.querySelector('.lp-grid'), lpSearch = lp.querySelector('.lp-search');
@@ -3934,6 +4164,7 @@ input[type=range]{accent-color:var(--acc);width:190px}
       <div class="card">
         <div class="row"><div>減少動態效果<small>關閉彈跳、飛行等動畫</small></div><div class="sw" data-sw data-k="reduce"></div></div>
         <div class="row"><div>音效<small>點擊時的輕微提示音</small></div><div class="sw on" data-sw data-k="sound"></div></div>
+        <div class="row"><div>桌面小幫手「小銘」<small>在 Dock 上散步的機器人，點它可以聊天</small></div><div class="sw on" data-sw data-k="helper"></div></div>
         <div class="row"><div>彩蛋收集<span class="beta">（測試階段）</span><small>之後會顯示你發現了幾個彩蛋</small></div><button class="btn" id="btnHint">看提示</button></div>
         <div class="row"><div>語言<span class="beta">（測試階段）</span><small>英文版預計第三階段推出</small></div><div class="seg" id="lang"><button class="on">繁體中文</button><button>English</button></div></div>
       </div>
@@ -4091,7 +4322,7 @@ function makeSeg(seg,onChange){
   makeSlider($('#bl'), $('#blv'), v => '' + v, v => M.set('bl', v));
   makeSlider($('#ds'), $('#dsv'), v => '' + v, v => M.set('ds', v));
   // 開關
-  $$('[data-sw]').forEach(s => makeSwitch(s, v => { M.set(s.dataset.k, v); syncTheme(); }));
+  $$('[data-sw]').forEach(s => { if (s.dataset.k === 'helper') s.classList.toggle('on', M.get('helper') !== false); makeSwitch(s, v => { M.set(s.dataset.k, v); syncTheme(); }); });
   // 分段控制
   makeSeg($('#autoMode'), i => { const b = $('#autoMode').querySelectorAll('button')[i]; M.set('autoM', b.dataset.m); $('#autoHint').textContent = b.dataset.m === 'time' ? '依時間：06:00 淺色、18:00 深色' : '跟著你的電腦／手機的外觀設定'; syncTheme(); });
   makeSeg($('#iconSize'), i => M.set('icon', i));
@@ -4112,7 +4343,7 @@ function makeSeg(seg,onChange){
 (function () {
   if (matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)').matches) { window.__mfStartWhale = startWhale; return; }   // 手機版的設定在 mfp-js；這裡只借出鯨魚桌布
   const KEY = 'mingfly-settings-v1', root = document.documentElement;
-  const DEF = { mode: 'light', autoM: 'time', acc: '#3B82F6', wall: 'mine', solid: '#3B82F6', textC: 'auto', emC: 'default', op: 55, bl: 30, ds: 56, rf: true, hide: false, icon: 1, reduce: false, sound: false };
+  const DEF = { mode: 'light', autoM: 'time', acc: '#3B82F6', wall: 'mine', solid: '#3B82F6', textC: 'auto', emC: 'default', op: 55, bl: 30, ds: 56, rf: true, hide: false, icon: 1, reduce: false, sound: false, helper: true };
   let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
   let resetting = false;
   const get = k => S[k] == null ? DEF[k] : S[k];
