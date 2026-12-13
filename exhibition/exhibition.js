@@ -126,14 +126,14 @@ const sx8=i=>(i-3.5)*1.12, sx4=i=>(i-1.5)*1.95;
 
 
 /* ---------- 怪事（低頻率，不看它才會發生）---------- */
-const FX={nextMirror:16,nextDark:50,nextEye:55,nextPlate:35,nextVanish:60,nextBrown:22,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
+const FX={nextMirror:16,nextDark:50,nextEye:55,nextPlate:35,nextVanish:60,nextBrown:22,nextDrop:70,drop:null,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
 const PLATE_TXT=['別回頭','它在看你','你不是第一個','不要一直看','還在嗎'];
 const wv=new T.Vector3();
 function seenInfo(it){it.holder.getWorldPosition(wv);wv.y+=1.0;const a=it.face*Math.PI/2,dot=Math.sin(a)*cam.position.x+Math.cos(a)*cam.position.z;
   const v=wv.clone().project(cam);const inView=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&dot>HW-.3;
   return {seen:inView,center:inView&&Math.abs(v.x)<.3&&Math.abs(v.y)<.38}}
 function mkGhost(){if(FX.ghost)return FX.ghost;const g=new T.Group();const fig=mk(Math.random()<.5,{hair:(Math.random()*4)|0,hat:3,outfit:(Math.random()*8)|0,color:(Math.random()*8)|0,pants:(Math.random()*4)|0});g.add(fig);fitTo(fig,0,JS);fig.traverse(o=>{if(o.isMesh)o.castShadow=false});g.visible=false;FX.ghost=g;return g}
-function startMirror(type){const vill=items.filter(i=>i.hp);const it=vill[(Math.random()*vill.length)|0];if(!it)return;
+function startMirror(type){const vill=items.filter(i=>i.hp&&!i.headOff);const it=vill[(Math.random()*vill.length)|0];if(!it)return;
   FX.mirror={type,it,until:performance.now()/1000+7+Math.random()*3,t0:0};
   if(type==='ghost'){const g=mkGhost();faces[it.face].add(g);const sgn=Math.random()<.5?-1:1;g.position.set(Math.max(-3.1,Math.min(3.1,it.holder.position.x+sgn*(it.face===0?1.3:.56))),PL+it.tier*TH+.12,CORE+.75);g.rotation.y=Math.PI}}
 let fxNow=0;
@@ -148,12 +148,37 @@ function faceMat(it){if(it.fm!==undefined)return it.fm;it.fm=null;if(it.hp)it.hp
   if(it.fm){it.fm.userData.orig=it.fm.map;if(!FX.blackTex){const src=it.fm.map.image,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);g.scale(.5,.5);const S=2048/(Math.PI*2),cx=512,cy=512;
       [-1,1].forEach(s=>{g.fillStyle='#050505';g.beginPath();g.ellipse(cx+s*.38*S,cy+.13*S,66,62,0,0,Math.PI*2);g.fill()});FX.blackTex=new T.CanvasTexture(c);FX.blackTex.anisotropy=8}}
   return it.fm}
-function pickSeenVillager(){const c=items.filter(i=>i.hp&&i.seen);return c.length?c[(Math.random()*c.length)|0]:null}
+function pickSeenVillager(){const c=items.filter(i=>i.hp&&!i.headOff&&i.seen);return c.length?c[(Math.random()*c.length)|0]:null}
 function startDark(){FX.darkT=0;FX.darkSwap=false;window.__sfx&&window.__sfx('dark')}
 function mkPlateTex(txt){return tex(512,80,(g,w,hh)=>{g.fillStyle='#1b1b1b';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,hh-8,22):g.rect(4,4,w-8,hh-8);g.fill();g.strokeStyle='rgba(160,20,20,.55)';g.lineWidth=3;g.stroke();g.fillStyle='#b3261e';g.font='700 34px "PingFang TC","Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,hh/2+2)})}
 function doSwap(){const byKey={};items.forEach(i=>{const k=i.face+'_'+i.tier;(byKey[k]=byKey[k]||[]).push(i)});const keys=Object.keys(byKey);
   for(let n=0;n<2;n++){const arr=byKey[keys[(Math.random()*keys.length)|0]];if(arr.length<2)continue;const a=arr[(Math.random()*arr.length)|0];let b=arr[(Math.random()*arr.length)|0];if(a===b)continue;const x=a.holder.position.x;a.holder.position.x=b.holder.position.x;b.holder.position.x=x}
-  for(let n=0;n<3;n++){const it=items[(Math.random()*items.length)|0];it.spin.rotation.y+=(Math.random()<.5?-1:1)*(.9+Math.random()*.7);it.rec=false;it.hold=5;if(it.hp)it.hp.rotation.z=(Math.random()-.5)*.3}}
+  for(let n=0;n<3;n++){const it=items[(Math.random()*items.length)|0];it.spin.rotation.y+=(Math.random()<.5?-1:1)*(.9+Math.random()*.7);it.rec=false;it.hold=5;if(it.hp&&!it.headOff)it.hp.rotation.z=(Math.random()-.5)*.3}}
+/* 頭突然掉下來：落地彈跳、滾動，最後停住（物理模擬，座標在公仔台座的區域座標裡） */
+function startDrop(it){const hp=it.hp;hp.updateMatrixWorld(true);const b=new T.Box3().setFromObject(hp),c=b.getCenter(new T.Vector3()),sz=b.getSize(new T.Vector3());
+  const hd=new T.Group();it.holder.add(hd);hd.position.copy(it.holder.worldToLocal(c.clone()));
+  const saved={parent:hp.parent,pos:hp.position.clone(),rot:hp.rotation.clone(),scale:hp.scale.clone()};hd.attach(hp);it.headOff=true;
+  FX.drop={it,hd,hp,saved,t:0,phase:0,R:Math.max(.25,Math.max(sz.x,sz.y,sz.z)*.5*.8),v:new T.Vector3(),w:new T.Vector3(),rest:0,x0:hd.position.x,z0:hd.position.z};
+  window.__sfx&&window.__sfx('snap')}
+const _q=new T.Quaternion(),_ax=new T.Vector3();
+function dropUpdate(dt){const d=FX.drop;if(!d)return;d.t+=dt;const it=d.it,hd=d.hd,p=hd.position,v=d.v,w=d.w,R=d.R;
+  if(d.phase===0){hd.position.x=d.x0+(Math.random()-.5)*.025;hd.position.z=d.z0+(Math.random()-.5)*.025;
+    if(d.t>.3){d.phase=1;v.set((Math.random()-.5)*1.2,.4,.5+Math.random()*.9);w.set((Math.random()-.5)*7,(Math.random()-.5)*4,(Math.random()-.5)*7)}return}
+  if(d.phase===1){
+    const hx=it.holder.position.x,hz=it.holder.position.z,xmin=-(HW-.45)-hx,xmax=(HW-.45)-hx,zmin=CORE+.45-hz,zmax=HW-.2-hz;
+    const n=Math.max(1,Math.ceil(dt/.011)),h=dt/n;
+    for(let k=0;k<n;k++){
+      v.y-=9.8*h;p.x+=v.x*h;p.y+=v.y*h;p.z+=v.z*h;
+      if(p.x<xmin){p.x=xmin;v.x=Math.abs(v.x)*.4}else if(p.x>xmax){p.x=xmax;v.x=-Math.abs(v.x)*.4}
+      if(p.z<zmin){p.z=zmin;v.z=Math.abs(v.z)*.4}else if(p.z>zmax){p.z=zmax;v.z=-Math.abs(v.z)*.4}
+      const g=Math.hypot(p.x,p.z)<.55?.12:-.04;let touch=false;
+      if(p.y-R<g){p.y=g+R;touch=true;if(v.y<-.7){window.__sfx&&window.__sfx('thud',Math.min(1,-v.y/5.5));v.y=-v.y*.45;v.x*=.88;v.z*=.88;w.multiplyScalar(.9)}else v.y=0}
+      if(touch&&v.y<.3){const wx=v.z/R,wz=-v.x/R,a=Math.min(1,10*h);w.x+=(wx-w.x)*a;w.z+=(wz-w.z)*a;w.y*=1-2*h;const f=1-.55*h;v.x*=f;v.z*=f}
+      const m=w.length();if(m>1e-4){_ax.copy(w).multiplyScalar(1/m);_q.setFromAxisAngle(_ax,m*h);hd.quaternion.premultiply(_q)}
+      if(touch&&Math.hypot(v.x,v.z)<.09&&Math.abs(v.y)<.05&&w.length()<.5){d.phase=2;break}
+    }
+    if(d.t>14)d.phase=2;return}
+  d.rest+=dt;if((d.rest>7&&!it.seen)||d.rest>60){it.headOff=false;d.saved.parent.add(d.hp);d.hp.position.copy(d.saved.pos);d.hp.rotation.copy(d.saved.rot);d.hp.scale.copy(d.saved.scale);it.holder.remove(hd);FX.drop=null}}
 function fxUpdate(dt,now){
   fxNow=now;
   // 鏡中異象
@@ -179,8 +204,11 @@ function fxUpdate(dt,now){
   FX.shake=0;
   if(FX.brownT>=0){FX.brownT+=dt;const b=FX.brownT,D=2.4;if(b<D){const base=.42+(Math.random()<.5?.35:0)*(b<1.6?1:0);dk=Math.min(dk,b<.2?1-b/.2*.58:base);FX.shake=1}else FX.brownT=-1}
   if(FX.eye)FX.shake=Math.max(FX.shake,.5);
+  // 頭掉下來
+  FX.nextDrop-=dt;if(FX.nextDrop<=0&&!FX.drop){const c=items.filter(i=>i.hp&&!i.headOff&&i.seen&&!(FX.eye&&FX.eye.it===i)&&!(FX.mirror&&FX.mirror.it===i)&&!(FX.vanish&&FX.vanish.it===i));if(c.length)startDrop(c[(Math.random()*c.length)|0]);FX.nextDrop=75+Math.random()*90}
+  dropUpdate(dt);
   FX.elapsed+=dt;  return dk}
-window.__fx=(n)=>{if(n==='ghost')startMirror('ghost');if(n==='turn')startMirror('turn');if(n==='dark')startDark();if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen);if(it){it.holder.visible=false;FX.vanish={it,t:0}}}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
+window.__fx=(n)=>{if(n==='ghost')startMirror('ghost');if(n==='turn')startMirror('turn');if(n==='dark')startDark();if(n==='drop'){const it=items.find(i=>i.hp&&i.seen&&!i.headOff);if(it&&!FX.drop)startDrop(it)}if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen);if(it){it.holder.visible=false;FX.vanish={it,t:0}}}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
   if(n==='tilt'){items.forEach(i=>{if(i.hp)i.stare=30})};if(FX.mirror)FX.mirror.until=1e9};
 window.__itemInfo=i=>{const it=items[i];const v=new T.Vector3();it.holder.getWorldPosition(v);return [v.x,v.y,v.z,it.face]};
 window.__fxInfo=()=>FX.mirror?{face:FX.mirror.it.face,gx:FX.ghost?FX.ghost.position.x:null,idx:items.indexOf(FX.mirror.it)}:null;
@@ -200,6 +228,7 @@ renderer.domElement.addEventListener('dblclick',e=>{if(e.button===0&&!pick(e)){f
 renderer.domElement.addEventListener('wheel',stopAuto,{passive:true});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const it=pick(e);
   if(it&&it!==focus){focus=it;flyTo(it)}else if(!it&&focus){focus=null;faceView(it?it.face:curFace)}});
+window.__dropInfo=()=>FX.drop?{ph:FX.drop.phase,t:+FX.drop.t.toFixed(2),p:FX.drop.hd.position.toArray().map(v=>+v.toFixed(2)),R:+FX.drop.R.toFixed(2)}:null;
 window.__tgt=()=>ctl.target.toArray();
 const wp=new T.Vector3();
 function flyTo(it){it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(wp.clone().addScaledVector(n,5.2).setY(wp.y+1.2),wp.clone().setY(wp.y+.95))}
@@ -224,9 +253,9 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
     const sv=seenInfo(it);it.seen=sv.seen;if(on)it.rec=true;
     it.hold=Math.max(0,(it.hold||0)-dt);
     if(!on&&Math.abs(it.speed)<.02&&it.hold<=0){const lp=it.holder.worldToLocal(cam.position.clone());const tg=Math.max(-1.15,Math.min(1.15,Math.atan2(lp.x,lp.z)));const d=((it.spin.rotation.y-tg+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;it.spin.rotation.y-=d*Math.min(1,dt*1.3);if(Math.abs(d)<.05)it.rec=false}
-    if(it.hp){if(sv.center)it.stare+=dt;else it.stare=Math.max(0,it.stare-dt*2);const k=Math.max(0,Math.min(1,(it.stare-7)/14));const tz=it.tiltDir*k*.8;it.hp.rotation.z+=(tz-it.hp.rotation.z)*Math.min(1,dt*1.5)}
+    if(it.hp&&!it.headOff){if(sv.center)it.stare+=dt;else it.stare=Math.max(0,it.stare-dt*2);const k=Math.max(0,Math.min(1,(it.stare-7)/14));const tz=it.tiltDir*k*.8;it.hp.rotation.z+=(tz-it.hp.rotation.z)*Math.min(1,dt*1.5)}
     {const lp=it.holder.worldToLocal(cam.position.clone()),pt=Math.atan2(lp.y-1.25,Math.hypot(lp.x,lp.z));
-      if(it.hp){const tg=-Math.max(-.6,Math.min(.6,pt*1.0));it.hp.rotation.x+=(tg-it.hp.rotation.x)*Math.min(1,dt*3)}
+      if(it.headOff){}else if(it.hp){const tg=-Math.max(-.6,Math.min(.6,pt*1.0));it.hp.rotation.x+=(tg-it.hp.rotation.x)*Math.min(1,dt*3)}
       else{const tg=-Math.max(-.14,Math.min(.14,pt*.35));it.spin.rotation.x+=(tg-it.spin.rotation.x)*Math.min(1,dt*3)}}
     it.ring.material.color.setHex(it.accent).multiplyScalar(on?1.5:.85)});
   const dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));
@@ -311,8 +340,13 @@ function ev(){
 window.__crackle=function(){if(!ctx||!on)return;const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=nb(.2);const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const g=ctx.createGain();g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);s.connect(hp);hp.connect(g);out(g,.25);s.start(t);s.stop(t+.2);
   hum.gain.cancelScheduledValues(t);hum.gain.setValueAtTime(.002,t);hum.gain.linearRampToValueAtTime(.016,t+.5)};
 // 事件音效：熄燈、燈亮、眼睛變黑、燈光抖動、銘牌變異
-window.__sfx=function(name){if(!ctx||!on)return;const t=ctx.currentTime+.02;
-  if(name==='dark'){ // 熄燈前的低頻上升
+window.__sfx=function(name,vv){if(!ctx||!on)return;const t=ctx.currentTime+.02;
+  if(name==='snap'){ // 頭鬆脫前的一聲乾裂聲
+    const s=ctx.createBufferSource();s.buffer=nb(.12);const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1400;const g=ctx.createGain();g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);s.connect(hp);hp.connect(g);out(g,.5);s.start(t);s.stop(t+.12)
+  }else if(name==='thud'){ // 頭落地彈跳，力道越大聲音越響越低
+    const v=Math.max(.15,Math.min(1,vv||.5));const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(190-90*v,t);o.frequency.exponentialRampToValueAtTime(70,t+.22);const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*v,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);out(g,.35+.4*v);o.start(t);o.stop(t+.4);
+    const s=ctx.createBufferSource();s.buffer=nb(.1);const lp=ctx.createBiquadFilter();lp.type='bandpass';lp.frequency.value=900;lp.Q.value=.8;const ng=ctx.createGain();ng.gain.setValueAtTime(.18*v,t);ng.gain.exponentialRampToValueAtTime(.001,t+.07);s.connect(lp);lp.connect(ng);out(ng,.3);s.start(t);s.stop(t+.1)
+  }else if(name==='dark'){ // 熄燈前的低頻上升
     const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(38,t);o.frequency.exponentialRampToValueAtTime(110,t+1.4);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(120,t);lp.frequency.exponentialRampToValueAtTime(900,t+1.4);
     const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+1.2);g.gain.linearRampToValueAtTime(0,t+1.6);o.connect(lp);lp.connect(g);out(g,.9);o.start(t);o.stop(t+1.7)
   }else if(name==='lights'){ // 燈重新亮起時一聲沉悶的重擊
