@@ -184,9 +184,9 @@ function flyTo(it){it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2,n=ne
 function go(p,t){tween={t:0,p0:cam.position.clone(),t0:ctl.target.clone(),p1:p.clone(),t1:t.clone()}}
 let curFace=0;
 function faceView(f){curFace=f;focus=null;const a=f*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(n.multiplyScalar(21).setY(PL+TH+1.6),new T.Vector3(0,PL+TH,0))}
-window.__face=f=>{stopAuto();faceView(f);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k==='f'+f))};
-window.__all=()=>{focus=null;ctl.autoRotate=true;go(new T.Vector3(19,11,27),new T.Vector3(0,PL+TH,0));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k==='all'))};
-document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;k==='all'?window.__all():window.__face(+k.slice(1))}));
+window.__face=f=>{stopAuto();faceView(f);0};
+window.__all=()=>{focus=null;ctl.autoRotate=true;go(new T.Vector3(19,11,27),new T.Vector3(0,PL+TH,0));0};
+
 window.__setView=(p,t)=>{cam.position.set(...p);ctl.target.set(...t);ctl.update()};
 window.__focus=i=>{const it=items[i];focus=it;it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2;cam.position.set(wp.x+Math.sin(a)*5.2,wp.y+1.2,wp.z+Math.cos(a)*5.2);ctl.target.set(wp.x,wp.y+.95,wp.z);ctl.update()};
 cam.position.set(19,11,27); ctl.target.set(0,PL+TH,0); ctl.update();
@@ -219,8 +219,8 @@ window.__items=items;window.__ready=true;
 
 ;(function(){
 let ctx=null,master,rev,send,dryBus,hum,started=false,on=true,ana;
-const btn=document.getElementById('snd'),lab=btn&&btn.querySelector('span');
-const setLab=()=>{if(lab)lab.textContent=!started?'聲音 關':on?'聲音 開':'聲音 關'};
+const btn=document.getElementById('snd');
+const setLab=()=>{if(btn){const o=started&&on;btn.classList.toggle('off',!o);btn.setAttribute('aria-label',o?'聲音開':'聲音關')}};
 function nb(sec){const n=ctx.sampleRate*sec,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
 function ir(sec){const n=ctx.sampleRate*sec,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp+=((Math.random()*2-1)-lp)*(.3*(1-t)+.035);d[i]=lp*Math.pow(1-t,2.4)*3.2}}return b}
 function out(node,wet){node.connect(dryBus);const w=ctx.createGain();w.gain.value=wet;node.connect(w);w.connect(send)}
