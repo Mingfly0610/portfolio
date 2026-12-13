@@ -3825,7 +3825,7 @@ draw(0);
   }
   document.addEventListener('click',e=>{
     if(PH.matches) return;
-    if(e.target.closest('.df,.win,.dock,.menubar,#launchpad,.egg-o,.egg-tip,.tr-ov')) return;
+    if(e.target.closest('.df,.win,.dock,.menubar,#launchpad,.egg-o,.egg-tip,.tr-ov,.mf-robot,.mf-robot-bubble')) return;
     if(!e.target.closest('body')) return;
     away?back():leave();
   });
