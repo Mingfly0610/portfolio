@@ -6,7 +6,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(wrap.clie
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.VSMShadowMap; wrap.appendChild(renderer.domElement);
 const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,16,78);
 const cam=new T.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,150);
-const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=false;
+const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
 ctl.minDistance=7; ctl.maxDistance=44; ctl.minPolarAngle=55*D; ctl.maxPolarAngle=92*D; ctl.autoRotate=true; ctl.autoRotateSpeed=.7;
 
 const std=(c,r=.6,m=0,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
@@ -178,10 +178,12 @@ function facing(){const x=cam.position.x-ctl.target.x,z=cam.position.z-ctl.targe
 const stopAuto=()=>{ctl.autoRotate=false;idleT=0};
 renderer.domElement.addEventListener('pointermove',e=>{hover=pick(e);renderer.domElement.style.cursor=hover?'pointer':'grab';
   if(hover){tip.textContent=hover.text;tip.style.opacity=1;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'}else tip.style.opacity=0});
-let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];stopAuto()});
+let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=e.button===0?[e.clientX,e.clientY]:null;stopAuto()});
+renderer.domElement.addEventListener('dblclick',e=>{if(e.button===0&&!pick(e)){focus=null;window.__all();ctl.autoRotate=false}});
 renderer.domElement.addEventListener('wheel',stopAuto,{passive:true});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const it=pick(e);
   if(it&&it!==focus){focus=it;flyTo(it)}else if(!it&&focus){focus=null;faceView(it?it.face:curFace)}});
+window.__tgt=()=>ctl.target.toArray();
 const wp=new T.Vector3();
 function flyTo(it){it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(wp.clone().addScaledVector(n,5.2).setY(wp.y+1.2),wp.clone().setY(wp.y+.95))}
 function go(p,t){tween={t:0,p0:cam.position.clone(),t0:ctl.target.clone(),p1:p.clone(),t1:t.clone()}}
@@ -215,7 +217,7 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
   panels.forEach(p=>{if(dk<.6)p.m.color.setHex(0x0b0b0a);else if(p.t>0){p.t-=dt;p.m.color.setHex(Math.random()<.5?0x8c8c80:0xfffff0)}else p.m.color.setHex(0xfffff0)});plights.forEach(p=>p.intensity=.45*dk);leds.forEach(l=>l.material.color.setHex(dk<.6?0x111111:0xfff6e0));sun.intensity=.6*dk;{const bc=.03+.97*dk;scene.background.setRGB(.969*bc,.965*bc,.925*bc);scene.fog.color.copy(scene.background)}
   sunA+=dt*.04;sun.position.set(Math.cos(sunA)*14,20+Math.sin(sunA*.7)*2.5,Math.sin(sunA)*14);
   dip=Math.max(0,dip-dt);hemi.intensity=.8*dk*(1-(dip>0?(Math.random()<.5?.22:.05):0));
-  if(!window.__pause){ctl.update();renderer.render(scene,cam)}}
+  if(!window.__pause){ctl.update();{const t=ctl.target,r=Math.hypot(t.x,t.z);if(r>12){const k=12/r;cam.position.x-=t.x*(1-k);cam.position.z-=t.z*(1-k);t.x*=k;t.z*=k}const ny=Math.max(0,Math.min(9,t.y));cam.position.y+=ny-t.y;t.y=ny}renderer.render(scene,cam)}}
 new IntersectionObserver(es=>{const v=es[0].isIntersecting;window.__pause=!v;if(window.__audioVis)window.__audioVis(v)}).observe(document.getElementById('stage'));
 loop(0);
 window.__items=items;window.__ready=true;
