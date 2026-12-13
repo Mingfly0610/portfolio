@@ -631,6 +631,19 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nm-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; border-radius: 3px 0 0 3px; }
 .nm-th { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 999px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); pointer-events: none; transition: width .18s, height .18s, margin-top .18s, background .18s, box-shadow .18s; }
 .nm-sl:hover .nm-th, .nm-sl.drag .nm-th { width: 30px; height: 20px; margin-top: -10px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(1.5px) var(--gl-fx); backdrop-filter: blur(1.5px) var(--gl-fx); box-shadow: var(--gl-edge), 0 8px 16px -6px rgba(0,0,0,.5); }
+/* 音樂控制列：視窗變窄時分階段收納（容器寬度，不是螢幕寬度） */
+@container (max-width: 560px) { .nm-bar .t2, .nm-bar .nm-sl.vol { display: none; } .nm-bar { width: calc(100% - 28px); } }
+@container (max-width: 420px) {
+  .nm-bar { flex-wrap: wrap; height: auto; border-radius: 30px; padding: 10px 14px 8px; gap: 2px 8px; align-content: center; }
+  .nm-bar .t1 { order: 1; } .nm-bar .t2 { order: 3; display: block; } .nm-bar .nm-sl.pg { order: 2; flex: 1 1 0; }
+  .nm-bar::after { content: ""; order: 4; flex: 0 0 100%; height: 0; }
+  .nm-bar [data-k=pv] { order: 5; } .nm-bar [data-k=pp] { order: 6; } .nm-bar [data-k=nx] { order: 7; }
+  .nm-bar [data-k=pv], .nm-bar [data-k=pp], .nm-bar [data-k=nx] { margin: 0 6px; }
+  .nm-bar { justify-content: center; }
+  .nm-bar [data-k=vb] { position: absolute; right: 14px; bottom: 8px; order: 8; }
+  .nm-body { padding-bottom: 128px; }
+  .nm-rec { width: min(38cqw, calc(100cqh - 232px)); }
+}
 /* --- 相機 --- */
 .win.is-na-cam .bar { background: var(--gl-tint) !important; -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge) !important; }
 .win.is-na-cam.lt .bar .ttl { color: #2a3350; text-shadow: none; }
@@ -1264,7 +1277,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       const h = document.createElement('div'); h.className = 'rz rz-' + d; el.appendChild(h);
       h.addEventListener('pointerdown', e => {
         if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); front(w);
-        const x0 = e.clientX, y0 = e.clientY, L = el.offsetLeft, T = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight, MW = 360, MH = 240;
+        const x0 = e.clientX, y0 = e.clientY, L = el.offsetLeft, T = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight, MW = 360, MH = w.minH || 240;
         el.classList.add('resizing'); document.body.classList.add('win-resizing'); document.body.style.cursor = getComputedStyle(h).cursor; h.setPointerCapture(e.pointerId); w.zoom = null;
         const mv = ev => {
           const dx = ev.clientX - x0, dy = ev.clientY - y0;
@@ -1324,6 +1337,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     if (!a.light && !a.dark) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
     const w = wins[id] = { id, el, min: false, zoom: null };
     if (a.na === 'cam') { w.ratio = 704 / 470; const k = Math.min(parseFloat(el.style.width) / 704, parseFloat(el.style.height) / 470); el.style.width = 704 * k + 'px'; el.style.height = 470 * k + 'px'; }   // 相機視窗比例固定
+    if (a.na === 'mus') w.minH = 360;   // 音樂：窄版控制列有兩層，高度不能太矮
     if (it) it.classList.add('run'); front(w); genie(el, id, false);
     if (!a.about) addResize(el, w);   // 「關於 MingFly OS」比照 macOS 的關於視窗，不能調整大小
     el.addEventListener('pointerdown', () => front(w));
