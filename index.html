@@ -1577,7 +1577,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const mv = it.querySelector('video'); if (mv) { const seek = () => { try { mv.currentTime = Math.min(1, (mv.duration || 2) / 2); } catch (e) {} }; mv.addEventListener('loadedmetadata', seek, { once: true }); }
   }
   // 「最近開啟」：不在 Dock 固定區的 App（相機、音樂…）與桌面開啟的作品圖片／影片，開啟後排在分隔線右邊，關掉後仍留著，點一下再開
-  const rcOpen = {}, RC_MAX = 4;
+  const rcOpen = {}, RC_MAX = 5;
   function rcAdd(id, w, reopen, isApp) {
     rcOpen[id] = reopen;
     let it = dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`);
