@@ -2410,7 +2410,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 /* 踩地雷桌布：格子底、深色「已翻開」區塊、1/2/3/4 數字、黑色旗子、藍色字（MINGFLY／PORTFOLIO）*/
 function drawMineWall(ctx, W, H, opt) {
   opt = opt || {};
-  const DK = !!opt.dark, PAL = DK ? { bg: '#181a21', rev: '#242732', word: '#1f222b', alt: '#1b1d25', g1: 'rgba(255,255,255,.05)', g2: 'rgba(0,0,0,.45)', flag: '#d6d8de', n: { 1: '#5fc058', 2: '#6b9bf0', 3: '#f2a064', 4: '#f2675e', 5: '#cf62ac', 6: '#4cc0c0' }, w: '#6b9bf0' } : { bg: '#ececef', rev: '#d6d6d9', word: '#f3f3f5', alt: '#e9e9ec', g1: 'rgba(255,255,255,.9)', g2: 'rgba(150,152,160,.16)', flag: '#26262b', n: { 1: '#3f9b3a', 2: '#4a7fd6', 3: '#ee8a4b', 4: '#e5483f', 5: '#b23a8a', 6: '#2a9d9d' }, w: '#4a7fd6' };
+  const DK = !!opt.dark, PAL = DK ? { bg: '#181a21', rev: '#242732', word: '#1f222b', alt: '#1b1d25', g1: 'rgba(255,255,255,.05)', g2: 'rgba(0,0,0,.45)', flag: '#d6d8de', n: { 1: '#6EA2FF', 2: '#4FC46D', 3: '#FF6B5E', 4: '#FFC83D', 5: '#C77DDB', 6: '#4cc0c0' }, w: '#6b9bf0', red: '#FF6B5E' } : { bg: '#ececef', rev: '#d6d6d9', word: '#f3f3f5', alt: '#e9e9ec', g1: 'rgba(255,255,255,.9)', g2: 'rgba(150,152,160,.16)', flag: '#26262b', n: { 1: '#4285F4', 2: '#34A853', 3: '#EA4335', 4: '#E8A600', 5: '#9B59B6', 6: '#1AA6A6' }, w: '#4a7fd6', red: '#EA4335' };
   const G = opt.G || (W < 768 ? 22 : 27);
   const cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1;
   const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + (s || 0) * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -2455,7 +2455,7 @@ function drawMineWall(ctx, W, H, opt) {
   ctx.stroke();
   const flag = (x, y, red) => { const cx = x + G / 2, cy = y + G / 2;
     if (red) { ctx.fillStyle = '#e53935'; ctx.fillRect(x + 1, y + 1, G - 1, G - 1); }
-    ctx.save(); ctx.fillStyle = ctx.strokeStyle = red ? (opt.redColor || '#fff') : PAL.flag; ctx.lineWidth = G * .07; opt.icon(ctx, { x: cx, y: cy }, G * (opt.iconScale || .62)); ctx.restore(); };
+    ctx.save(); ctx.fillStyle = ctx.strokeStyle = red ? (opt.redColor || '#fff') : PAL.flag; ctx.lineWidth = G * .07; opt.icon(ctx, { x: cx, y: cy }, G * (opt.iconScale || .62), red, PAL.red); ctx.restore(); };
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const x = c * G, y = r * G, k = I(c, r), w = word.get(c + ',' + r);
     if (!w && opt.quiet && opt.quiet.some(q => x + G > q.x0 && x < q.x1 && y + G > q.y0 && y < q.y1)) continue;   // 桌面檔案那一區：不畫數字和旗子，檔名才清楚
@@ -2467,7 +2467,11 @@ function drawMineWall(ctx, W, H, opt) {
 }
 
 // 踩地雷桌布用的三角旗（旗桿在右、旗面朝左，有底線）
-function mineFlagIcon(x, c, s) { const px = c.x + s * .12; x.beginPath(); x.moveTo(px - s * .02, c.y - s * .42); x.lineTo(px - s * .44, c.y - s * .2); x.lineTo(px - s * .02, c.y + s * .02); x.closePath(); x.fill(); x.fillRect(px - s * .05, c.y - s * .44, s * .08, s * .78); x.fillRect(px - s * .26, c.y + s * .3, s * .52, s * .09); }
+function mineFlagIcon(x, c, s, white, redCol) {   // 比照 App 圖標：深色旗桿與底座＋紅色旗面（旗桿在左）；紅格子裡的那面維持單色白
+  const px = c.x - s * .12, top = c.y - s * .44;
+  if (white) { x.beginPath(); x.moveTo(px, top); x.lineTo(px + s * .46, c.y - s * .2); x.lineTo(px, c.y + s * .02); x.closePath(); x.fill(); x.fillRect(px - s * .04, top, s * .08, s * .78); x.fillRect(px - s * .26, c.y + s * .3, s * .52, s * .09); return; }
+  x.fillRect(px - s * .04, top, s * .08, s * .78); x.fillRect(px - s * .26, c.y + s * .3, s * .52, s * .09);
+  x.fillStyle = redCol || '#EA4335'; x.beginPath(); x.moveTo(px, top); x.lineTo(px + s * .46, c.y - s * .2); x.lineTo(px, c.y + s * .02); x.closePath(); x.fill(); }
 
 // 桌布：沿用正式版首頁的 ASCII 背景（淡格線＋依波動變化的字元 " .-:;+=%"，參數與正式版相同）
 (function () {
