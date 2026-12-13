@@ -88,7 +88,7 @@
       const who = p.client && p.client !== '—' ? (p.client === '個人專案' ? '個人專案' : '客戶／單位：' + p.client) : '';
       const first = x.secs[0] ? x.secs[0].t : '';
       const sum = shorten(first, 150);
-      return '「' + t + '」是 ' + p.year + ' 年的' + cat + '作品。\n' + who + '；負責：' + (p.role || '設計') + '。\n' + sum;
+      return '「' + t + '」是 ' + p.year + ' 年的' + cat + '作品。\n' + (who ? who + '；' : '') + '負責：' + (p.role || '設計') + '。\n' + sum;
     }
     function shorten(s, n) {   // 在句號處收尾，不硬切
       s = String(s).replace(/\s+/g, ' ').trim(); if (s.length <= n) return s;
