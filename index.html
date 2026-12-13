@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <script>(function(){try{if(matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse)").matches)return;var s=JSON.parse(localStorage.getItem("mingfly-settings-v1")||"{}"),m=s.mode||"light",d=m==="dark";if(m==="auto"){if(s.autoM==="sys")d=matchMedia("(prefers-color-scheme:dark)").matches;else{var h=new Date().getHours();d=h>=18||h<6}}var r=document.documentElement;r.dataset.theme=d?"dark":"light";if(s.wall)r.dataset.wall=s.wall}catch(e){}})()</script>
-    <!-- 開場 3D（筆電／iPhone）：沿用正式版首頁的前導，螢幕裡換成 MingFly OS -->
+    <!-- 開場 3D（筆電／iPhone）：沿用正式版首頁的前導，螢幕裡換成 MingFly. OS -->
     <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
@@ -80,7 +80,7 @@
         })();
     </script>
 
-<title>MingFly. 作品集｜MingFly OS</title>
+<title>MingFly. 作品集｜MingFly. OS</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon.png">
@@ -89,14 +89,14 @@
 <!-- 社群分享：描述放一個看不見的字元，LINE、FB 就不會顯示灰色小字（和正式版相同做法） -->
 <meta name="description" content="&#8203;">
 <meta property="og:description" content="&#8203;">
-<meta property="og:title" content="MingFly. 作品集｜MingFly OS">
+<meta property="og:title" content="MingFly. 作品集｜MingFly. OS">
 <meta property="og:image" content="https://mingfly0610.github.io/portfolio/images/share-thumb.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mingfly0610.github.io/portfolio/os/">
 <meta property="og:type" content="website">
 <style>
-/* MingFly OS demo：分類當 App，點開後是正式版的索引清單 */
+/* MingFly. OS demo：分類當 App，點開後是正式版的索引清單 */
 @font-face { font-family: 'Syne'; font-weight: 400 800; src: url(fonts/Syne.ttf) format('truetype'); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -211,7 +211,7 @@ body.win-resizing iframe { pointer-events: none; }
 .win.is-dark .app-frame { background: #111; }
 .win.is-light .bar { background: rgba(246,246,246,.94); color: #111; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
 .app-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #FCFCFC; }
-/* 關於 MingFly OS（像「關於這台 Mac」的小視窗） */
+/* 關於 MingFly. OS（像「關於這台 Mac」的小視窗） */
 .win.is-about .tl i:nth-child(3) { background: #d6d6d6 !important; pointer-events: none; }
 .sysinfo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #111; padding: 10px 28px 26px; }
 .sysinfo img { width: 112px; height: 112px; filter: drop-shadow(0 8px 16px rgba(17,24,39,.16)); }
@@ -517,7 +517,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 }
 </style>
 <style>
-/* ===== 彩蛋（關於 MingFly OS 連點「版本」5 次，四個物件噴出來） ===== */
+/* ===== 彩蛋（關於 MingFly. OS 連點「版本」5 次，四個物件噴出來） ===== */
 #egg{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden}
 .egg-o{position:absolute;left:0;top:0;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform;transition:opacity .25s ease}
 .egg-o img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;transition:transform .25s ease}
@@ -535,7 +535,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 <div id="mf-whale"><canvas aria-hidden="true"></canvas></div>
 
 <!-- ===== 電腦 ===== -->
-<div class="menubar"><b data-open="mingfly" title="關於 MingFly OS">MingFly.</b><span class="app" id="mb-app"></span><span data-open="works">專案</span><span data-open="about">關於</span><span data-open="contact">聯絡</span><span class="r"><span id="mb-date"></span><span id="mb-time"></span></span></div>
+<div class="menubar"><b data-open="mingfly" title="關於 MingFly. OS">MingFly.</b><span class="app" id="mb-app"></span><span data-open="works">專案</span><span data-open="about">關於</span><span data-open="contact">聯絡</span><span class="r"><span id="mb-date"></span><span id="mb-time"></span></span></div>
 <div class="slogan">Crafting<em>delightful</em>digital<br>experiences.</div>
 <div id="desk-files"></div>
 <div class="dock lg" id="dock"></div>
@@ -714,6 +714,33 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
 .nx-card b { font-size: 22px; } .nx-card span { font-size: 13px; opacity: .8; }
 .nx-card button { all: unset; cursor: pointer; margin-top: 6px; padding: 8px 22px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--nx-ink); background: rgba(255,255,255,.4); box-shadow: var(--gl-edge-l), 0 6px 14px -6px rgba(0,0,0,.35); transition: transform .15s, background .2s; }
 .nx-card button:hover { background: rgba(255,255,255,.65); } .nx-card button:active { transform: scale(.94); }
+
+/* ---- 小銘（對話機器人）---- */
+.nb { --nb-bot: rgba(255,255,255,.72); --nb-ink2: #6b7180; --nb-usr: #4285F4; --nb-chip: rgba(255,255,255,.6); --nb-line: rgba(0,0,0,.07); position: absolute; inset: 0; display: flex; flex-direction: column; color: #232733; }
+html[data-theme=dark] .nb { --nb-bot: rgba(255,255,255,.1); --nb-ink2: #9aa1b3; --nb-usr: #4a86f0; --nb-chip: rgba(255,255,255,.1); --nb-line: rgba(255,255,255,.08); color: #eceef5; }
+.nb-head { display: flex; align-items: center; gap: 12px; padding: 10px 18px 8px; flex: none; }
+.nb-head img { width: 46px; height: 46px; }
+.nb-head b { font-size: 16px; display: block; line-height: 1.3; }
+.nb-head span { font-size: 12px; color: var(--nb-ink2); display: flex; align-items: center; gap: 6px; }
+.nb-head span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #34A853; }
+.nb-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 18px 10px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.nb-m { max-width: 84%; padding: 9px 13px; border-radius: 18px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; animation: nb-in .22s ease-out; }
+.nb-m.b { align-self: flex-start; background: var(--nb-bot); border-bottom-left-radius: 6px; box-shadow: var(--gl-edge); }
+.nb-m.u { align-self: flex-end; background: var(--nb-usr); color: #fff; border-bottom-right-radius: 6px; }
+.nb-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; white-space: normal; }
+.nb-chip { font: inherit; font-size: 12.5px; color: inherit; padding: 5px 11px; border: 0; border-radius: 99px; background: var(--nb-chip); box-shadow: var(--gl-edge); cursor: pointer; transition: transform .15s; }
+.nb-chip:hover { transform: translateY(-1px); }
+.nb-chip.app { color: var(--nb-usr); font-weight: 600; }
+.nb-typing { display: inline-flex; gap: 5px; padding: 13px 14px; }
+.nb-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--nb-ink2); animation: nb-dot 1s infinite; }
+.nb-typing i:nth-child(2) { animation-delay: .15s; } .nb-typing i:nth-child(3) { animation-delay: .3s; }
+.nb-inp { flex: none; margin: 4px 14px 14px; display: flex; gap: 8px; align-items: center; padding: 5px 5px 5px 16px; border-radius: 99px; background: var(--nb-chip); box-shadow: var(--gl-edge); }
+.nb-inp input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: inherit; }
+.nb-inp input::placeholder { color: var(--nb-ink2); }
+.nb-inp button { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: var(--nb-usr); display: grid; place-items: center; cursor: pointer; }
+.nb-inp button svg { width: 16px; height: 16px; }
+@keyframes nb-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes nb-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 </style>
 <script src="data/projects.js"></script>
 <script>
@@ -740,6 +767,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     music:    { name: '音樂',     icon: 'icons/music.svg',    na: 'mus',  dark: true, desktopOnly: true },
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true, desktopOnly: true },
     mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', own: true, glass: true, desktopOnly: true },
+    askming:  { name: '小銘',     icon: 'icons/askming.svg', na: 'bot', own: true, glass: true, desktopOnly: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   const cleanTitle = t => t.replace(/^\d{4}年\s*/, '').replace(/([　-鿿＀-￯」）)])\s+(?=[　-鿿＀-￯「（(])/g, '$1').trim();
@@ -960,8 +988,8 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
   }
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
-    host.insertAdjacentHTML('beforeend', `<div class="sysinfo"><img src="${APPS.mingfly.icon}" alt=""><h3>MingFly OS</h3><div class="ver">版本 2026</div>
-      <dl><dt>設計</dt><dd>MingFly</dd><dt>作品</dt><dd>${P.length} 件（活動視覺 ${n('event')}・動態設計 ${n('animation')}・程式設計 ${n('programming')}）</dd>
+    host.insertAdjacentHTML('beforeend', `<div class="sysinfo"><img src="${APPS.mingfly.icon}" alt=""><h3>MingFly. OS</h3><div class="ver">版本 2026</div>
+      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件（活動視覺 ${n('event')}・動態設計 ${n('animation')}・程式設計 ${n('programming')}）</dd>
       <dt>製作</dt><dd>運用 AI 協作完成</dd><dt>字體</dt><dd>Syne</dd></dl>
       <div class="cp">© 2026 MingFly. All rights reserved.</div></div>`);
     if (window.__egg) window.__egg(host);
@@ -970,7 +998,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
   const IMG = f => 'images/' + f;
   const DRESS = [
     { n: 'dress-1', tip: '我的眼鏡呢？', sx: .493, sy: .332, row: 1, side: 'l' },
-    { n: 'dress-2', tip: '幫 MingFly 換個造型！', sx: .496, sy: .324, row: 1, side: 'r' },
+    { n: 'dress-2', tip: '幫 MingFly. 換個造型！', sx: .496, sy: .324, row: 1, side: 'r' },
     { n: 'dress-pixel', tip: '像素級酷', sx: .493, sy: .332, row: 2, side: 'l' },
     { n: 'dress-visor', tip: '準備出發！', sx: .493, sy: .318, row: 2, side: 'r' },
   ];
@@ -1363,7 +1391,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
   function dockRect(id) { const it = dock.querySelector(`[data-app="${id}"]`); return it ? it.getBoundingClientRect() : null; }
   function genie(el, id, into) {   // 從 Dock 圖示放大出來／縮回去
     const r = dockRect(id), b = el.getBoundingClientRect();
-    if (!r) {   // 不在 Dock 上的（關於 MingFly OS）：原地淡入淡出
+    if (!r) {   // 不在 Dock 上的（關於 MingFly. OS）：原地淡入淡出
       if (into) { el.style.transform = 'scale(.94)'; el.style.opacity = '0'; }
       else { el.style.transition = 'none'; el.style.transform = 'scale(.94)'; el.style.opacity = '0'; el.offsetWidth; el.style.transition = ''; el.style.transform = ''; el.style.opacity = '1'; }
       return;
@@ -1377,7 +1405,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     const a = APPS[id], it = dock.querySelector(`[data-app="${id}"]`);
     if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; dockMinRemove(id); genie(w.el, id, false); } front(w); return; }
     if (it) { it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); }
-    const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470], mine: [400, 560] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
+    const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470], mine: [400, 560], bot: [440, 600] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
     const el = document.createElement('div'); el.className = 'win';
     el.style.left = ((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = ((a.about || a.resume || a.trash || a.settings || a.na) ? (innerHeight - H) / 2 - 40 : a.aboutMe ? 38 : 48 + cascade * 24) + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
     cascade = (cascade + 1) % 5;
@@ -1393,12 +1421,12 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     if (a.na === 'cam') { w.ratio = 704 / 470; const k = Math.min(parseFloat(el.style.width) / 704, parseFloat(el.style.height) / 470); el.style.width = 704 * k + 'px'; el.style.height = 470 * k + 'px'; }   // 相機視窗比例固定
     if (a.na === 'mus') w.minH = 360;   // 音樂：窄版控制列有兩層，高度不能太矮
     if (it) it.classList.add('run'); else rcAdd(id, w, () => openWin(id), true); front(w); genie(el, id, false);
-    if (!a.about) addResize(el, w);   // 「關於 MingFly OS」比照 macOS 的關於視窗，不能調整大小
+    if (!a.about) addResize(el, w);   // 「關於 MingFly. OS」比照 macOS 的關於視窗，不能調整大小
     el.addEventListener('pointerdown', () => front(w));
     el.querySelector('.tl').addEventListener('click', e => {
       const act = e.target.dataset.a; if (!act) return;
       if (act === 'close') { genie(el, id, true); setTimeout(() => { if (body.__dispose) body.__dispose(); el.remove(); }, 420); delete wins[id]; if (it) it.classList.remove('run'); else dockClosed(id); frontTop(); }
-      if (act === 'min') { w.min = true; if (!dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`)) dockMinAdd(id, w); genie(el, id, true); frontTop(); }   // 沒有 Dock 圖示的視窗（關於 MingFly OS）縮小後也放進 Dock
+      if (act === 'min') { w.min = true; if (!dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`)) dockMinAdd(id, w); genie(el, id, true); frontTop(); }   // 沒有 Dock 圖示的視窗（關於 MingFly. OS）縮小後也放進 Dock
       if (act === 'zoom' && !a.about) {
         if (w.zoom) { Object.assign(el.style, w.zoom); w.zoom = null; }
         else { w.zoom = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }; if (w.ratio) { const zw = Math.min(innerWidth - 16, (innerHeight - 130) * w.ratio); Object.assign(el.style, { left: ((innerWidth - zw) / 2) + 'px', top: '38px', width: zw + 'px', height: (zw / w.ratio) + 'px' }); } else Object.assign(el.style, { left: '8px', top: '38px', width: (innerWidth - 16) + 'px', height: (innerHeight - 130) + 'px' }); }
@@ -1754,7 +1782,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
   dock.addEventListener('mouseleave', () => { if (dd && dd.moved) return; mx = null; kick(); });
   // =================== 新 App：終端機、作品畫廊、音樂、相機（電腦版；放在「所有 App」） ===================
   const naLoad = src => new Promise((ok, no) => { if (document.querySelector(`script[data-na="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.dataset.na = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const buildNA = (k, body, win) => ({ term: naTerminal, gal: naGallery, mus: naMusic, cam: naCamera, mine: naMine })[k](body, win);
+  const buildNA = (k, body, win) => ({ term: naTerminal, gal: naGallery, mus: naMusic, cam: naCamera, mine: naMine, bot: naBot })[k](body, win);
 
   // ---------- 踩地雷（開啟後直接進入遊戲：初級／中級／高級、第一下必安全、右鍵插旗、點數字快速展開） ----------
   function naMine(body, win) {
@@ -1857,7 +1885,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     const out = h => { const d = document.createElement('div'); d.className = 'nt-l'; d.innerHTML = h; tb.insertBefore(d, row); };
     const CMD = {
       help: () => '<span class="y">可用指令</span>\n  <span class="g">about</span>     關於我\n  <span class="g">works</span>     作品列表（點作品名稱或輸入 open 編號）\n  <span class="g">open</span>      open 3　開啟第 3 件作品\n  <span class="g">skills</span>    技能\n  <span class="g">contact</span>   聯絡方式\n  <span class="g">ls</span>        列出目錄\n  <span class="g">whoami</span>    你是誰\n  <span class="g">clear</span>     清除畫面',
-      about: () => 'MingFly　設計與互動網頁創作者\n運用 AI 協作開發互動網頁，專注在品牌視覺與動態體驗。',
+      about: () => 'MingFly.　設計與互動網頁創作者\n運用 AI 協作開發互動網頁，專注在品牌視覺與動態體驗。',
       works: () => P.map((p, i) => `<span class="b">${String(i + 1).padStart(2, '0')}</span> <a data-w="${i}">${esc(cleanTitle(p.title))}</a>`).join('\n') || '<span class="d">（還沒有作品）</span>',
       skills: () => '<span class="g">▸</span> 視覺設計　<span class="g">▸</span> 動態影片　<span class="g">▸</span> 互動網頁（運用 AI 協作完成）',
       contact: () => '聯絡請使用「<a data-open-app="contact">聯絡</a>」App。',
@@ -1867,7 +1895,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     };
     const prompt = '<span class="g">visitor</span><span class="d">@</span><span class="b">mingfly</span> <span class="y">~</span> %';
     const row = document.createElement('div'); row.className = 'nt-in'; row.innerHTML = `<span>${prompt}</span><input spellcheck="false" autocomplete="off">`; tb.appendChild(row);
-    out('<span class="b">MingFly OS Terminal</span> <span class="d">v1.0 — 輸入 <span class="g">help</span> 看指令</span>\n');
+    out('<span class="b">MingFly. OS Terminal</span> <span class="d">v1.0 — 輸入 <span class="g">help</span> 看指令</span>\n');
     const inp = row.querySelector('input'); tb.addEventListener('click', e => { if (!window.getSelection().toString()) inp.focus(); });
     tb.addEventListener('click', e => { const a = e.target.closest('[data-w]'); if (a && P[+a.dataset.w]) openProject(P[+a.dataset.w]); });
     setTimeout(() => inp.focus(), 450);
@@ -2062,17 +2090,17 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     const root = document.createElement('div'); root.className = 'nc'; root.tabIndex = 0;
     root.innerHTML = `<div class="nc-scene"><canvas width="960" height="640"></canvas></div><div class="nc-flash"></div>
       <div class="nc-modes"><button class="on" data-m="photo">照片</button><button data-m="video">錄影</button></div>
-      <div class="nc-rect"><i></i><span>0:00</span><em class="nc-mic"></em></div><div class="nc-wmk">MingFly OS</div>
+      <div class="nc-rect"><i></i><span>0:00</span><em class="nc-mic"></em></div><div class="nc-wmk">MingFly. OS</div>
       <div class="nc-cbar"><div class="nc-fil"><button class="on" data-f="none">原色</button><button data-f="grayscale(1)">黑白</button><button data-f="ascii">ASCII</button></div><button class="nc-shut" aria-label="拍照"><i></i></button><div class="nc-thumbs"></div></div>
 `;
     body.appendChild(root); const $ = s => root.querySelector(s), cv = $('.nc-scene canvas'), cx = cv.getContext('2d'), W = cv.width, H = cv.height, th = $('.nc-thumbs'), sh = $('.nc-shut');
-    const CF = 'filter' in CanvasRenderingContext2D.prototype; if (document.fonts && document.fonts.load) document.fonts.load('800 26px Syne', 'MingFly OS');
+    const CF = 'filter' in CanvasRenderingContext2D.prototype; if (document.fonts && document.fonts.load) document.fonts.load('800 26px Syne', 'MingFly. OS');
     const rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
     let vid = null, stream = null, filt = 'none', mode = 'photo', rec = null, chunks = [], t0 = 0, tmr = null, la = 0, dead = false, last = null;
     const AC = 160, AR = 107;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ video: true }).then(s => { if (dead) { s.getTracks().forEach(t => t.stop()); return; } stream = s; vid = document.createElement('video'); vid.autoplay = true; vid.playsInline = true; vid.muted = true; vid.srcObject = s; if (vid.play) vid.play().catch(() => {}); }).catch(() => {});
     const cover = (c, w, h) => { const vw = vid.videoWidth, vh = vid.videoHeight, k = Math.max(w / vw, h / vh), dw = vw * k, dh = vh * k; c.save(); c.translate(w, 0); c.scale(-1, 1); c.drawImage(vid, (w - dw) / 2, (h - dh) / 2, dw, dh); c.restore(); };
-    function wm(c) { c.save(); c.font = '800 26px Syne,sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '-0.52px'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = filt === 'ascii' ? '#3557ff' : 'rgba(255,255,255,.92)'; c.fillText('MingFly OS', W - 28 > 0 ? c.canvas.width / (c.canvas.width / W) - 28 : W - 28, H - 26); c.restore(); }
+    function wm(c) { c.save(); c.font = '800 26px Syne,sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '-0.52px'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = filt === 'ascii' ? '#3557ff' : 'rgba(255,255,255,.92)'; c.fillText('MingFly. OS', W - 28 > 0 ? c.canvas.width / (c.canvas.width / W) - 28 : W - 28, H - 26); c.restore(); }
     // ASCII：白底藍字，越暗字越密；自動拉開明暗、邊緣加強；預覽用較小格數，拍照時改用 2 倍格數重畫
     const GR = ' .,:;-=+*#%@', INK = '#3557ff';
     const atlas = (gp, font) => { const c = document.createElement('canvas'); c.width = gp * GR.length; c.height = gp; const g = c.getContext('2d'); g.font = 'bold ' + font + 'px ui-monospace,Menlo,Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; for (let k = 1; k < GR.length; k++) g.fillText(GR[k], k * gp + gp / 2, gp / 2 + .5); return { cv: c, gp }; };
@@ -2145,6 +2173,47 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     seg($('.nc-modes'), pickMode); seg($('.nc-fil'), pickFil);
     th.onclick = e => { if (e.target.closest('.nc-tb') && last) openFile(last.f); };   // 和桌面雙擊開啟的是同一個視窗
     body.__dispose = () => { dead = true; if (mic) mic.getTracks().forEach(t => t.stop()); if (rec) { clearInterval(tmr); try { rec.onstop = null; rec.stop(); } catch (e) {} rec = null; } if (stream) stream.getTracks().forEach(t => t.stop()); };
+  }
+
+  // =================== 小銘：用關鍵字回答的作品集小助理（答案在 data/bot.js） ===================
+  function naBot(body) {
+    const wrap = document.createElement('div'); wrap.className = 'nb';
+    wrap.innerHTML = '<div class="nb-head"><img src="icons/askming.svg" alt=""><div><b>小銘</b><span>MingFly. 的作品集助理</span></div></div><div class="nb-msgs"></div><form class="nb-inp"><input placeholder="輸入問題或關鍵字…" autocomplete="off" spellcheck="false"><button type="submit" aria-label="送出"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>';
+    body.appendChild(wrap);
+    const msgs = wrap.querySelector('.nb-msgs'), form = wrap.querySelector('form'), inp = form.querySelector('input');
+    let D = null, busy = false;
+    const down = () => { msgs.scrollTop = msgs.scrollHeight; };
+    const add = (cls, text) => { const d = document.createElement('div'); d.className = 'nb-m ' + cls; if (text != null) d.textContent = text; msgs.appendChild(d); down(); return d; };
+    const chip = (cls, label, attr) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nb-chip ' + cls; b.textContent = label; b.setAttribute(attr[0], attr[1]); return b; };
+    const byId = id => D.qa.find(x => x.id === id);
+    const addChips = (d, ids, apps) => {
+      const c = document.createElement('div'); c.className = 'nb-chips';
+      (apps || []).forEach(([app, label]) => { if (APPS[app]) c.appendChild(chip('app', label, ['data-open-app', app])); });
+      (ids || []).forEach(id => { const q = byId(id); if (q) c.appendChild(chip('', q.q, ['data-q', id])); });
+      if (c.children.length) d.appendChild(c);
+    };
+    const norm = s => String(s).toLowerCase().replace(/[\s,.。，、！!？?~～…\-_'"「」()（）]/g, '');
+    const match = text => {
+      const n = norm(text); let best = null, bs = 0;
+      D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { k = norm(k); if (k && n.includes(k)) sc += k.length; }); if (sc > bs) { bs = sc; best = q; } });
+      return best;
+    };
+    const say = qa => {
+      busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
+      setTimeout(() => {
+        t.className = 'nb-m b'; t.textContent = qa ? qa.a : D.fallback;
+        addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null); down(); busy = false;
+      }, 380 + Math.random() * 260);
+    };
+    const ask = text => { text = text.trim(); if (!text || busy || !D) return; add('u', text); say(match(text)); };
+    form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); });
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('[data-q]'); if (!b || busy || !D) return;
+      const qa = byId(b.dataset.q); if (qa) { add('u', qa.q); say(qa); }
+    });
+    naLoad('data/bot.js').then(() => {
+      D = window.MF_BOT; const g = add('b', D.greet); addChips(g, D.chips); setTimeout(() => inp.focus(), 60);
+    }).catch(() => { add('b', '小銘暫時睡著了（問答資料載入失敗），請重新整理頁面再試一次。'); });
   }
 
   // Launchpad
@@ -3458,7 +3527,7 @@ draw(0);
 /* ===== 液態玻璃：共用質感（半透明漸層＋背景模糊提亮＋邊緣高光）===== */
 .menubar{background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(245,247,251,.42));-webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.05);backdrop-filter:blur(30px) saturate(1.9) brightness(1.05);box-shadow:0 1px 0 rgba(0,0,0,.06),inset 0 -1px 0 rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.5)}
 .menubar [data-open]:hover{background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 3px rgba(0,0,0,.08)}
-/* 小視窗：關於 MingFly OS、履歷、垃圾桶 */
+/* 小視窗：關於 MingFly. OS、履歷、垃圾桶 */
 .win.is-glass{border-radius:24px;background:linear-gradient(180deg,rgba(248,250,254,.6),rgba(232,236,245,.5));-webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.05);backdrop-filter:blur(30px) saturate(1.9) brightness(1.05);
   box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 0 .6px rgba(255,255,255,.5),0 28px 70px -12px rgba(0,0,0,.35),0 8px 20px -6px rgba(0,0,0,.15)}
 .win.is-glass .bar{background:transparent;color:#1d1d1f;box-shadow:0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.06)}
@@ -3871,7 +3940,7 @@ input[type=range]{accent-color:var(--acc);width:190px}
     </section>
     <section class="pane" id="p-about">
       <h2>關於</h2>
-      <div class="card"><div class="row"><div>MingFly OS<small>運用 AI 協作開發互動網頁</small></div><span style="color:var(--win-sub)">v1.0</span></div>
+      <div class="card"><div class="row"><div>MingFly. OS<small>運用 AI 協作開發互動網頁</small></div><span style="color:var(--win-sub)">v1.0</span></div>
       <div class="row"><div>重設全部設定<small>清除本機記住的外觀與桌面位置</small></div><button class="btn" id="btnAll">重設</button></div>
       <div class="row"><div>顯示效果<small id="gfx"></small></div></div></div>
     </section>
@@ -4030,7 +4099,7 @@ function makeSeg(seg,onChange){
   // 按鈕
   $('#btnTidy').onclick = () => M.tidy();
   $('#btnPos').onclick = () => M.resetDesk();
-  const HINTS = ['提示 1／3：「關於 MingFly OS」裡的版本號，好像不只是顯示用的⋯⋯', '提示 2／3：噴出來的東西，可以拖進垃圾桶', '提示 3／3：試著在垃圾桶上連點兩下']; let hi = 0;
+  const HINTS = ['提示 1／3：「關於 MingFly. OS」裡的版本號，好像不只是顯示用的⋯⋯', '提示 2／3：噴出來的東西，可以拖進垃圾桶', '提示 3／3：試著在垃圾桶上連點兩下']; let hi = 0;
   $('#btnHint').onclick = () => { M.toast(HINTS[hi], 3600); hi = (hi + 1) % HINTS.length; };
   $('#btnAll').onclick = () => M.resetAll();
   $('#gfx').textContent = CHROME ? '完整液態玻璃（含邊緣折射）' : '模糊玻璃（此瀏覽器不支援邊緣折射）';
@@ -4039,7 +4108,7 @@ function makeSeg(seg,onChange){
 };
 </script>
 <script id="mfs-core">
-/* ===== 設定（MingFly OS 系統設定）：狀態、記住設定、套用到整個桌面 ===== */
+/* ===== 設定（MingFly. OS 系統設定）：狀態、記住設定、套用到整個桌面 ===== */
 (function () {
   if (matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)').matches) { window.__mfStartWhale = startWhale; return; }   // 手機版的設定在 mfp-js；這裡只借出鯨魚桌布
   const KEY = 'mingfly-settings-v1', root = document.documentElement;
@@ -4480,7 +4549,7 @@ function makeSeg(seg,onChange){
       <div class="ps-sec">液態玻璃</div>
       <div class="ps-card"><div class="ps-row"><div>折射效果<small>邊緣的光學折射（僅 Chrome／Edge）</small></div><div class="sw" id="prf"></div></div></div>
       <div class="ps-sec">關於</div>
-      <div class="ps-card"><div class="ps-row"><span>系統</span><span class="ps-val">MingFly OS</span></div><div class="ps-row"><span>版本</span><span class="ps-val">2026</span></div></div>
+      <div class="ps-card"><div class="ps-row"><span>系統</span><span class="ps-val">MingFly. OS</span></div><div class="ps-row"><span>版本</span><span class="ps-val">2026</span></div></div>
     </div>`);
     const P = host.querySelector('.pset');
     const paint = () => { const dark = resolve() === 'dark';
