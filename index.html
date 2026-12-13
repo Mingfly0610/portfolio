@@ -680,8 +680,8 @@ html[data-theme=dark] .nt { --t-ink: #e6e8ee; --t-g: #6ee7a0; --t-b: #7db4ff; --
 /* --- 桌面上的使用者檔案（相機拍的）預覽視窗：下載鈕 --- */
 .win.is-file .bar .f-dl { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; padding: 4px 14px; border-radius: 99px; font: 600 12px -apple-system,"PingFang TC",sans-serif; color: #fff; text-decoration: none; background: var(--bt-b); text-shadow: 0 1px 2px rgba(10,40,130,.4); box-shadow: var(--gl-edge); }
 /* --- 踩地雷（液態玻璃；配色比照桌布與 App 圖標） --- */
-.nx { --nx-pole: #2B2F3A; --nx-ink: #1d1d1f; --n1: #4285F4; --n2: #34A853; --n3: #EA4335; --n4: #E8A600; --n5: #9B59B6; --n6: #1AA6A6; --n7: #2B2F3A; --n8: #7d8496; position: absolute; inset: 0; display: flex; flex-direction: column; outline: 0; -webkit-user-select: none; user-select: none; color: var(--nx-ink); }
-html[data-theme=dark] .nx { --nx-pole: #d6d8de; --nx-ink: #f2f3f5; --n1: #6EA2FF; --n2: #4FC46D; --n3: #FF6B5E; --n4: #FFC83D; --n5: #C77DDB; --n6: #4cc0c0; --n7: #e6e8ee; }
+.nx { --nx-face: #2B2F3A; --nx-feat: #fff; --nx-pole: #2B2F3A; --nx-ink: #1d1d1f; --n1: #4285F4; --n2: #34A853; --n3: #EA4335; --n4: #E8A600; --n5: #9B59B6; --n6: #1AA6A6; --n7: #2B2F3A; --n8: #7d8496; position: absolute; inset: 0; display: flex; flex-direction: column; outline: 0; -webkit-user-select: none; user-select: none; color: var(--nx-ink); }
+html[data-theme=dark] .nx { --nx-face: #fff; --nx-feat: #2B2F3A; --nx-pole: #d6d8de; --nx-ink: #f2f3f5; --n1: #6EA2FF; --n2: #4FC46D; --n3: #FF6B5E; --n4: #FFC83D; --n5: #C77DDB; --n6: #4cc0c0; --n7: #e6e8ee; }
 .nx-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; }
 .nx-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }
 .nx-seg button { display: block; width: auto; height: 30px; padding: 0 16px; text-align: center; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--nx-ink); opacity: .75; }
@@ -691,10 +691,11 @@ html[data-theme=dark] .nx-seg .ng-th:not(.lens) { background: rgba(255,255,255,.
 .nx-hud { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .nx-lcd { min-width: 56px; text-align: center; font: 700 19px/1 ui-monospace,"SF Mono",Menlo,monospace; color: #EA4335; border-radius: 14px; padding: 11px 10px 10px; letter-spacing: .08em; background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }
 html[data-theme=dark] .nx-lcd { color: #FF6B5E; }
-.nx-face svg { width: 26px; height: 26px; display: block; }
+.nx-face i { display: none; font-style: normal; } .nx-face[data-f=ok] .f-ok, .nx-face[data-f=oh] .f-oh, .nx-face[data-f=dead] .f-dead, .nx-face[data-f=win] .f-win { display: block; }
+.nx-face svg { width: 26px; height: 26px; display: block; pointer-events: none; }
 .nx-face { all: unset; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: rgba(255,255,255,.34); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 8px 18px -8px rgba(0,0,0,.35); transition: transform .15s, background .2s; }
 .nx-face:hover { background: rgba(255,255,255,.55); } .nx-face:active { transform: scale(.92); }
-.nx-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 14px; }
+.nx-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 14px; }
 .nx-bwrap { line-height: 0; box-shadow: 0 0 0 1px rgba(150,152,160,.3); }   /* 棋盤：和桌面踩地雷桌布同一種平面質感（不做玻璃） */
 .nx-board { display: grid; gap: 0; background: #ececef; } html[data-theme=dark] .nx-board { background: #181a21; }
 .nx-c { width: var(--c); height: var(--c); box-sizing: border-box; display: grid; place-items: center; cursor: pointer; background: #ececef; box-shadow: inset 1px 1px 0 rgba(255,255,255,.9), inset -1px -1px 0 rgba(150,152,160,.16); font: 600 calc(var(--c) * .56)/1 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif; }
@@ -705,7 +706,7 @@ html[data-theme=dark] .nx-c { background: #181a21; box-shadow: inset 1px 1px 0 r
 .nx-c i { font-style: normal; } .nx-c svg { width: 72%; height: 72%; display: block; }
 .nx-c.hit { background: #e53935 !important; } .nx-c.hit svg g { stroke: #fff; } .nx-c.hit svg circle:first-of-type { fill: #fff; } .nx-c.hit svg circle:last-of-type { fill: #e53935; }
 .nx-c.wrong { background: rgba(229,57,53,.3) !important; }
-.nx-ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(20,24,40,.18); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: inherit; } .nx-ov.on { display: flex; }
+.nx-ov { position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center; background: rgba(20,24,40,.18); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: inherit; } .nx-ov.on { display: flex; }
 .nx-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 34px; border-radius: 24px; background: rgba(255,255,255,.34); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 18px 44px -14px rgba(20,30,60,.45); color: var(--nx-ink); text-align: center; }
 html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
 .nx-card b { font-size: 22px; } .nx-card span { font-size: 13px; opacity: .8; }
@@ -1759,13 +1760,13 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     const NC = { 1: '#4285F4', 2: '#34A853', 3: '#EA4335', 4: '#E8A600', 5: '#9B59B6', 6: '#1AA6A6', 7: '#2B2F3A', 8: '#7d8496' };
     const FLAG = '<svg viewBox="0 0 24 24"><rect x="11" y="3" width="2.2" height="15" rx="1" fill="var(--nx-pole)"/><path d="M13 3 L20.5 6.4 L13 9.8 Z" fill="#EA4335"/><rect x="7" y="17.4" width="10" height="2.6" rx="1.3" fill="var(--nx-pole)"/></svg>';
     const MINE = '<svg viewBox="0 0 24 24"><g stroke="var(--nx-pole)" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g><circle cx="12" cy="12" r="6" fill="var(--nx-pole)"/><circle cx="10" cy="10" r="1.7" fill="#fff" fill-opacity=".85"/></svg>';
-    const FB = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2B2F3A"/><circle cx="12" cy="12" r="9.4" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>';
+    const FB = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--nx-face)"/><circle cx="12" cy="12" r="9.4" fill="none" stroke="var(--nx-feat)" stroke-opacity=".12" stroke-width="1"/>';
     const FACE = {
-      ok: FB + '<circle cx="8.6" cy="9.6" r="1.4" fill="#fff"/><circle cx="15.4" cy="9.6" r="1.4" fill="#fff"/><path d="M7.6 14c1 2.4 2.7 3.4 4.4 3.4s3.4-1 4.4-3.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
-      oh: FB + '<circle cx="8.6" cy="9.4" r="1.5" fill="#fff"/><circle cx="15.4" cy="9.4" r="1.5" fill="#fff"/><ellipse cx="12" cy="16" rx="2" ry="2.5" fill="#fff"/></svg>',
-      dead: FB + '<path d="M6.9 8l3.2 3.2M10.1 8L6.9 11.2M13.9 8l3.2 3.2M17.1 8l-3.2 3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M8 17c1.1-1.7 2.6-2.4 4-2.4s2.9.7 4 2.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
-      win: FB + '<rect x="4.6" y="7.8" width="6" height="4.2" rx="1.6" fill="#fff"/><rect x="13.4" y="7.8" width="6" height="4.2" rx="1.6" fill="#fff"/><path d="M10.6 9h2.8" stroke="#fff" stroke-width="1.5"/><path d="M8 14.6c1 2.3 2.6 3.2 4 3.2s3-.9 4-3.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>' };
-    body.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-seg ng-seg"><button data-l="e" class="on">初級</button><button data-l="m">中級</button><button data-l="h">高級</button></div><div class="nx-hud"><span class="nx-cnt nx-lcd" title="剩餘地雷數（總地雷數減掉已插的旗子）">010</span><button class="nx-face" title="重新開始（R）"></button><span class="nx-tm nx-lcd" title="已經過的秒數">000</span></div></div><div class="nx-wrap"><div class="nx-bwrap"><div class="nx-board"></div></div></div><div class="nx-ov"><div class="nx-card"><b></b><span></span><button>再玩一次</button></div></div></div>';
+      ok: FB + '<circle cx="8.6" cy="9.6" r="1.4" fill="var(--nx-feat)"/><circle cx="15.4" cy="9.6" r="1.4" fill="var(--nx-feat)"/><path d="M7.6 14c1 2.4 2.7 3.4 4.4 3.4s3.4-1 4.4-3.4" fill="none" stroke="var(--nx-feat)" stroke-width="1.7" stroke-linecap="round"/></svg>',
+      oh: FB + '<circle cx="8.6" cy="9.4" r="1.5" fill="var(--nx-feat)"/><circle cx="15.4" cy="9.4" r="1.5" fill="var(--nx-feat)"/><ellipse cx="12" cy="16" rx="2" ry="2.5" fill="var(--nx-feat)"/></svg>',
+      dead: FB + '<path d="M6.9 8l3.2 3.2M10.1 8L6.9 11.2M13.9 8l3.2 3.2M17.1 8l-3.2 3.2" stroke="var(--nx-feat)" stroke-width="1.6" stroke-linecap="round"/><path d="M8 17c1.1-1.7 2.6-2.4 4-2.4s2.9.7 4 2.4" fill="none" stroke="var(--nx-feat)" stroke-width="1.7" stroke-linecap="round"/></svg>',
+      win: FB + '<rect x="4.6" y="7.8" width="6" height="4.2" rx="1.6" fill="var(--nx-feat)"/><rect x="13.4" y="7.8" width="6" height="4.2" rx="1.6" fill="var(--nx-feat)"/><path d="M10.6 9h2.8" stroke="var(--nx-feat)" stroke-width="1.5"/><path d="M8 14.6c1 2.3 2.6 3.2 4 3.2s3-.9 4-3.2" fill="none" stroke="var(--nx-feat)" stroke-width="1.7" stroke-linecap="round"/></svg>' };
+    body.innerHTML = '<div class="nx"><div class="nx-top"><div class="nx-seg ng-seg"><button data-l="e" class="on">初級</button><button data-l="m">中級</button><button data-l="h">高級</button></div><div class="nx-hud"><span class="nx-cnt nx-lcd" title="剩餘地雷數（總地雷數減掉已插的旗子）">010</span><button class="nx-face" data-f="ok" title="重新開始（R）">' + Object.keys(FACE).map(k => '<i class="f-' + k + '">' + FACE[k] + '</i>').join('') + '</button><span class="nx-tm nx-lcd" title="已經過的秒數">000</span></div></div><div class="nx-wrap"><div class="nx-bwrap"><div class="nx-board"></div></div><div class="nx-ov"><div class="nx-card"><b></b><span></span><button>再玩一次</button></div></div></div></div>';
     const $ = s => body.querySelector(s), root = $('.nx'), bd = $('.nx-board'), wrap = $('.nx-wrap'), face = $('.nx-face'), cnt = $('.nx-cnt'), tm = $('.nx-tm'), ov = $('.nx-ov');
     const best = k => { try { return +localStorage.getItem('mf-mine-best-' + k) || 0; } catch (e) { return 0; } };
     let lv = 'e', C, R, M, cells, state, started, flags, opened, t0, tmr, cell = 30;
@@ -1784,7 +1785,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
       bd.style.gridTemplateColumns = `repeat(${C}, ${cell}px)`;
     }
     function build() {
-      const L = LV[lv]; C = L.c; R = L.r; M = L.m; started = false; state = 'play'; flags = 0; opened = 0; clearInterval(tmr); tm.textContent = '000'; face.innerHTML = FACE.ok; ov.classList.remove('on');
+      const L = LV[lv]; C = L.c; R = L.r; M = L.m; started = false; state = 'play'; flags = 0; opened = 0; clearInterval(tmr); tm.textContent = '000'; face.dataset.f = 'ok'; ov.classList.remove('on');
       cells = Array.from({ length: C * R }, () => ({ m: 0, n: 0, o: 0, f: 0 }));
       bd.innerHTML = cells.map((_, i) => `<div class="nx-c" data-i="${i}"></div>`).join(''); cnt.textContent = pad3(M);
       fit(false);
@@ -1808,7 +1809,7 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
       state = won ? 'won' : 'lost'; clearInterval(tmr); const sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
       cells.forEach((k, i) => { if (won) { if (k.m && !k.f) { k.f = 1; paint(i); } } else { if (k.m && !k.f && !k.o) { k.o = 1; paint(i); } if (!k.m && k.f) { el(i).classList.add('wrong'); } } });
       if (!won && hit != null) el(hit).classList.add('hit');
-      face.innerHTML = won ? FACE.win : FACE.dead; cnt.textContent = won ? '000' : cnt.textContent; tm.textContent = pad3(sec);
+      face.dataset.f = won ? 'win' : 'dead'; cnt.textContent = won ? '000' : cnt.textContent; tm.textContent = pad3(sec);
       let sub = '';
       if (won) { const b = best(lv); if (!b || sec < b) { try { localStorage.setItem('mf-mine-best-' + lv, sec); } catch (e) {} sub = b ? `新紀錄！用時 ${sec} 秒（原本 ${b} 秒）` : `用時 ${sec} 秒（第一次紀錄）`; } else sub = `用時 ${sec} 秒（最佳 ${b} 秒）`; }
       else sub = '踩到地雷了，再試一次吧';
@@ -1831,11 +1832,11 @@ html[data-theme=dark] .nx-card { background: rgba(60,64,82,.5); }
     bd.addEventListener('contextmenu', e => e.preventDefault());
     bd.addEventListener('pointerdown', e => {
       const c = e.target.closest('.nx-c'); if (!c) return; const i = +c.dataset.i; lpDone = false;
-      if (state === 'play' && !cells[i].o) face.innerHTML = FACE.oh;
+      if (state === 'play' && !cells[i].o) face.dataset.f = 'oh';
       if (e.button === 2) { flag(i); lpDone = true; return; }
       if (e.pointerType === 'touch') { clearTimeout(lp); lp = setTimeout(() => { lpDone = true; flag(i); navigator.vibrate && navigator.vibrate(12); }, 380); }
     });
-    const rel = () => { clearTimeout(lp); if (state === 'play') face.innerHTML = FACE.ok; };
+    const rel = () => { clearTimeout(lp); if (state === 'play' && face.dataset.f === 'oh') face.dataset.f = 'ok'; };
     addEventListener('pointerup', rel); addEventListener('pointercancel', rel);
     bd.addEventListener('click', e => { const c = e.target.closest('.nx-c'); if (!c || lpDone) { lpDone = false; return; } const i = +c.dataset.i; if (cells[i].o) chord(i); else reveal(i); });
     bd.addEventListener('dblclick', e => { const c = e.target.closest('.nx-c'); if (c) chord(+c.dataset.i); });
