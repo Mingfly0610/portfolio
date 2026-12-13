@@ -868,7 +868,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     code:    { name: '程式設計', icon: 'icons/code.svg',    cat: 'programming' },
     motion:  { name: '動態設計', icon: 'icons/motion.svg',  cat: 'animation' },
     visual:  { name: '活動視覺', icon: 'icons/visual.svg',  cat: 'event' },
-    play:    { name: '立即試玩', icon: 'icons/play.svg', play: true, light: true },
+    play:    { name: '立即試玩', icon: 'icons/play.svg', play: true, light: true, glass: true },
     mingfly: { name: 'MingFly.', icon: 'icons/mingfly.svg', about: true, light: true },
     about:   { name: '關於我',   icon: 'icons/about.svg', aboutMe: true, light: true },
     resume:  { name: '履歷',     icon: 'icons/resume.svg', resume: true, light: true },
@@ -880,6 +880,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true, desktopOnly: true },
     mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', own: true, glass: true, desktopOnly: true },
     askming:  { name: '小銘',     icon: 'icons/askming.svg?v=3', na: 'bot', own: true, glass: true, desktopOnly: true },
+    exhibit:  { name: '展覽廳',   icon: 'icons/exhibition.svg', frame: 'exhibition/index.html', own: true, desktopOnly: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   const cleanTitle = t => t.replace(/^\d{4}年\s*/, '').replace(/([　-鿿＀-￯」）)])\s+(?=[　-鿿＀-￯「（(])/g, '$1').trim();
@@ -1526,7 +1527,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${a.about ? '' : a.name}${a.cat ? `<small>${n} 個專案</small>` : ''}</div></div><div class="body"><canvas class="ascii"></canvas></div>`;
     document.body.appendChild(el);
     const body = el.querySelector('.body');
-    if (a.light) el.classList.add('is-light'); if (a.dark) el.classList.add('is-dark'); if (a.about) el.classList.add('is-about'); if (a.about || a.resume || a.trash || a.settings || a.glass) el.classList.add('is-glass'); if (a.settings) el.classList.add('is-settings'); if (a.na) el.classList.add('is-na', 'is-na-' + a.na);
+    if (a.frame === 'exhibition/index.html') el.classList.add('is-exh'); if (a.light) el.classList.add('is-light'); if (a.dark) el.classList.add('is-dark'); if (a.about) el.classList.add('is-about'); if (a.about || a.resume || a.trash || a.settings || a.glass) el.classList.add('is-glass'); if (a.settings) el.classList.add('is-settings'); if (a.na) el.classList.add('is-na', 'is-na-' + a.na);
     if (a.cat) buildIndex(a.cat, body, openProject); else if (a.about) buildAbout(body); else if (a.aboutMe) buildAboutMe(body); else if (a.contact) buildContact(body); else if (a.frame) buildFrame(a, body);
     else if (a.play) buildPlay(body, openTrial, openProject); else if (a.resume) buildResume(body); else if (a.trash) buildTrash(body); else if (a.settings && window.__buildSettings) window.__buildSettings(body); else if (a.na) buildNA(a.na, body, el);
     if (!a.light && !a.dark && !a.own) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
@@ -2555,7 +2556,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const mates = xable ? [...dock.children].filter(c => (c.classList.contains('it') && !c.classList.contains('trash-it') && !c.classList.contains('ph')) || c.classList.contains('min-sep')) : [...dock.children].filter(c => minIt ? c.classList.contains('min-it') : ((c.classList.contains('it') && !c.classList.contains('min-it') && !c.classList.contains('trash-it')) || (c.classList.contains('sep') && !c.classList.contains('min-sep') && !c.classList.contains('trash-sep') && !c.classList.contains('is-edge'))));
     const icons = mates.filter(c => c.classList.contains('it'));
     const mid = lmid;
-    const x = Math.max(mid(xable ? mates[0] : icons[0]), Math.min(mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
+    const trEl = dock.querySelector('.it.trash-it'), toTr = it.classList.contains('rc') && !wins[it.dataset.app] && trEl;   // 已關閉的「最近開啟」可以一路拖過分隔線，到垃圾桶上面
+    const x = Math.max(mid(xable ? mates[0] : icons[0]), Math.min(toTr ? Math.max(mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), mid(trEl)) : mid(xable ? mates[mates.length - 1] : icons[icons.length - 1]), e.clientX));   // 中心點不超出 Dock 的頭尾
     const slot = lmid(it);
     const kk = dkScale(dock);
     setTx(it, (x - slot) / kk);
@@ -4633,6 +4635,7 @@ function startWhale(el){
 .ios.pw-light .grid{color:#111}
 html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)!important;--g-rf:blur(0px)!important}
 
+.win.is-exh{background:#f7f6ec;border-radius:14px;overflow:hidden}.win.is-exh .bar{background:rgba(247,246,236,.96);color:#1d2233;box-shadow:0 1px 0 rgba(0,0,0,.06)}html[data-theme=dark] .win.is-exh .bar{background:rgba(247,246,236,.96);color:#1d2233}
 </style>
 <script id="mfp-js">
 /* ===== 手機版設定 App：外觀、桌布、液態玻璃、關於（只在手機載入）===== */
