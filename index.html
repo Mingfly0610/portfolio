@@ -1275,6 +1275,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
         const x0 = e.clientX, y0 = e.clientY, L = el.offsetLeft, T = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight, MW = 360, MH = w.minH || 240;
         el.classList.add('resizing'); document.body.classList.add('win-resizing'); document.body.style.cursor = getComputedStyle(h).cursor; h.setPointerCapture(e.pointerId); w.zoom = null;
         const mv = ev => {
+          if (!ev.buttons) { up(); return; }   // 滑鼠早就放開了卻沒收到放開事件 → 立刻結束，避免卡在縮放狀態
           const dx = ev.clientX - x0, dy = ev.clientY - y0;
           if (w.ratio) {   // 相機：只能等比縮放
             const r = w.ratio, hz = d.includes('e') || d.includes('w');
@@ -1289,11 +1290,13 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
           if (d.includes('w')) { const nw = Math.max(MW, Math.min(L + W - 4, W - dx)); el.style.width = nw + 'px'; el.style.left = (L + W - nw) + 'px'; }
           if (d.includes('n')) { const nh = Math.max(MH, Math.min(T + H - 30, H - dy)); el.style.height = nh + 'px'; el.style.top = (T + H - nh) + 'px'; }
         };
-        const up = () => { el.classList.remove('resizing'); document.body.classList.remove('win-resizing'); document.body.style.cursor = ''; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
-        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+        const up = () => { el.classList.remove('resizing'); document.body.classList.remove('win-resizing'); document.body.style.cursor = ''; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); h.removeEventListener('lostpointercapture', up); try { h.releasePointerCapture(e.pointerId); } catch (_) {} };
+        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); h.addEventListener('lostpointercapture', up);
       });
     });
   }
+  // 保險：若縮放／拖曳狀態因任何原因卡住（放開事件掉了），滑鼠一動就解除
+  addEventListener('pointermove', e => { if (!e.buttons && (document.body.classList.contains('win-resizing') || document.body.style.cursor)) { document.body.classList.remove('win-resizing'); document.body.style.cursor = ''; document.querySelectorAll('.win.resizing,.win.dragging').forEach(x => x.classList.remove('resizing', 'dragging')); } }, true);
   // 關閉或縮小後，最上層的視窗變成目前的視窗（選單列跟著換名字）
   function frontTop() {
     const live = Object.values(wins).filter(w => !w.min && w.el.isConnected).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0));
@@ -1350,9 +1353,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
-      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      const mv = ev => { if (!ev.buttons) { up(); return; } el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
+      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.removeEventListener('lostpointercapture', up); try { bar.releasePointerCapture(e.pointerId); } catch (_) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); bar.addEventListener('lostpointercapture', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
   }
@@ -1411,9 +1414,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl')) return;
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
-      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      const mv = ev => { if (!ev.buttons) { up(); return; } el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
+      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.removeEventListener('lostpointercapture', up); try { bar.releasePointerCapture(e.pointerId); } catch (_) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); bar.addEventListener('lostpointercapture', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
     return w;
@@ -1628,9 +1631,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     bar.addEventListener('pointerdown', e => {
       if (e.target.closest('.tl, .f-dl')) return;   // 紅黃綠燈與「下載」不是拖曳區（否則點擊會被拖曳吃掉，下載沒反應）
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
-      const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
-      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      const mv = ev => { if (!ev.buttons) { up(); return; } el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
+      const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); bar.removeEventListener('lostpointercapture', up); try { bar.releasePointerCapture(e.pointerId); } catch (_) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); bar.addEventListener('lostpointercapture', up);
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl, .f-dl')) el.querySelector('[data-a="zoom"]').click(); });
     if (f.url && f.vid) naFixDur(el.querySelector('video'));
