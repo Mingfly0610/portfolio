@@ -171,7 +171,10 @@ window.__setDark=t=>{FX.darkT=t;FX.darkSwap=true};
 /* ---------- 互動 ---------- */
 const ray=new T.Raycaster(), mouse=new T.Vector2(); let hover=null, focus=null, tween=null, idleT=0;
 function pick(e){const r=renderer.domElement.getBoundingClientRect();mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,cam);
-  const hits=ray.intersectObjects(items.map(i=>i.holder),true);if(!hits.length)return null;let o=hits[0].object;while(o&&!items.find(i=>i.holder===o))o=o.parent;return items.find(i=>i.holder===o)||null}
+  const af=facing();if(af<0)return null;
+  const hits=ray.intersectObjects(items.filter(i=>i.face===af).map(i=>i.holder),true);if(!hits.length)return null;let o=hits[0].object;while(o&&!items.find(i=>i.holder===o))o=o.parent;return items.find(i=>i.holder===o)||null}
+// 只有「正對」的那一面才會觸發懸浮／旋轉／點擊：鏡頭方位與該面法線夾角約 45° 內
+function facing(){const x=cam.position.x-ctl.target.x,z=cam.position.z-ctl.target.z,l=Math.hypot(x,z)||1;let b=-1,bd=.72;for(let f=0;f<4;f++){const a=f*Math.PI/2,d=(Math.sin(a)*x+Math.cos(a)*z)/l;if(d>bd){bd=d;b=f}}return b}
 const stopAuto=()=>{ctl.autoRotate=false;idleT=0};
 renderer.domElement.addEventListener('pointermove',e=>{hover=pick(e);renderer.domElement.style.cursor=hover?'pointer':'grab';
   if(hover){tip.textContent=hover.text;tip.style.opacity=1;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'}else tip.style.opacity=0});
@@ -197,6 +200,7 @@ let clk=0,dip=0,sunA=.9;
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
   if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>14)ctl.autoRotate=true}
+  if(hover&&hover.face!==facing()){hover=null;tip.style.opacity=0;renderer.domElement.style.cursor='grab'}
   items.forEach(it=>{const on=it===hover||it===focus;it.speed+=((on?1.4:0)-it.speed)*Math.min(1,dt*6);it.spin.rotation.y+=it.speed*dt*1.6;
     const sv=seenInfo(it);it.seen=sv.seen;if(on)it.rec=true;
     it.hold=Math.max(0,(it.hold||0)-dt);
