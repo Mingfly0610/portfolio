@@ -181,29 +181,32 @@ function dropUpdate(dt){const d=FX.drop;if(!d)return;d.t+=dt;const it=d.it,hd=d.
     }
     if(d.t>14)d.phase=2;return}
   d.rest+=dt;if(d.rest>7&&!it.seen){it.headOff=false;d.saved.parent.add(d.hp);d.hp.position.copy(d.saved.pos);d.hp.rotation.copy(d.saved.rot);d.hp.scale.copy(d.saved.scale);it.holder.remove(hd);FX.drop=null}}
-/* 消失的公仔偶爾（不是每次）會突然探出頭，貼近鏡頭盯著觀眾 */
-function startPeek(it,df){const hp=it.hp,obj=it.spin.children[0];if(!hp||!obj||!it.holder.parent)return false;
-  it.holder.updateMatrixWorld(true);hp.updateMatrixWorld(true);
-  const bb=new T.Box3().setFromObject(hp),ctr=it.spin.worldToLocal(bb.getCenter(new T.Vector3()));
-  const fig=obj.clone(true);fig.position.copy(obj.position).sub(ctr);   // 整個身體：原點放在頭的中心，身體往下垂
-  const pk=new T.Group();pk.add(fig);pk.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false}});scene.add(pk);
-  const eyes=Math.random()<.6&&faceMat(it),r=Math.random(),dir=df||(r<.4?'up':r<.7?'left':'right');
-  FX.peek={it,pk,t:0,dir,off:(Math.random()-.5)*.36,tilt:(Math.random()<.5?-1:1)*(.14+Math.random()*.2),eyes,eyeOn:false,lunged:false};
-  window.__sfx&&window.__sfx('peek',dir==='left'?-1:dir==='right'?1:(Math.random()<.5?-.35:.35));return true}
+/* 消失的公仔偶爾（不是每次）會突然從畫面邊緣探出頭（連身體一起），貼近鏡頭盯著觀眾：從下往上、或從左邊／右邊 */
+function startPeek(it){const hp=it.hp,body=it.spin.children[0];if(!hp||!body||!it.holder.parent)return false;
+  it.holder.updateMatrixWorld(true);hp.updateMatrixWorld(true);body.updateMatrixWorld(true);
+  const bb=new T.Box3().setFromObject(hp),ctr=bb.getCenter(new T.Vector3()),sp=it.spin;
+  const Mb=new T.Matrix4().copy(sp.matrixWorld).invert().multiply(body.matrixWorld);
+  const clone=body.clone(true);Mb.decompose(clone.position,clone.quaternion,clone.scale);
+  clone.position.sub(sp.worldToLocal(ctr.clone()));
+  const pk=new T.Group();pk.add(clone);pk.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false}});scene.add(pk);
+  const eyes=Math.random()<.6&&faceMat(it),r=Math.random(),mode=window.__peekMode||(r<.4?'bottom':r<.7?'left':'right'),side=mode==='left'?-1:mode==='right'?1:(Math.random()<.5?-1:1);
+  const roll=mode==='bottom'?side*(.12+Math.random()*.25):side*(1.05+Math.random()*.25);   // 左右探出時身體橫著從邊緣伸進來
+  FX.peek={it,pk,t:0,side,mode,roll,jit:(Math.random()-.5)*.16,eyes,eyeOn:false,out:false};
+  window.__sfx&&window.__sfx('peek',{side,mode});return true}
 const _pv=new T.Vector3(),_pr=new T.Vector3(),_pu=new T.Vector3();
 function peekUpdate(dt){const e=FX.peek;if(!e)return;e.t+=dt;const T_IN=.18,HOLD=4.4,T_OUT=.28,tot=T_IN+HOLD+T_OUT;
-  let k;if(e.t<T_IN){const u=e.t/T_IN;k=1-Math.pow(1-u,3)}else if(e.t<T_IN+HOLD)k=1;else k=Math.max(0,1-(e.t-T_IN-HOLD)/T_OUT);
+  let k;if(e.t<T_IN){const u=e.t/T_IN;k=1-Math.pow(1-u,4)}else if(e.t<T_IN+HOLD)k=1;else{k=Math.max(0,1-(e.t-T_IN-HOLD)/T_OUT);if(!e.out){e.out=true;window.__sfx&&window.__sfx('peekout',{side:e.side,mode:e.mode})}}
   const vh=2*Math.tan(cam.fov*Math.PI/360),hold=Math.min(1,Math.max(0,(e.t-T_IN)/HOLD));
-  let d=2.8-.5*hold;if(e.t>1.9&&e.t<2.5){const u=(e.t-1.9)/.6;d-=.5*Math.sin(Math.min(1,u*1.6)*Math.PI*.5)*(u<1?1:0)}   // 中途突然再靠近一下
-  cam.getWorldDirection(_pv);_pr.set(1,0,0).applyQuaternion(cam.quaternion);_pu.set(0,1,0).applyQuaternion(cam.quaternion);
-  const vw=vh*d*cam.aspect,vhd=vh*d,sway=Math.sin(e.t*1.6)*.015;let x,y,roll;
-  if(e.dir==='up'){x=e.off*vw;y=-vhd*.1-(1-k)*vhd*.95+sway;roll=e.tilt*(.4+.6*hold)}
-  else{const sd=e.dir==='left'?-1:1;x=sd*(vw*.5-vw*.2*k+(1-k)*vw*.35);y=e.off*vhd*.8+sway;roll=sd*(Math.PI/2)*.92+e.tilt*.6*(.4+.6*hold)}
-  e.pk.position.copy(cam.position).addScaledVector(_pv,d).addScaledVector(_pr,x).addScaledVector(_pu,y);
-  e.pk.quaternion.copy(cam.quaternion);e.pk.rotateZ(roll);
+  const lunge=e.t<T_IN?(1-k)*.7:0,d=2.5-.55*hold+lunge;cam.getWorldDirection(_pv);_pr.set(1,0,0).applyQuaternion(cam.quaternion);_pu.set(0,1,0).applyQuaternion(cam.quaternion);
+  const vhd=vh*d,vw=vhd*cam.aspect;
+  // 最終停留的位置（相機座標）與進出方向（沿著身體伸出去的方向）
+  let fx,fy,L;if(e.mode==='bottom'){fx=vw*(e.side*.16+e.jit);fy=-vhd*.1;L=vhd*.95}else{fx=e.side*vw*.27;fy=-vhd*(.02+Math.abs(e.jit));L=vw*.75}
+  const th=e.roll,tx=Math.sin(th),ty=-Math.cos(th);
+  const wob=Math.sin(e.t*1.9)*.01*hold;
+  const px=fx+(1-k)*tx*L+wob,py=fy+(1-k)*ty*L+wob;
+  e.pk.position.copy(cam.position).addScaledVector(_pv,d).addScaledVector(_pr,px).addScaledVector(_pu,py);
+  e.pk.quaternion.copy(cam.quaternion);e.pk.rotateZ(th*(.9+.1*hold));e.pk.rotateY(-e.side*.12*(1-hold*.6));
   if(e.eyes){const on=e.t>.9&&e.t<T_IN+HOLD-.2&&!(e.t>2.2&&e.t<2.3);if(on!==e.eyeOn){e.eyeOn=on;e.it.fm.map=on?FX.blackTex:e.it.fm.userData.orig}}
-  if(!e.lunged&&e.t>1.9){e.lunged=true;window.__sfx&&window.__sfx('lunge',e.dir==='left'?-1:e.dir==='right'?1:0)}
-  if(e.t>T_IN+HOLD&&!e.out){e.out=true;window.__sfx&&window.__sfx('swishOut',e.dir==='left'?-1:e.dir==='right'?1:0)}
   if(e.t>tot){if(e.eyes)e.it.fm.map=e.it.fm.userData.orig;scene.remove(e.pk);FX.peek=null}}
 function fxUpdate(dt,now){
   fxNow=now;
@@ -369,19 +372,18 @@ window.__crackle=function(){if(!ctx||!on)return;const t=ctx.currentTime,s=ctx.cr
   hum.gain.cancelScheduledValues(t);hum.gain.setValueAtTime(.002,t);hum.gain.linearRampToValueAtTime(.016,t+.5)};
 // 事件音效：熄燈、燈亮、眼睛變黑、燈光抖動、銘牌變異
 window.__sfx=function(name,vv){if(!ctx||!on)return;const t=ctx.currentTime+.02;
-  if(name==='peek'){ // 突然從邊緣竄出：快速的揮動聲＋布料摩擦＋靠近的悶響，接著緩慢呼吸
-    const pn=Math.max(-1,Math.min(1,vv||0));const PP=ctx.createStereoPanner?ctx.createStereoPanner():null;const hop=n=>{if(PP){PP.pan.value=pn;n.connect(PP);return PP}return n};
-    const s=ctx.createBufferSource();s.buffer=nb(.45);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(350,t);bp.frequency.exponentialRampToValueAtTime(2600,t+.17);bp.frequency.exponentialRampToValueAtTime(900,t+.4);
-    const ng=ctx.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.34,t+.1);ng.gain.exponentialRampToValueAtTime(.001,t+.42);s.connect(bp);bp.connect(ng);out(hop(ng),.35);s.start(t);s.stop(t+.45);
-    const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(96,t+.1);o.frequency.exponentialRampToValueAtTime(34,t+.7);const g=ctx.createGain();g.gain.setValueAtTime(0,t+.1);g.gain.linearRampToValueAtTime(.7,t+.115);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g);out(g,.6);o.start(t+.1);o.stop(t+1.1);
-    const c=ctx.createBufferSource();c.buffer=nb(.6);const hp2=ctx.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=3200;const cg=ctx.createGain();cg.gain.setValueAtTime(0,t+.05);cg.gain.linearRampToValueAtTime(.08,t+.12);cg.gain.exponentialRampToValueAtTime(.001,t+.55);c.connect(hp2);hp2.connect(cg);out(hop(cg),.3);c.start(t+.05);c.stop(t+.65);
-    const sting=ctx.createOscillator();sting.type='sawtooth';sting.frequency.setValueAtTime(311,t+.12);sting.frequency.linearRampToValueAtTime(293,t+2.4);const sf=ctx.createBiquadFilter();sf.type='lowpass';sf.frequency.value=520;const sg=ctx.createGain();sg.gain.setValueAtTime(0,t+.12);sg.gain.linearRampToValueAtTime(.05,t+.4);sg.gain.linearRampToValueAtTime(0,t+3);sting.connect(sf);sf.connect(sg);out(sg,.9);sting.start(t+.12);sting.stop(t+3.1);
-    for(let k=0;k<3;k++){const tt=t+.9+k*1.35;const b=ctx.createBufferSource();b.buffer=nb(1.2);const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=1.3;const bg=ctx.createGain();bg.gain.setValueAtTime(0,tt);bg.gain.linearRampToValueAtTime(.075,tt+.45);bg.gain.linearRampToValueAtTime(0,tt+1.1);b.connect(f);f.connect(bg);out(hop(bg),.5);b.start(tt);b.stop(tt+1.2)}
-  }else if(name==='lunge'){ // 中途再貼近一下
-    const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(30,t+.5);const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);out(g,.5);o.start(t);o.stop(t+.8);
-    const s=ctx.createBufferSource();s.buffer=nb(.3);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=.8;const ng=ctx.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.12,t+.08);ng.gain.exponentialRampToValueAtTime(.001,t+.28);s.connect(bp);bp.connect(ng);out(ng,.3);s.start(t);s.stop(t+.3)
-  }else if(name==='swishOut'){ // 縮回去
-    const s=ctx.createBufferSource();s.buffer=nb(.4);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(2200,t);bp.frequency.exponentialRampToValueAtTime(320,t+.3);const ng=ctx.createGain();ng.gain.setValueAtTime(.22,t);ng.gain.exponentialRampToValueAtTime(.001,t+.34);s.connect(bp);bp.connect(ng);out(ng,.4);s.start(t);s.stop(t+.4)
+  if(name==='peek'||name==='peekout'){ // 從邊緣衝進來／縮回去：由外往內（或反向）的氣流、衣料摩擦、落點的悶響，之後是呼吸
+    const side=(vv&&vv.side)||0,mode=(vv&&vv.mode)||'bottom',inn=name==='peek',pn=mode==='bottom'?side*.25:side*.9;
+    const s=ctx.createBufferSource();s.buffer=nb(.6);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;
+    bp.frequency.setValueAtTime(inn?350:1900,t);bp.frequency.exponentialRampToValueAtTime(inn?2000:300,t+(inn?.22:.26));
+    const ng=ctx.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(inn?.28:.2,t+(inn?.12:.05));ng.gain.linearRampToValueAtTime(0,t+.38);
+    const P=pan(inn?pn:0);if(P&&inn){P.pan.setValueAtTime(pn,t);P.pan.linearRampToValueAtTime(pn*.15,t+.2)}else if(P){P.pan.setValueAtTime(0,t);P.pan.linearRampToValueAtTime(pn,t+.26)}
+    s.connect(bp);bp.connect(ng);let nd=ng;if(P){ng.connect(P);nd=P}out(nd,.35);s.start(t);s.stop(t+.6);
+    if(inn){const t2=t+.17; // 到位的重擊
+      const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(92,t2);o.frequency.exponentialRampToValueAtTime(34,t2+.5);const g=ctx.createGain();g.gain.setValueAtTime(0,t2);g.gain.linearRampToValueAtTime(.7,t2+.012);g.gain.exponentialRampToValueAtTime(.001,t2+.9);o.connect(g);out(g,.55);o.start(t2);o.stop(t2+1);
+      const c=ctx.createBufferSource();c.buffer=nb(.2);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;const cg=ctx.createGain();cg.gain.setValueAtTime(.22,t2);cg.gain.exponentialRampToValueAtTime(.001,t2+.15);c.connect(lp);lp.connect(cg);out(cg,.3);c.start(t2);c.stop(t2+.2);
+      const so=ctx.createOscillator();so.type='sawtooth';so.frequency.setValueAtTime(311,t2);so.frequency.linearRampToValueAtTime(294,t2+1.4);const sf=ctx.createBiquadFilter();sf.type='lowpass';sf.frequency.value=900;const sg=ctx.createGain();sg.gain.setValueAtTime(0,t2);sg.gain.linearRampToValueAtTime(.045,t2+.05);sg.gain.linearRampToValueAtTime(0,t2+1.5);so.connect(sf);sf.connect(sg);out(sg,.7);so.start(t2);so.stop(t2+1.6);
+      for(let k=0;k<2;k++){const tt=t2+.9+k*1.7;const b=ctx.createBufferSource();b.buffer=nb(1.4);const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=1.2;const bg=ctx.createGain();bg.gain.setValueAtTime(0,tt);bg.gain.linearRampToValueAtTime(.07,tt+.5);bg.gain.linearRampToValueAtTime(0,tt+1.3);b.connect(f);f.connect(bg);out(bg,.5);b.start(tt);b.stop(tt+1.4)}}
   }else if(name==='snap'){ // 頭鬆脫前的一聲乾裂聲
     const s=ctx.createBufferSource();s.buffer=nb(.12);const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1400;const g=ctx.createGain();g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);s.connect(hp);hp.connect(g);out(g,.5);s.start(t);s.stop(t+.12)
   }else if(name==='thud'){ // 頭落地彈跳，力道越大聲音越響越低
