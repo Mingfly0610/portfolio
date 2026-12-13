@@ -157,6 +157,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
 .dock .tip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(110,110,110,.62); border-bottom: 0; }
 .dock .it:hover .tip { opacity: 1; }
 .dock .it.trash-it.drop-hot img { transform: scale(1.28) translateY(-6px); filter: drop-shadow(0 0 10px rgba(59,130,246,.65)); transition: transform .18s cubic-bezier(.3,1.4,.5,1), filter .18s; }
+.dock .it.to-trash > img { opacity: .6; transform: scale(.82); transition: transform .15s, opacity .15s; }
 .dock .it.min-it.rc-app img { object-fit: contain; border-radius: 0; background: none; box-shadow: none; }
 .dock .it.min-it img { object-fit: cover; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.18); }
 .dock .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(0,0,0,.16); } .dock .sep.is-edge { display: none; }
@@ -1561,7 +1562,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const mv = it.querySelector('video'); if (mv) { const seek = () => { try { mv.currentTime = Math.min(1, (mv.duration || 2) / 2); } catch (e) {} }; mv.addEventListener('loadedmetadata', seek, { once: true }); }
   }
   // 「最近開啟」：不在 Dock 固定區的 App（相機、音樂…）與桌面開啟的作品圖片／影片，開啟後排在分隔線右邊，關掉後仍留著，點一下再開
-  const rcOpen = {}, RC_MAX = 6;
+  const rcOpen = {}, RC_MAX = 4;
   function rcAdd(id, w, reopen, isApp) {
     rcOpen[id] = reopen;
     let it = dock.querySelector(`.it[data-app="${CSS.escape(id)}"]`);
@@ -2548,12 +2549,25 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     if (next && x >= mid(next) - 1) flip(mates, () => next.after(it));
     else if (prev && x <= mid(prev) + 1) flip(mates, () => prev.before(it));
     if (dd.moved) setTx(it, (x - lmid(it)) / kk);
+    {   // 「最近開啟」的項目（已關閉的）拖到垃圾桶上：垃圾桶發亮，放開就從 Dock 移除
+      const tr = dock.querySelector('.it.trash-it'), q = tr && tr.getBoundingClientRect();
+      dd.trash = !!(q && it.classList.contains('rc') && !wins[it.dataset.app] && e.clientX > q.left - 16 && e.clientX < q.right + 16 && e.clientY > q.top - 40 && e.clientY < q.bottom + 40);
+      trashGlow(dd.trash); it.classList.toggle('to-trash', dd.trash);
+    }
     mx = e.clientX; kick();
   });
+  function rcRemove(it) {
+    const id = it.dataset.app, tr = dock.querySelector('.it.trash-it').getBoundingClientRect(), b = it.getBoundingClientRect(), kk = dkScale(dock);
+    it.style.pointerEvents = 'none'; it.style.transition = 'transform .32s cubic-bezier(.5,0,.75,.35), opacity .32s ease-in';
+    it.style.transform = `translate3d(${(tr.left + tr.width / 2 - (b.left + b.width / 2)) / kk}px, ${(tr.top + tr.height / 2 - (b.top + b.height / 2)) / kk}px, 0) scale(.12)`; it.style.opacity = '0';
+    if (window.__rbClap) window.__rbClap();
+    setTimeout(() => { it.remove(); delete rcOpen[id]; if (!dock.querySelector('.it.min-it')) { const sp = dock.querySelector('.sep.min-sep'); if (sp) sp.remove(); } savePins(); tidySep(); mx = null; kick(); }, 340);
+  }
   function dragEnd(e) {
     if (!dd || (e && e.pointerId !== dd.pid)) return;
     const it = dd.it;
-    if (dd.moved) {
+    if (dd.moved && dd.trash) { rcRemove(it); }
+    else if (dd.moved) {
       const ms = dock.querySelector('.sep.min-sep'), id = it.dataset.app;
       if (ms && it.dataset.app !== 'apps' && (!it.classList.contains('min-it') || it.classList.contains('rc-app'))) {
         const right = !!(it.compareDocumentPosition(ms) & Node.DOCUMENT_POSITION_PRECEDING), wasRc = it.classList.contains('min-it');
@@ -2563,7 +2577,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (!dock.querySelector('.it.min-it')) { const sp = dock.querySelector('.sep.min-sep'); if (sp) sp.remove(); }
       savePins();
     }
-    if (dd.moved) { eatClick = true; it.classList.remove('is-dragging'); it.classList.add('slide'); setTx(it, 0); document.body.classList.remove('dock-dragging'); tidySep(); setTimeout(() => { eatClick = false; }, 0); }
+    if (dd.moved) { eatClick = true; trashGlow(false); it.classList.remove('to-trash'); if (!dd.trash) { it.classList.remove('is-dragging'); it.classList.add('slide'); setTx(it, 0); } document.body.classList.remove('dock-dragging'); tidySep(); setTimeout(() => { eatClick = false; }, 0); }
     dd = null;
     if (!dock.matches(':hover')) { mx = null; kick(); }
   }
