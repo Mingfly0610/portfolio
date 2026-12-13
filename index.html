@@ -156,6 +156,7 @@ html.mf-phone, html.mf-phone body { background: #03050c; }   /* 手機開場：�
   opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 .dock .tip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(110,110,110,.62); border-bottom: 0; }
 .dock .it:hover .tip { opacity: 1; }
+.dock .it.trash-it.drop-hot img { transform: scale(1.28) translateY(-6px); filter: drop-shadow(0 0 10px rgba(59,130,246,.65)); transition: transform .18s cubic-bezier(.3,1.4,.5,1), filter .18s; }
 .dock .it.min-it.rc-app img { object-fit: contain; border-radius: 0; background: none; box-shadow: none; }
 .dock .it.min-it img { object-fit: cover; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 3px 8px rgba(0,0,0,.18); }
 .dock .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(0,0,0,.16); } .dock .sep.is-edge { display: none; }
@@ -1495,11 +1496,16 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
   // =================== 垃圾桶：桌面檔案與彩蛋物件都能拖進來，開視窗可以看、放回或清空 ===================
   const TRASH = window.__TRASH = [];
   const trashImg = () => dock.querySelector('[data-app="trash"] img');
-  const trashHit = (x, y) => { const t = trashImg(); if (!t) return null; const it = t.closest('[data-app]') || t, a = t.getBoundingClientRect(), b = it.getBoundingClientRect(), d = dock.getBoundingClientRect(), p = 26;
-    /* 圖示放大／位移中也要穩定：取圖示與 Dock 項目的聯集，並把命中區往上、往左右放寬（含 Dock 整條高度） */
-    const l = Math.min(a.left, b.left) - p, r = Math.max(a.right, b.right) + p, tp = Math.min(a.top, b.top, d.top) - p, bt = Math.max(a.bottom, b.bottom, d.bottom) + p;
-    return (x > l && x < r && y > tp && y < bt) ? a : null; };
-  const trashGlow = on => { const t = trashImg(); if (t) t.classList.toggle('egg-over', on); };
+  // 丟垃圾桶的判定：游標進到垃圾桶附近（範圍放寬），或「被拖的圖示本體」壓到垃圾桶上面，兩者任一成立就算
+  const trashHit = (x, y, rects) => { const t = trashImg(); if (!t) return null; const it = t.closest('[data-app]') || t, a = t.getBoundingClientRect(), b = it.getBoundingClientRect(), d = dock.getBoundingClientRect();
+    const l = Math.min(a.left, b.left), r = Math.max(a.right, b.right), tp = Math.min(a.top, b.top), bt = Math.max(a.bottom, b.bottom);
+    /* 游標：往左右放寬 46px、往上放寬 70px（含 Dock 整條高度）；圖示放大／位移中也穩定 */
+    if (x > l - 46 && x < r + 46 && y > Math.min(tp, d.top) - 70 && y < Math.max(bt, d.bottom) + 40) return a;
+    /* 被拖的圖示：只要有一角壓到垃圾桶（含周圍 10px）就算 */
+    if (rects && rects.some(q => q.right > l - 10 && q.left < r + 10 && q.bottom > tp - 10 && q.top < bt + 10)) return a;
+    return null; };
+  const trashGlow = on => { const t = trashImg(); if (t) { t.classList.toggle('egg-over', on); const it = t.closest('.it'); if (it) it.classList.toggle('drop-hot', on); } };
+  const dragRects = group => group.map(q => (q.g.el.querySelector('.df-th') || q.g.el).getBoundingClientRect());
   function trashRefresh() { const w = wins.trash; if (w) buildTrash(w.el.querySelector('.body')); }
   window.__trashChanged = trashRefresh;
   function trashFile(f, r) {
@@ -1562,11 +1568,11 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
         moved = true;
         const dyc = Math.max(dy, 32 - Math.min(...group.map(q => q.oy)));   // 整批不能拖進選單列
         group.forEach(q => { q.g.el.classList.add('is-drag'); q.g.el.style.left = (q.ox + dx) + 'px'; q.g.el.style.top = (q.oy + dyc) + 'px'; });
-        trashGlow(!!trashHit(ev.clientX, ev.clientY));
+        trashGlow(!!trashHit(ev.clientX, ev.clientY, dragRects(group)));
       };
       const up = ev => {
         el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); group.forEach(q => q.g.el.classList.remove('is-drag')); trashGlow(false);
-        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(ev.clientX, ev.clientY); if (tr) group.forEach(q => trashFile(q.g, tr)); }
+        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(ev.clientX, ev.clientY, dragRects(group)); if (tr) group.forEach(q => trashFile(q.g, tr)); }
         else if (selSet.size > 1) select(f);   // 沒拖動、只是點一下：和 macOS 一樣變成只選這一個
       };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
@@ -3134,7 +3140,7 @@ draw(0);
     const overTrash=o=>{ const t=trashEl(); if(!t) return null; const r=t.getBoundingClientRect(), it=t.closest('[data-app]')||t, ir=it.getBoundingClientRect(), dk=document.querySelector('.dock').getBoundingClientRect(), pad=26,
       L=Math.min(r.left,ir.left)-pad, Rr=Math.max(r.right,ir.right)+pad, T=Math.min(r.top,ir.top,dk.top)-pad-30, B=Math.max(r.bottom,ir.bottom,dk.bottom)+pad, cx=o.x+S/2, cy=o.y+S/2, bx=o.x+S/2, by=o.y+S;
       /* 物件中心、物件底緣中點、游標任一個進入（放寬後的）垃圾桶範圍就算丟進去；Dock 放大／位移中也穩定 */
-      const inb=(x,y)=>x>L&&x<Rr&&y>T&&y<B; return (inb(cx,cy)||inb(bx,by)||(o.px!=null&&inb(o.px,o.py)))?r:null; };
+      const inb=(x,y)=>x>L&&x<Rr&&y>T&&y<B; const hit=o.x+S>L+pad*.5&&o.x<Rr-pad*.5&&o.y+S>T+pad&&o.y<B; return (hit||inb(cx,cy)||inb(bx,by)||(o.px!=null&&inb(o.px,o.py)))?r:null; };
     const glow=on=>{ const t=trashEl(); if(t) t.classList.toggle('egg-over',on); };
     function sink(o,r){ if(o.dead) return; o.dead=true; glow(false); o.drag=false; if(window.__TRASH){ window.__TRASH.push({kind:'egg',src:o.src}); window.__trashChanged&&window.__trashChanged(); } const tx=r.left+r.width/2-S/2, ty=r.top+r.height/2-S/2;
       o.el.style.transition='transform .34s cubic-bezier(.5,0,.75,.35),opacity .34s ease-in'; o.el.style.transform='translate('+tx+'px,'+ty+'px) scale(.08) rotate('+(o.rot+120)+'deg)'; o.el.style.opacity='0'; setTimeout(()=>gone(o),360); }
