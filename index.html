@@ -631,6 +631,19 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nm-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; border-radius: 3px 0 0 3px; }
 .nm-th { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 999px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); pointer-events: none; transition: width .18s, height .18s, margin-top .18s, background .18s, box-shadow .18s; }
 .nm-sl:hover .nm-th, .nm-sl.drag .nm-th { width: 30px; height: 20px; margin-top: -10px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(1.5px) var(--gl-fx); backdrop-filter: blur(1.5px) var(--gl-fx); box-shadow: var(--gl-edge), 0 8px 16px -6px rgba(0,0,0,.5); }
+/* 音樂控制列：視窗變窄時分階段收納（容器寬度，不是螢幕寬度） */
+@container (max-width: 560px) { .nm-bar .t2, .nm-bar .nm-sl.vol { display: none; } .nm-bar { width: calc(100% - 28px); } }
+@container (max-width: 420px) {
+  .nm-bar { flex-wrap: wrap; height: auto; border-radius: 30px; padding: 10px 14px 8px; gap: 2px 8px; align-content: center; }
+  .nm-bar .t1 { order: 1; } .nm-bar .t2 { order: 3; display: block; } .nm-bar .nm-sl.pg { order: 2; flex: 1 1 0; }
+  .nm-bar::after { content: ""; order: 4; flex: 0 0 100%; height: 0; }
+  .nm-bar [data-k=pv] { order: 5; } .nm-bar [data-k=pp] { order: 6; } .nm-bar [data-k=nx] { order: 7; }
+  .nm-bar [data-k=pv], .nm-bar [data-k=pp], .nm-bar [data-k=nx] { margin: 0 6px; }
+  .nm-bar { justify-content: center; }
+  .nm-bar [data-k=vb] { position: absolute; right: 14px; bottom: 8px; order: 8; }
+  .nm-body { padding-bottom: 128px; }
+  .nm-rec { width: min(38cqw, calc(100cqh - 232px)); }
+}
 /* --- 相機 --- */
 .win.is-na-cam .bar { background: var(--gl-tint) !important; -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge) !important; }
 .win.is-na-cam.lt .bar .ttl { color: #2a3350; text-shadow: none; }
@@ -649,7 +662,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nc-modes.lock { pointer-events: none; opacity: .5; }
 .nc.lt .nc-modes button, .nc.lt .nc-fil button { color: rgba(30,40,70,.62); text-shadow: none; } .nc.lt .nc-modes button.on, .nc.lt .nc-fil button.on { color: #1a2240; text-shadow: none; }
 .nc-rect { position: absolute; top: 48px; left: 16px; z-index: 5; display: none; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.38); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge); color: #fff; font: 600 12px -apple-system,sans-serif; font-variant-numeric: tabular-nums; }
-.nc-rect.on { display: flex; } .nc-rect i { width: 9px; height: 9px; border-radius: 50%; background: #ff4a3f; animation: nc-bl 1s infinite; } @keyframes nc-bl { 50% { opacity: .25; } }
+.nc-rect.on { display: flex; } .nc-mic { font-style: normal; font-weight: 500; opacity: .8; } .nc-rect i { width: 9px; height: 9px; border-radius: 50%; background: #ff4a3f; animation: nc-bl 1s infinite; } @keyframes nc-bl { 50% { opacity: .25; } }
 .nc-wmk { position: absolute; right: 20px; bottom: 112px; z-index: 3; font: 800 13px Syne, sans-serif; letter-spacing: -.02em; color: rgba(255,255,255,.92); pointer-events: none; } .nc.lt .nc-wmk { color: #3557ff; }
 .nc-cbar { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 84px; z-index: 4; border-radius: 42px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 26px; gap: 10px; background: var(--gl-tint); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 14px 30px -12px rgba(0,0,0,.45); }
 .nc-shut { width: 64px; height: 64px; border-radius: 50%; border: 0; padding: 5px; background: var(--gl-tint); box-shadow: var(--gl-edge-l); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); cursor: pointer; flex: 0 0 auto; }
@@ -659,11 +672,6 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
 .nc-tb { all: unset; position: relative; width: 46px; height: 46px; border-radius: 9px; overflow: hidden; cursor: pointer; background: #000; box-shadow: var(--gl-edge), 0 0 0 1px rgba(255,255,255,.5); animation: nc-pop .3s; }
 .nc-tb img { width: 100%; height: 100%; object-fit: cover; display: block; } .nc-tb b { position: absolute; right: 3px; bottom: 3px; font: 700 8px/1 -apple-system,sans-serif; color: #fff; background: rgba(0,0,0,.55); border-radius: 6px; padding: 2px 4px; }
 @keyframes nc-pop { from { transform: scale(.4); opacity: 0; } }
-.nc-pv { position: absolute; inset: 38px 0 0 0; z-index: 8; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: rgba(10,14,30,.42); -webkit-backdrop-filter: blur(18px) var(--gl-fx); backdrop-filter: blur(18px) var(--gl-fx); }
-.nc-pv.on { display: flex; }
-.nc-pm { width: 62%; aspect-ratio: 3/2; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 20px 50px -12px rgba(0,0,0,.6); } .nc-pm img, .nc-pm video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.nc-pn { font-size: 11.5px; color: rgba(255,255,255,.8); } .nc-pr { display: flex; gap: 10px; }
-.nc-pb { all: unset; box-sizing: border-box; padding: 8px 22px; border-radius: 99px; font: 600 13px -apple-system,"PingFang TC",sans-serif; color: #fff; cursor: pointer; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(6px) var(--gl-fx); backdrop-filter: blur(6px) var(--gl-fx); box-shadow: var(--gl-edge); text-shadow: 0 1px 2px rgba(0,0,0,.4); } .nc-pb:hover { background: rgba(255,255,255,.3); } .nc-pb.dl { background: var(--bt-b); text-shadow: 0 1px 2px rgba(10,40,130,.4); }
 /* --- 桌面上的使用者檔案（相機拍的）預覽視窗：下載鈕 --- */
 .win.is-file .bar .f-dl { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 3; padding: 4px 14px; border-radius: 99px; font: 600 12px -apple-system,"PingFang TC",sans-serif; color: #fff; text-decoration: none; background: var(--bt-b); text-shadow: 0 1px 2px rgba(10,40,130,.4); box-shadow: var(--gl-edge); }
 </style>
@@ -1264,7 +1272,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       const h = document.createElement('div'); h.className = 'rz rz-' + d; el.appendChild(h);
       h.addEventListener('pointerdown', e => {
         if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); front(w);
-        const x0 = e.clientX, y0 = e.clientY, L = el.offsetLeft, T = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight, MW = 360, MH = 240;
+        const x0 = e.clientX, y0 = e.clientY, L = el.offsetLeft, T = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight, MW = 360, MH = w.minH || 240;
         el.classList.add('resizing'); document.body.classList.add('win-resizing'); document.body.style.cursor = getComputedStyle(h).cursor; h.setPointerCapture(e.pointerId); w.zoom = null;
         const mv = ev => {
           const dx = ev.clientX - x0, dy = ev.clientY - y0;
@@ -1324,6 +1332,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     if (!a.light && !a.dark) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
     const w = wins[id] = { id, el, min: false, zoom: null };
     if (a.na === 'cam') { w.ratio = 704 / 470; const k = Math.min(parseFloat(el.style.width) / 704, parseFloat(el.style.height) / 470); el.style.width = 704 * k + 'px'; el.style.height = 470 * k + 'px'; }   // 相機視窗比例固定
+    if (a.na === 'mus') w.minH = 360;   // 音樂：窄版控制列有兩層，高度不能太矮
     if (it) it.classList.add('run'); front(w); genie(el, id, false);
     if (!a.about) addResize(el, w);   // 「關於 MingFly OS」比照 macOS 的關於視窗，不能調整大小
     el.addEventListener('pointerdown', () => front(w));
@@ -1617,13 +1626,20 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     });
     const bar = el.querySelector('.bar');
     bar.addEventListener('pointerdown', e => {
-      if (e.target.closest('.tl')) return;
+      if (e.target.closest('.tl, .f-dl')) return;   // 紅黃綠燈與「下載」不是拖曳區（否則點擊會被拖曳吃掉，下載沒反應）
       const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop; el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
       const mv = ev => { el.style.left = (ev.clientX - sx) + 'px'; el.style.top = (ev.clientY - sy) + 'px'; clampWin(el); };
       const up = () => { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
       bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
     });
-    bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
+    bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl, .f-dl')) el.querySelector('[data-a="zoom"]').click(); });
+    if (f.url && f.vid) naFixDur(el.querySelector('video'));
+  }
+
+  // 錄下來的影片常沒有「總長度」資訊（duration 是無限大），進度條和快轉會失效；這裡先讓瀏覽器算出真正長度
+  function naFixDur(v) {
+    if (!v) return; const go = () => { if (isFinite(v.duration)) return; const t = v.currentTime; const back = () => { v.removeEventListener('timeupdate', back); v.currentTime = 0; }; v.addEventListener('timeupdate', back); v.currentTime = 1e101; };
+    if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
   }
 
   // Dock 放大：滑鼠附近的圖示依距離平滑放大（最大 1.32 倍），旁邊的跟著讓位；每一格逐幀緩動，切換才會絲滑
@@ -1870,9 +1886,9 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     const root = document.createElement('div'); root.className = 'nc'; root.tabIndex = 0;
     root.innerHTML = `<div class="nc-scene"><canvas width="960" height="640"></canvas></div><div class="nc-flash"></div>
       <div class="nc-modes"><button class="on" data-m="photo">照片</button><button data-m="video">錄影</button></div>
-      <div class="nc-rect"><i></i><span>0:00</span></div><div class="nc-wmk">MingFly OS</div>
+      <div class="nc-rect"><i></i><span>0:00</span><em class="nc-mic"></em></div><div class="nc-wmk">MingFly OS</div>
       <div class="nc-cbar"><div class="nc-fil"><button class="on" data-f="none">原色</button><button data-f="grayscale(1)">黑白</button><button data-f="ascii">ASCII</button></div><button class="nc-shut" aria-label="拍照"><i></i></button><div class="nc-thumbs"></div></div>
-      <div class="nc-pv"><div class="nc-pm"></div><div class="nc-pn"></div><div class="nc-pr"><a class="nc-pb dl">下載</a><button class="nc-pb x">關閉</button></div></div>`;
+`;
     body.appendChild(root); const $ = s => root.querySelector(s), cv = $('.nc-scene canvas'), cx = cv.getContext('2d'), W = cv.width, H = cv.height, th = $('.nc-thumbs'), sh = $('.nc-shut');
     const CF = 'filter' in CanvasRenderingContext2D.prototype; if (document.fonts && document.fonts.load) document.fonts.load('800 26px Syne', 'MingFly OS');
     const rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
@@ -1915,7 +1931,7 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
     }
     function save(blob, vidFlag, ps) {
       const ext = vidFlag ? (blob.type.indexOf('mp4') > -1 ? '.mp4' : '.webm') : '.jpg', r = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), t: Date.now(), name: 'MingFly-' + stamp() + ext, vid: vidFlag, blob, poster: ps, ar: 1.5 };
-      udb.put(r); const f = addDeskFile(r); last = { vid: vidFlag, poster: ps, url: f.url, name: r.name };
+      udb.put(r); const f = addDeskFile(r); last = { vid: vidFlag, poster: ps, url: f.url, name: r.name, f };
       const old = th.querySelector('.nc-tb'); const from = old ? old.getBoundingClientRect() : sh.getBoundingClientRect(); renderThumb(); const nt = th.querySelector('.nc-tb'); fly(f, nt ? nt.getBoundingClientRect() : from);
     }
     function shoot() {
@@ -1925,11 +1941,17 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       c.save(); c.scale(K, K); wm(c); c.restore(); const ps = poster();
       t.toBlob(b => { if (b) save(b, false, ps); }, 'image/jpeg', .92);
     }
-    function startRec() {
-      if (!vid || !vid.videoWidth || !window.MediaRecorder) return; const mt = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)); if (!mt) return;
-      rx.drawImage(cv, 0, 0); wm(rx); chunks = []; const r = new MediaRecorder(rc.captureStream(30), { mimeType: mt }); r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      r.onstop = () => { const ps = poster(); save(new Blob(chunks, { type: mt.split(';')[0] }), true, ps); rec = null; };
-      rec = r; r.start(500); t0 = Date.now(); sh.classList.add('rec'); $('.nc-rect').classList.add('on'); $('.nc-modes').classList.add('lock'); $('.nc-rect span').textContent = '0:00';
+    let starting = false, mic = null;
+    async function startRec() {
+      if (starting || rec || !vid || !vid.videoWidth || !window.MediaRecorder) return; starting = true;
+      const mt = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)); if (!mt) { starting = false; return; }
+      try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { mic = null; }   // 第一次會跳出麥克風授權；不允許就錄無聲影片
+      if (dead) { if (mic) mic.getTracks().forEach(t => t.stop()); return; }
+      rx.drawImage(cv, 0, 0); wm(rx); chunks = []; const cs = rc.captureStream(30); if (mic) mic.getAudioTracks().forEach(t => cs.addTrack(t));
+      const r = new MediaRecorder(cs, { mimeType: mt });
+      r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      r.onstop = () => { if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; } const ps = poster(); save(new Blob(chunks, { type: mt.split(';')[0] }), true, ps); rec = null; };
+      rec = r; starting = false; r.start(500); t0 = Date.now(); sh.classList.add('rec'); $('.nc-rect').classList.add('on'); $('.nc-modes').classList.add('lock'); $('.nc-rect span').textContent = '0:00'; $('.nc-mic').textContent = mic ? '· 含聲音' : '· 無聲（未開啟麥克風）';
       tmr = setInterval(() => { const s = (Date.now() - t0) / 1000; $('.nc-rect span').textContent = fmt(s); if (s >= 60) stopRec(); }, 250);
     }
     function stopRec() { if (!rec) return; clearInterval(tmr); if (rec.state !== 'inactive') rec.stop(); sh.classList.remove('rec'); $('.nc-rect').classList.remove('on'); $('.nc-modes').classList.remove('lock'); }
@@ -1945,10 +1967,8 @@ html[data-theme=dark] .win.is-light:not(.is-settings) .pl-go,html[data-theme=dar
       el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('click', e => { if (el._skip) return; pick(e.target.closest('button')); });
     }
     seg($('.nc-modes'), pickMode); seg($('.nc-fil'), pickFil);
-    const pv = $('.nc-pv'), pm = $('.nc-pm'), closePv = () => { pv.classList.remove('on'); pm.innerHTML = ''; };
-    th.onclick = e => { if (!e.target.closest('.nc-tb') || !last) return; pm.innerHTML = last.vid ? `<video src="${last.url}" controls autoplay loop playsinline></video>` : `<img src="${last.url}" alt="">`; $('.nc-pn').textContent = last.name; const a = $('.nc-pb.dl'); a.href = last.url; a.download = last.name; pv.classList.add('on'); };
-    $('.nc-pb.x').onclick = closePv; pv.addEventListener('click', e => { if (e.target === pv) closePv(); }); root.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } });
-    body.__dispose = () => { dead = true; if (rec) { clearInterval(tmr); try { rec.onstop = null; rec.stop(); } catch (e) {} rec = null; } if (stream) stream.getTracks().forEach(t => t.stop()); };
+    th.onclick = e => { if (e.target.closest('.nc-tb') && last) openFile(last.f); };   // 和桌面雙擊開啟的是同一個視窗
+    body.__dispose = () => { dead = true; if (mic) mic.getTracks().forEach(t => t.stop()); if (rec) { clearInterval(tmr); try { rec.onstop = null; rec.stop(); } catch (e) {} rec = null; } if (stream) stream.getTracks().forEach(t => t.stop()); };
   }
 
   // Launchpad
