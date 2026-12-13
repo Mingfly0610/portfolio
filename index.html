@@ -694,7 +694,9 @@ html[data-theme=dark] .nx-lcd { color: #FF6B5E; }
 .nx-face i { display: none; font-style: normal; } .nx-face[data-f=ok] .f-ok, .nx-face[data-f=oh] .f-oh, .nx-face[data-f=dead] .f-dead, .nx-face[data-f=win] .f-win { display: block; }
 .nx-face svg { width: 26px; height: 26px; display: block; pointer-events: none; }
 .nx-face { all: unset; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: rgba(255,255,255,.34); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 8px 18px -8px rgba(0,0,0,.35); transition: transform .15s, background .2s; }
-.nx-face:hover { background: rgba(255,255,255,.55); } .nx-face:active { transform: scale(.92); }
+.nx-face:hover { background: rgba(255,255,255,.55); }
+html[data-theme=dark] .nx-face, html[data-theme=dark] .nx-face:hover { background: var(--gl-tint); -webkit-backdrop-filter: blur(3px) var(--gl-fx); backdrop-filter: blur(3px) var(--gl-fx); box-shadow: var(--gl-edge); }   /* 深色：和左右的地雷數、計時同一種玻璃 */
+html[data-theme=dark] .nx-face:hover { filter: brightness(1.15); } .nx-face:active { transform: scale(.92); }
 .nx-wrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 14px; }
 .nx-bwrap { line-height: 0; box-shadow: 0 0 0 1px rgba(150,152,160,.3); }   /* 棋盤：和桌面踩地雷桌布同一種平面質感（不做玻璃） */
 .nx-board { display: grid; gap: 0; background: #ececef; } html[data-theme=dark] .nx-board { background: #181a21; }
