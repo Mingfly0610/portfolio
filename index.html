@@ -2814,14 +2814,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
   const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
   const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos'];
-  const DOCK_KEY = 'mingfly-phone-dock-v1', DOCK_DEF = ['askming', 'about', 'resume', 'contact'], DOCK_MAX = 4, ALL_APPS = DOCK_DEF.concat(GRID_DEF);   // Dock 最多 4 個；桌面與 Dock 合起來每個 App 只出現一次
+  const DOCK_KEY = 'mingfly-phone-dock-v1', DOCK_DEF = ['askming', 'about', 'resume', 'contact'], DOCK_MAX = 4, ALL_APPS = DOCK_DEF.concat(GRID_DEF).filter(id => APPS[id]);   // 電腦版沒有「相片庫」（只有手機才有），沒定義的 App 不能建圖示，否則整支程式會在這行中斷、後面的桌布等都不會執行
+     // Dock 最多 4 個；桌面與 Dock 合起來每個 App 只出現一次
   const uniq = (a, ok) => a.filter((id, i) => ok.includes(id) && a.indexOf(id) === i);
   let dockOrder = DOCK_DEF, gridOrder = GRID_DEF;
   try {
     const dk = JSON.parse(localStorage.getItem(DOCK_KEY) || 'null'); if (Array.isArray(dk)) dockOrder = uniq(dk, ALL_APPS).slice(0, DOCK_MAX);
     const sv = JSON.parse(localStorage.getItem(GRID_KEY) || 'null'); const svv = Array.isArray(sv) ? uniq(sv, ALL_APPS).filter(id => !dockOrder.includes(id)) : [];
     gridOrder = svv.concat(ALL_APPS.filter(id => !dockOrder.includes(id) && !svv.includes(id)));
-  } catch (e) { dockOrder = DOCK_DEF; gridOrder = GRID_DEF; }
+  } catch (e) { dockOrder = DOCK_DEF; gridOrder = GRID_DEF.filter(id => APPS[id]); }
   const appHTML = id => `<div class="app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`;
   gridOrder.forEach(id => grid.insertAdjacentHTML('beforeend', appHTML(id)));
   dockOrder.forEach(id => pdock.insertAdjacentHTML('beforeend', appHTML(id)));
