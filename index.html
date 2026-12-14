@@ -810,7 +810,9 @@ html[data-theme=dark] .nb-chip.app { background: linear-gradient(180deg, rgba(86
 .mf-robot.tired .rb-sw path { animation-duration: 1.7s; }
 .mf-robot.tired .rb-sw text { opacity: 1; } .mf-robot .rb-sw text { opacity: 0; font: 800 6px/1 -apple-system, sans-serif; fill: #6b7a99; animation: rb-puff 1.8s ease-out infinite; }
 @keyframes rb-push { 0%, 100% { transform: rotate(calc(var(--pd, 1) * 7deg)); } 50% { transform: rotate(calc(var(--pd, 1) * 13deg)) translateX(calc(var(--pd, 1) * 2px)); } }
-@keyframes rb-slump { 0% { transform: rotate(calc(var(--pd, 1) * 10deg)); } 55% { transform: rotate(calc(var(--pd, 1) * -96deg)) translateX(calc(var(--pd, 1) * 2px)); } 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)); } }
+@keyframes rb-slump { 0% { transform: translateY(0) rotate(calc(var(--pd, 1) * 10deg)); } 30% { transform: translateY(-10px) rotate(calc(var(--pd, 1) * -28deg)); } 58% { transform: translateY(-20px) rotate(calc(var(--pd, 1) * -66deg)); } 80% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -97deg)); } 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)); } }   /* 一邊倒一邊抬高，身體才不會陷進螢幕底下 */
+.mf-robot.getup .rb-in { animation: rb-getup .55s cubic-bezier(.25, .8, .35, 1) both; }
+@keyframes rb-getup { 0% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)); } 45% { transform: translateY(-17px) rotate(calc(var(--pd, 1) * -42deg)); } 78% { transform: translateY(-3px) rotate(calc(var(--pd, 1) * 7deg)); } 100% { transform: translateY(0) rotate(0deg); } }
 @keyframes rb-pant { 0%, 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1, 1); } 50% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1.04, .96); } }
 @keyframes rb-sweat { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
 @keyframes rb-puff { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px); } }
@@ -2704,7 +2706,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const r = Math.random();
       if (reduced()) return setMode('idle', 999);
       if (mode === 'push') { setMode('tired', 5.6); say('推不動⋯', 2600); return; }
-      if (mode === 'tired') { land(); say('休息夠了！', 1600); return setMode('wave', 1.2); }
+      if (mode === 'tired') { setMode('wave', 1.4); el.classList.add('getup'); setTimeout(() => { el.classList.remove('getup'); land(); }, 560); say('休息夠了！', 1600); return; }
       if (lv === 'dock' && !l.none && !reduced() && performance.now() > hideCd && getIcon()) { goal = 'hide'; hideCd = performance.now() + 60000; return setMode('walk', 99); }
       if (!l.none) {   // 偶爾走去邊緣、跳上 Dock 或跳下來
         if (lv === 'floor' && performance.now() > nextPush && (side === 'L' ? roomL() : roomR())) { nextPush = performance.now() + rnd(50000, 100000); goal = 'push'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
