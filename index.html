@@ -5019,12 +5019,9 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-cam .nc-scene canvas { width: 100%; height: 100%; object-fit: cover; }
   .pna-cam .nc-wmk { right: 18px; bottom: 14px; }
   .pna-cam .nc-rect { top: 12px; left: 14px; }
-  .pna-cam .nc-modes { top: calc(var(--vt) - 38px); width: auto; gap: 22px; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .pna-cam .nc-modes::before, .pna-cam .nc-fil::before { display: none; }
-  .pna-cam .nc-modes button, .pna-cam .nc .nc-fil button { flex: none; padding: 6px 4px; color: rgba(255,255,255,.55); text-shadow: none; font-size: 14px; }
-  .pna-cam .nc .nc-modes button.on { color: #ffd84a; }
-  .pna-cam .nc .nc-fil button.on { color: #fff; box-shadow: inset 0 -2px 0 #fff; border-radius: 0; }
-  .pna-cam .nc-fil { position: absolute; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(134px + env(safe-area-inset-bottom)); width: auto; gap: 30px; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 5; }
+  .pna-cam .nc-modes { top: calc(var(--vt) - 46px); width: 176px; }   /* 模式與濾鏡維持液態玻璃膠囊＋滑動高光 */
+  .pna-cam .nc-fil { position: absolute; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(134px + env(safe-area-inset-bottom)); width: 190px; z-index: 5; }
+  .pna-cam .nc-fil button, .pna-cam .nc-modes button { font-size: 13px; }
   .pna-cam .nc-cbar { left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); height: 78px; padding: 0 34px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; grid-template-rows: auto; }
   .pna-cam .nc-thumbs { grid-column: 1; grid-row: 1; justify-self: start; }
   .pna-cam .nc-shut { grid-column: 2; grid-row: 1; width: 78px; height: 78px; }
@@ -5038,7 +5035,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-cam .nc-zm button { all: unset; position: absolute; top: 28px; transform: translateX(-50%); min-width: 40px; text-align: center; font: 700 13px/20px -apple-system, sans-serif; color: rgba(255,255,255,.6); cursor: pointer; padding: 0; height: 20px; border-radius: 0; background: none; box-shadow: none; }
   .pna-cam .nc-zm button.on { color: transparent; }   /* 目前倍率由中間的數字顯示 */
   .pna-cam .nc-zv { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); font: 700 13px/20px -apple-system, sans-serif; color: #ffd84a; z-index: 3; pointer-events: none; }
-  .pna-cam .nc.lt .nc-modes button, .pna-cam .nc.lt .nc-fil button { color: rgba(255,255,255,.55); text-shadow: none; } .pna-cam .nc.lt .nc-modes button.on { color: #ffd84a; } .pna-cam .nc.lt .nc-fil button.on { color: #fff; }
+  .pna-cam .nc.lt .nc-modes button, .pna-cam .nc.lt .nc-fil button { color: rgba(255,255,255,.72); text-shadow: 0 1px 2px rgba(0,0,0,.4); } .pna-cam .nc.lt .nc-modes button.on, .pna-cam .nc.lt .nc-fil button.on { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
 }
 </style>
 <script id="mfp-js">
