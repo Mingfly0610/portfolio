@@ -4297,8 +4297,8 @@ draw(0);
 #launchpad.is-on .lp-panel{transform:none}
 </style>
 <style id="egg-layer-css">
-/* 電腦版：彩蛋物件放在視窗、Dock 底下（視窗 z-index 從 100 起算），只壓在桌面上；手機版維持原本最上層 */
-@media (min-width: 701px) and (hover: hover) { #egg { z-index: 50; } }
+/* 電腦版：彩蛋物件放在視窗、Dock、桌面檔案底下（視窗 z-index 從 100 起算），只壓在桌布上；手機版維持原本最上層 */
+@media (min-width: 701px) and (hover: hover) { #egg { z-index: 49; } }   /* 桌面檔案層是 50：彩蛋要在檔案底下，才不會擋住檔案的點擊 */
 </style>
 <style id="marquee-css">.marquee{position:fixed;z-index:60;pointer-events:none;border:1px solid rgba(59,130,246,.9);background:rgba(59,130,246,.12);border-radius:2px}</style>
 <!-- ===== 液態玻璃 新版（視窗、導航列、按鈕、搜尋框）===== -->
