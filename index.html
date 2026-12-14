@@ -2307,12 +2307,21 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (c.children.length) d.appendChild(c);
     };
     const norm = s => String(s).toLowerCase().replace(/[\s,.。，、！!？?~～…\-_'"「」()（）]/g, '');
+    const kscore = (n, k) => { k = norm(k); if (!k || !n.includes(k)) return 0; if (/^[a-z]{1,3}$/.test(k) && !new RegExp('(^|[^a-z])' + k + '([^a-z]|$)').test(n)) return 0; return k.length; };   // 短英文關鍵字（ai、os、hi…）要整個字對到，避免 email 被當成 ai
+    let lastScore = 0;
     const match = text => {
-      const n = norm(text); let best = null, bs = 0;
-      D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { k = norm(k); if (k && n.includes(k)) sc += k.length; }); if (sc > bs) { bs = sc; best = q; } });
-      return best;
+      const n = String(text).toLowerCase().replace(/[\s,.。，、！!？?~～…\-_'"「」()（）]/g, ''); let best = null, bs = 0;
+      D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { sc += kscore(n, k); }); if (sc > bs) { bs = sc; best = q; } });
+      lastScore = bs; return best;
     };
-    const say = qa => sayRaw(qa ? qa.a : D.fallback, t => addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null));
+    const say = qa => sayRaw(qa ? qa.a : D.fallback, t => {
+      if (qa && qa.picks && S) {   // 代表作：直接附上作品按鈕，點了就能了解或開啟
+        const c = document.createElement('div'); c.className = 'nb-chips';
+        qa.picks.forEach(([yr, key]) => { const i = P.findIndex(p => (!yr || +p.year === yr) && S.cleanTitle(p.title).includes(key)); if (i >= 0) { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); } });
+        if (c.children.length) t.appendChild(c);
+      }
+      addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null);
+    });
     const sayRaw = (text, build) => {
       busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
       setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; }, 380 + Math.random() * 260);
@@ -2328,9 +2337,26 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       S.sectionList(i).forEach(s => { if (s.k !== skipSec) pChip(c, i, s.h, '', { 'data-sec': s.k }); });
       t.appendChild(c);
     };
+    const showCat = (cat, label) => {
+      const all = S.byCat(cat), shown = all.slice(0, 8); lastI = null;
+      sayRaw('「' + label + '」共有 ' + all.length + ' 件' + (all.length > shown.length ? '，先列出最近的 8 件' : '') + '，點下面可以直接了解或開啟：', t => {
+        const c = document.createElement('div'); c.className = 'nb-chips'; shown.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); });
+        if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
+      });
+    };
     const askProject = (text, r) => {
       if (r.kind === 'one') { lastI = r.i; sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
       lastI = null;
+      if (r.kind === 'clients') { const cl = r.clients; sayRaw('作品裡出現過的客戶與單位有 ' + cl.length + ' 個：' + cl.slice(0, 14).join('、') + (cl.length > 14 ? ' 等' : '') + '。輸入其中一個名稱，我可以列出相關作品。', t => { const c = document.createElement('div'); c.className = 'nb-chips'; if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c); }); return; }
+      if (r.kind === 'catlist') { const cc = S.cats().find(x => x.cat === r.cat); showCat(r.cat, cc ? cc.label : text.trim()); return; }
+      if (r.kind === 'cats') {
+        const cs = S.cats();
+        sayRaw('我的作品主要分成 ' + cs.length + ' 類：' + cs.map(c => c.label + ' ' + c.n + ' 件').join('、') + '。想先看哪一類？也可以直接輸入作品名稱或關鍵字。', t => {
+          const c = document.createElement('div'); c.className = 'nb-chips';
+          cs.forEach(x => c.appendChild(chip('', x.label + '（' + x.n + '）', ['data-cat', x.cat])));
+          if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
+        }); return;
+      }
       if (r.kind === 'many') {
         const shown = r.items.slice(0, 8), more = r.items.length - shown.length;
         sayRaw('我找到 ' + r.items.length + ' 件和「' + text.trim() + '」有關的作品' + (more > 0 ? '，先列出最相關的 8 件' : '') + '，點下面可以直接開啟，也可以再問我其中一件的細節：', t => {
@@ -2343,7 +2369,10 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
       const r = S ? S.answer(text) : { kind: null };
-      if (r.kind === 'one' || r.kind === 'many') return askProject(text, r);
+      if ((r.kind === 'one' || r.kind === 'many') && !r.strong) {   // 只是內文碰巧提到：如果這句其實是在問小銘本人或網站（優勢、公司、聯絡方式…），優先用一般問答
+        const q0 = match(text); if (q0 && lastScore >= 3) return say(q0);
+      }
+      if (r.kind === 'one' || r.kind === 'many' || r.kind === 'cats' || r.kind === 'catlist' || r.kind === 'clients') return askProject(text, r);
       if (S && lastI != null && norm(text).length <= 10) {   // 追問上一件作品：「設計想法」「用什麼軟體」
         const k = S.followup(text, lastI);
         if (k >= 0) { const i = lastI; return sayRaw(S.section(i, k), t => projChips(t, i, k)); }
@@ -2354,6 +2383,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     };
     form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); });
     wrap.addEventListener('click', e => {
+      const cb = e.target.closest('[data-cat]');
+      if (cb && D && S) { if (busy) return; const label = cb.textContent.replace(/（\d+）$/, ''); add('u', label); showCat(cb.dataset.cat, label); return; }
       const pb = e.target.closest('[data-pi]');
       if (pb && D && S) {
         const i = +pb.dataset.pi, p = P[i]; if (!p) return;
