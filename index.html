@@ -794,6 +794,26 @@ html[data-theme=dark] .nb-chip.app { background: linear-gradient(180deg, rgba(86
 .mf-robot.sleep .rb-zz { opacity: 1; }
 .mf-robot .rb-zz text { font: 800 7px/1 -apple-system, sans-serif; fill: #6b7a99; animation: rb-zz 2.4s ease-out infinite; }
 .mf-robot .rb-zz text:nth-child(2) { animation-delay: .8s; } .mf-robot .rb-zz text:nth-child(3) { animation-delay: 1.6s; }
+/* 推 Dock：使盡全力、推不動，然後累倒在地上喘氣（--pd：Dock 在右邊 = 1、在左邊 = -1） */
+.mf-robot.push .rb-in { animation: rb-push .46s ease-in-out infinite; }
+.mf-robot.push .rb-aL, .mf-robot.push .rb-aR { animation: none; transform: rotate(calc(var(--pd, 1) * -86deg)); }
+.mf-robot.push .rb-lL { animation: rb-step .23s ease-in-out infinite; } .mf-robot.push .rb-lR { animation: rb-step .23s ease-in-out infinite -.115s; }
+.mf-robot.push .rb-e1, .mf-robot.push .rb-e2, .mf-robot.tired .rb-e1, .mf-robot.tired .rb-e2 { animation: none; transform: scaleY(.38); }
+.mf-robot.push .rb-ant { animation-duration: .3s; }
+.mf-robot.tired .rb-in { animation: rb-slump .5s cubic-bezier(.3, 0, .6, 1) forwards, rb-pant 1.8s ease-in-out .5s infinite; }
+.mf-robot.tired .rb-aL { animation: none; transform: rotate(18deg); } .mf-robot.tired .rb-aR { animation: none; transform: rotate(-18deg); }
+.mf-robot.tired .rb-ant { animation: none; transform: rotate(-34deg); }
+.mf-robot .rb-sw { opacity: 0; transform: translate(calc(var(--pd, 1) * -24px), 0); }
+.mf-robot.push .rb-sw, .mf-robot.tired .rb-sw { opacity: 1; }
+.mf-robot.tired .rb-sw { transform: translate(calc(var(--pd, 1) * -34px), 22px); }
+.mf-robot .rb-sw path { animation: rb-sweat .9s ease-in infinite; } .mf-robot .rb-sw path:nth-child(2) { animation-delay: .45s; }
+.mf-robot.tired .rb-sw path { animation-duration: 1.7s; }
+.mf-robot.tired .rb-sw text { opacity: 1; } .mf-robot .rb-sw text { opacity: 0; font: 800 6px/1 -apple-system, sans-serif; fill: #6b7a99; animation: rb-puff 1.8s ease-out infinite; }
+@keyframes rb-push { 0%, 100% { transform: rotate(calc(var(--pd, 1) * 7deg)); } 50% { transform: rotate(calc(var(--pd, 1) * 13deg)) translateX(calc(var(--pd, 1) * 2px)); } }
+@keyframes rb-slump { 0% { transform: rotate(calc(var(--pd, 1) * 10deg)); } 55% { transform: rotate(calc(var(--pd, 1) * -96deg)) translateX(calc(var(--pd, 1) * 2px)); } 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)); } }
+@keyframes rb-pant { 0%, 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1, 1); } 50% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1.04, .96); } }
+@keyframes rb-sweat { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
+@keyframes rb-puff { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px); } }
 /* 暈眩 */
 .mf-robot.dizzy .rb-in { animation: rb-wobble .42s ease-in-out infinite; }
 .mf-robot.dizzy .rb-e1, .mf-robot.dizzy .rb-e2 { animation: none; transform: scaleY(.5); }
@@ -2551,11 +2571,12 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       + '<g class="rb-p rb-stars"><g transform="translate(23 5) scale(1 .38)"><g class="rb-spin"><circle cx="11" cy="0" r="1.9" fill="#FFC928"/><circle cx="-5.5" cy="9.5" r="1.9" fill="#FFC928"/><circle cx="-5.5" cy="-9.5" r="1.9" fill="#FFC928"/></g></g></g>');
     ins('.rb-aR', '<g class="rb-p rb-cam"><rect x="36.4" y="44.4" width="9.4" height="6.2" rx="1.4" fill="#2B2F3A"/><rect x="38.2" y="43" width="3.4" height="1.6" rx=".6" fill="#2B2F3A"/><circle cx="41.1" cy="47.5" r="1.9" fill="#4285F4"/></g><circle class="rb-p rb-flash" cx="41" cy="47" r="6" fill="#fff"/>'
       + '<g class="rb-p rb-flag"><line x1="40.8" y1="50" x2="40.8" y2="22" stroke="#2B2F3A" stroke-width="1.5" stroke-linecap="round"/><polygon class="rb-pen" points="40.8,22.5 51.5,26.5 40.8,30.5" fill="#E53935"/></g>');
+    el.querySelector('svg').insertAdjacentHTML('beforeend', '<g class="rb-sw"><path d="M36 12 q-2.4 3.6 0 5.2 q2.4 -1.6 0 -5.2z" fill="#7CC4FF"/><path d="M10 18 q-2 3 0 4.4 q2 -1.4 0 -4.4z" fill="#7CC4FF"/><text x="30" y="20">呼</text></g>');
     document.body.appendChild(el);
     const bub = document.createElement('div'); bub.className = 'mf-robot-bubble'; document.body.appendChild(bub);
     const W = 46, H = 60, SPEED = 38, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => root.classList.contains('reduce') || mq.matches;
-    const MODES = ['walk', 'idle', 'wave', 'held', 'fall', 'jump', 'react', 'sleep', 'dizzy', 'sit'];
+    const MODES = ['walk', 'idle', 'wave', 'held', 'fall', 'jump', 'react', 'sleep', 'dizzy', 'sit', 'push', 'tired'];
     // 開場時整個網頁被 3D 變形貼進筆電螢幕，getBoundingClientRect 量到的是變形後的位置；這時改用沒變形的版面位置（置中、離底 8px，再乘上 Dock 縮放）
     const dockRect = () => {
       if (!document.documentElement.classList.contains('intro-on')) return dock.getBoundingClientRect();
@@ -2626,16 +2647,22 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const hop = (toLv, toSide, tx) => { const g = limFor(toLv, toSide); jmp = { sx: x, sy: y, tx, ty: g.g, u: 0, dur: .5 + Math.hypot(tx - x, g.g - y) / 1700, lv: toLv, side: toSide }; goal = ''; setMode('jump', 99); };
     const roomL = () => { const z = limFor('floor', 'L'); return !z.none && z.b - z.a >= 0 && dockRect().left >= W + 18; };
     const roomR = () => { const z = limFor('floor', 'R'); return !z.none && z.b - z.a >= 0 && innerWidth - dockRect().right >= W + 18; };
+    let nextPush = performance.now() + 14000;
     const edge = w => {   // 走到可以跳的邊緣：回傳 true 表示已經起跳
       const r = dockRect(); if (!r.width || l.none) return false;
-      if (lv === 'floor') { if (goal === 'climb' && w === (side === 'L' ? 'b' : 'a')) { hop('dock', 'L', side === 'L' ? r.left + 36 : r.right - 36 - W); return true; } return false; }
+      if (lv === 'floor') {
+        if (goal === 'push' && w === (side === 'L' ? 'b' : 'a')) { goal = ''; el.style.setProperty('--pd', side === 'L' ? 1 : -1); setMode('push', 3.4); say('嘿咻⋯嘿咻⋯', 3000); return true; }
+        if (goal === 'climb' && w === (side === 'L' ? 'b' : 'a')) { hop('dock', 'L', side === 'L' ? r.left + 36 : r.right - 36 - W); return true; } return false; }
       if (goal === 'descend') { if (w === 'a' && roomL()) { hop('floor', 'L', r.left - W - 14); return true; } if (w === 'b' && roomR()) { hop('floor', 'R', r.right + 14); return true; } }
       return false;
     };
     const next = () => {
       const r = Math.random();
       if (reduced()) return setMode('idle', 999);
+      if (mode === 'push') { setMode('tired', 5.6); say('推不動⋯', 2600); return; }
+      if (mode === 'tired') { land(); say('休息夠了！', 1600); return setMode('wave', 1.2); }
       if (!l.none) {   // 偶爾走去邊緣、跳上 Dock 或跳下來
+        if (lv === 'floor' && performance.now() > nextPush && (side === 'L' ? roomL() : roomR())) { nextPush = performance.now() + rnd(50000, 100000); goal = 'push'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
         if (lv === 'floor' && r < .28) { goal = 'climb'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
         if (lv === 'dock' && r < .26 && (roomL() || roomR())) { const rr = dockRect(), toL = roomL() && (!roomR() || Math.random() < .5); goal = 'descend'; dir = toL ? -1 : 1; return setMode('walk', 99); }
       }
