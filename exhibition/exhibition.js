@@ -302,11 +302,13 @@ function wMake(src,i,pal){
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});
   const eyes=[root.getObjectByName('body_7'),root.getObjectByName('body_8')];
   const plane=new T.Mesh(new T.PlaneGeometry(1.2,.76),wFaceMat('happy'));plane.position.set(0,2.34,.74);plane.visible=false;root.add(plane);
-  const w={i,holder,root,plane,eyes,armL:root.getObjectByName('arm_L_side'),armR:root.getObjectByName('arm_R_side'),legL:root.getObjectByName('leg_L_side'),legR:root.getObjectByName('leg_R_side'),
+  const glow=new T.Sprite(new T.SpriteMaterial({map:WK.gtex||(WK.gtex=wGlowTex()),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}));glow.scale.set(3.4,2.6,1);glow.position.set(0,2.34,1.05);root.add(glow);
+  const w={glow,i,holder,root,plane,eyes,armL:root.getObjectByName('arm_L_side'),armR:root.getObjectByName('arm_R_side'),legL:root.getObjectByName('leg_L_side'),legR:root.getObjectByName('leg_R_side'),
     x:0,z:0,yaw:0,tx:0,tz:0,mode:'walk',t:0,ph:Math.random()*6,speed:wRnd(1.15,1.55),face:'',faceT:wRnd(2,5),talk:0,cool:wRnd(4,10),lean:0,hop:0,buddy:null,say:0};
   return w;
 }
-function wSetFace(w,f){if(f===w.face)return;w.face=f;if(!f){w.plane.visible=false;w.eyes.forEach(m=>m.visible=true)}else{w.plane.material=wFaceMat(f);w.plane.visible=true;w.eyes.forEach(m=>m.visible=false)}}
+function wSetFace(w,f){const dark=!!WK.dark&&f!=='blank';if(f===w.face&&w.gOn===dark)return;w.face=f;w.gOn=dark;const ff=f||(dark?'happy':'');if(!ff){w.plane.visible=false;w.eyes.forEach(m=>m.visible=true)}else{w.plane.material=wFaceMat(ff);w.plane.visible=true;w.eyes.forEach(m=>m.visible=false)}}
+function wGlowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,238,150,.95)');r.addColorStop(.35,'rgba(255,214,90,.38)');r.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)}
 function wSegHits(ax,az,bx,bz,m){for(let k=1;k<=14;k++){const u=k/15;if(wInBox(ax+(bx-ax)*u,az+(bz-az)*u,m))return true}return false}
 function wRoute(w){   // 目標被展示櫃擋住時，先繞去最近的角落
   if(!wSegHits(w.x,w.z,w.tx,w.tz,.3))return [w.tx,w.tz];
@@ -340,6 +342,13 @@ function wReact(w){   // 被點到：跳一下、驚訝、然後開心揮手、�
 function wUpdate(dt,now){
   const cx=cam.position.x,cz=cam.position.z;
   WK.camWave=true;
+  {const dk=WK.dk===undefined?1:WK.dk;
+   if(dk<.5&&!WK.dark){WK.dark=true;WK.glowT=0;WK.list.forEach(w=>{if(w.mode!=='frozen'){w.mode='stare';w.t=4;w.push=false;w.faceCab=false;w.bad=0}});WK.list.forEach(w=>wSetFace(w,w.face))}
+   if(WK.dark){WK.glowT+=dt;if(dk>.9&&WK.glowT>2.5){WK.dark=false;WK.list.forEach(w=>wSetFace(w,w.face))}}
+   WK.gl+=((WK.dark?1:0)-WK.gl)*Math.min(1,dt*(WK.dark?9:2.5));
+   const fl=WK.dark?(dk<.2?1:.55+Math.random()*.4):1;let near=null,nd=1e9;
+   WK.list.forEach(w=>{w.glow.material.opacity=WK.gl*fl*.8;w.glow.visible=WK.gl>.02;const d=Math.hypot(w.x-cam.position.x,w.z-cam.position.z);if(d<nd){nd=d;near=w}});
+   if(WK.lamp){WK.lamp.intensity=WK.gl*fl*1.6;if(near)WK.lamp.position.set(near.x,2.2,near.z)}}
   WK.list.forEach((w,idx)=>{
     w.ph+=dt;w.cool-=dt;w.t-=dt;w.faceT-=dt;
     if(w.bad&&(w.bad-=dt)<=0){w.bad=0;wSetFace(w,'');w.faceT=wRnd(2,4)}
@@ -416,17 +425,18 @@ function wUpdate(dt,now){
 /* ---------- 詭譎事件（低頻；停留一段時間後才開始，一次只發生一種）---------- */
 const wNdc=(w,y)=>new T.Vector3(w.x,y||1.2,w.z).project(cam);
 const wSeen=w=>{const v=wNdc(w);const seen=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02;return {seen,center:seen&&Math.abs(v.x)<.3&&Math.abs(v.y)<.42}};
-WK.el=0;WK.next=105;WK.ev=null;WK.last='';WK.eerieOn=false;
+WK.gl=0;WK.dark=false;WK.el=0;WK.next=105;WK.ev=null;WK.last='';WK.eerieOn=false;WK.cabHide=null;
 function wEerieStart(force){
   const kinds=['freeze','turn','seventh','badface'].filter(k=>k!==WK.last);const k=force||kinds[(Math.random()*kinds.length)|0];WK.last=k;
   const ws=WK.list;
   if(k==='turn'){ws.forEach(w=>{w.mode='stare';w.t=4+wRnd(0,.5);w.push=false;w.faceCab=false;w.bad=0;wSetFace(w,'')});WK.ev={k,t:5.2};window.__crackle&&window.__crackle()}
   else if(k==='badface'){const w=ws[(Math.random()*ws.length)|0];if(w.mode==='walk'||w.mode==='idle'){const f=['sleep','happy','dizzy'][(Math.random()*3)|0];wSetFace(w,f);w.bad=wRnd(6,10);w.faceT=99}WK.ev={k,t:10}}
   else if(k==='freeze'){WK.ev={k,t:26,w:null,seenT:0,unseenT:0,steps:0}}
-  else if(k==='seventh'){const S=WK.seventh;if(S){const L=ws.filter(w=>w.mode==='walk')[0]||ws[0];S.leader=L;S.holder.visible=true;S.age=0;S.look=0;S.on=true;WK.ev={k,t:30};window.__crackle&&window.__crackle()}}
+  else if(k==='seventh'){const S=WK.seventh;if(S){const L=ws.filter(w=>w.mode==='walk')[0]||ws[0];S.leader=L;S.holder.visible=true;S.age=0;S.look=0;S.on=true;WK.ev={k,t:30};{const it=items.find(i=>i.label==='機器人'&&i.sub==='OX SURVIVAL');if(it&&it.holder.visible){it.holder.visible=false;WK.cabHide={it,t:0}}}window.__crackle&&window.__crackle()}}
 }
 function wEerie(dt,cx,cz){
   WK.el+=dt;
+  if(WK.cabHide&&!(WK.ev&&WK.ev.k==='seventh'&&WK.seventh&&WK.seventh.on)){const c=WK.cabHide;c.t+=dt;if(c.t>2&&!c.it.seen||c.t>25){c.it.holder.visible=true;WK.cabHide=null}}
   if(!WK.ev){if(WK.el>=WK.next){WK.eerieOn=true;wEerieStart()}return}
   const E=WK.ev;E.t-=dt;
   if(E.k==='freeze'){
@@ -469,6 +479,7 @@ function wEerie(dt,cx,cz){
 }
 function wInit(src){
   for(let i=0;i<6;i++){const w=wMake(src,i);const ang=i/6*Math.PI*2+wRnd(-.3,.3),r=WAR+wRnd(1.5,4.5);w.x=Math.sin(ang)*r;w.z=Math.cos(ang)*r;w.yaw=wRnd(-3,3);wPickGoal(w);scene.add(w.holder);WK.list.push(w)}
+  WK.lamp=new T.PointLight(0xffd866,0,9,1.6);scene.add(WK.lamp);
   {const S=wMake(src,6,[0x23262e,0xf2f2f2]);S.holder.visible=false;wSetFace(S,'blank');scene.add(S.holder);WK.seventh=S}
   const b=document.createElement('div');b.style.cssText="position:fixed;z-index:5;transform:translate(-50%,-100%);padding:7px 14px;border-radius:99px;color:#4a5064;font:600 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(40,50,80,.14),inset 0 0 0 1px rgba(255,255,255,.7);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap";document.body.appendChild(b);WK.bub=b;
   // 點到小銘：優先反應，不讓背後的公仔被選中
@@ -500,7 +511,7 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
       if(it.headOff){}else if(it.hp){const tg=-Math.max(-.6,Math.min(.6,pt*1.0));it.hp.rotation.x+=(tg-it.hp.rotation.x)*Math.min(1,dt*3)}
       else{const tg=-Math.max(-.14,Math.min(.14,pt*.35));it.spin.rotation.x+=(tg-it.spin.rotation.x)*Math.min(1,dt*3)}}
     it.ring.material.color.setHex(it.accent).multiplyScalar(on?1.5:.85)});
-  const dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));
+  const dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));WK.dk=dk;
   clk+=dt;if(clk>.12){clk=0;if(Math.random()<.12){const p=panels[(Math.random()*panels.length)|0];p.t=.3+Math.random()*.9}if(Math.random()<.03){dip=.5;window.__crackle&&window.__crackle()}}
   panels.forEach(p=>{if(dk<.6)p.m.color.setHex(0x0b0b0a);else if(p.dead)p.m.color.setHex(0x0b0b0a);else if(p.t>0){p.t-=dt;p.m.color.setHex(Math.random()<.5?0x8c8c80:0xfffff0)}else p.m.color.setHex(0xfffff0)});plights.forEach(p=>p.intensity=.45*dk);leds.forEach(l=>l.material.color.setHex(dk<.6?0x111111:0xfff6e0));sun.intensity=.6*dk;{const bc=.03+.97*dk;scene.background.setRGB(.969*bc,.965*bc,.925*bc);scene.fog.color.copy(scene.background)}
   sunA+=dt*.04;sun.position.set(Math.cos(sunA)*14,20+Math.sin(sunA*.7)*2.5,Math.sin(sunA)*14);
