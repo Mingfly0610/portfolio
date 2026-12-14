@@ -2314,7 +2314,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { sc += kscore(n, k); }); if (sc > bs) { bs = sc; best = q; } });
       lastScore = bs; return best;
     };
-    const say = qa => sayRaw(qa ? qa.a : D.fallback, t => addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null));
+    const say = qa => sayRaw(qa ? qa.a : D.fallback, t => {
+      if (qa && qa.picks && S) {   // 代表作：直接附上作品按鈕，點了就能了解或開啟
+        const c = document.createElement('div'); c.className = 'nb-chips';
+        qa.picks.forEach(([yr, key]) => { const i = P.findIndex(p => (!yr || +p.year === yr) && S.cleanTitle(p.title).includes(key)); if (i >= 0) { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); } });
+        if (c.children.length) t.appendChild(c);
+      }
+      addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null);
+    });
     const sayRaw = (text, build) => {
       busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
       setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; }, 380 + Math.random() * 260);
