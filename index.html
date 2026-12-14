@@ -2762,7 +2762,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // =================== 手機 ===================
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
   const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
-  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'askming', 'gallery', 'music', 'camera', 'photos'];
+  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos'];
   let gridOrder = GRID_DEF; try { const sv = JSON.parse(localStorage.getItem(GRID_KEY) || 'null'); if (Array.isArray(sv)) gridOrder = sv.filter(id => GRID_DEF.includes(id)).concat(GRID_DEF.filter(id => !sv.includes(id))); } catch (e) {}
   gridOrder.forEach(id => grid.insertAdjacentHTML('beforeend', `<div class="app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`));
   // ---- 長按拖曳（和 iOS 一樣）：長按圖示 → 全部開始抖動並進入編輯，拖著圖示換位置；按「完成」或點空白處結束 ----
@@ -2814,7 +2814,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     }, true);
     addEventListener('keydown', e => { if (e.key === 'Escape' && editing) setEdit(false); });
   })();
-  ['apps', 'about', 'resume', 'contact'].forEach(id => pdock.insertAdjacentHTML('beforeend', `<img data-app="${id}" src="${APPS[id].icon}" alt="${APPS[id].name}">`));
+  ['askming', 'about', 'resume', 'contact'].forEach(id => pdock.insertAdjacentHTML('beforeend', `<img data-app="${id}" src="${APPS[id].icon}" alt="${APPS[id].name}">`));
   const sheet = document.getElementById('sheet'), sc = document.getElementById('sheet-scroll'); let fromEl = null;
   function iconTransform(img) {
     const r = img.getBoundingClientRect(), W = innerWidth, H = innerHeight;
