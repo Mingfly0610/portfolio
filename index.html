@@ -5023,9 +5023,9 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-cam .nc-fil { position: absolute; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(134px + env(safe-area-inset-bottom)); width: 190px; z-index: 5; }
   .pna-cam .nc-fil button, .pna-cam .nc-modes button { font-size: 13px; }
   .pna-cam .nc-cbar { left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); height: 78px; padding: 0 34px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; grid-template-rows: auto; }
-  .pna-cam .nc-thumbs { grid-column: 1; grid-row: 1; justify-self: start; }
+  .pna-cam .nc-thumbs { grid-column: 3; grid-row: 1; justify-self: end; }
   .pna-cam .nc-shut { grid-column: 2; grid-row: 1; width: 78px; height: 78px; }
-  .pna-cam .nc-flip { grid-column: 3; grid-row: 1; justify-self: end; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 55%, rgba(255,255,255,.22)), rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l); transition: transform .3s; }
+  .pna-cam .nc-flip { grid-column: 1; grid-row: 1; justify-self: start; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 55%, rgba(255,255,255,.22)), rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l); transition: transform .3s; }
   .pna-cam .nc-flip:active { transform: rotate(180deg) scale(.92); }
   /* 倍率刻度尺：左右拖曳連續調整，放開時吸附到 .5／1／2／3 */
   .pna-cam .nc-zm { position: absolute; left: 0; right: 0; bottom: calc(172px + env(safe-area-inset-bottom)); height: 56px; overflow: hidden; touch-action: none; z-index: 5; background: none; box-shadow: none; padding: 0; gap: 0; display: block; -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
