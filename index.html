@@ -850,8 +850,11 @@ html.reduce .mf-robot *, html.reduce .mf-robot { animation: none !important; tra
 /* 本體與尖角是同一個形狀：玻璃層與邊緣光共用一條路徑（由 JS 產生） */
 .mf-robot-bubble::before, .mf-robot-bubble::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -9px; z-index: -1; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
 .mf-robot-bubble.below::before, .mf-robot-bubble.below::after { top: -9px; bottom: 0; }
-.mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-mask: var(--bshape) 0 0 / 100% 100% no-repeat; mask: var(--bshape) 0 0 / 100% 100% no-repeat; }
+.mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-clip-path: var(--bpath); clip-path: var(--bpath); }
 .mf-robot-bubble::after { background-image: var(--brim); }
+/* 開場期間整頁被 3D 變形貼進筆電：模糊玻璃（backdrop-filter）在變形的頁面裡會失效、把形狀裁切也一起弄掉，所以這段時間先不用模糊，只留半透明底色＋亮邊 */
+html.intro-on .mf-robot-bubble::before, body.mf-live .mf-robot-bubble::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.62) 55%, rgba(255,255,255,.78)); }
+html[data-theme=dark].intro-on .mf-robot-bubble::before, html[data-theme=dark] body.mf-live .mf-robot-bubble::before { background: linear-gradient(135deg, rgba(70,74,90,.92), rgba(40,43,56,.86) 55%, rgba(56,60,76,.9)); }
 html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,.14)), rgba(255,255,255,.08); }
 </style>
 <script src="data/projects.js"></script>
@@ -2602,7 +2605,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const H = h + T, e = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
       const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${inner}</svg>`;
       const a = dark ? '.55' : '.95', b = dark ? '.12' : '.35';
-      bub.style.setProperty('--bshape', e(svg(`<path d="${path}" fill="#000"/>`)));
+      bub.style.setProperty('--bpath', `path("${path}")`);   // 玻璃層用 clip-path 裁成泡泡＋尖角（以前用 mask：頁面被開場 3D 變形時，mask 會失效、泡泡變成直角方塊閃爍）
       bub.style.setProperty('--brim', e(svg(`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${a}"/><stop offset=".5" stop-color="#fff" stop-opacity="${b}"/><stop offset="1" stop-color="#fff" stop-opacity="${dark ? '.4' : '.7'}"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#g)" stroke-width="1.2"/>`)));
     };
     const say = (txt, ms = 3200) => { if (reduced() || mode === 'held') return; bub.textContent = txt; bub.classList.add('on'); clearTimeout(bt); bt = setTimeout(() => bub.classList.remove('on'), ms); };
