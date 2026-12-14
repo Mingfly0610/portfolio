@@ -2484,8 +2484,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       });
     };
     const sayRaw = (text, build) => {
-      busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
-      setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; }, 380 + Math.random() * 260);
+      busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>'; window.dispatchEvent(new CustomEvent('mf-bot', { detail: 'think' }));   // 通知小銘本人：使用者問了、正在想
+      setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; window.dispatchEvent(new CustomEvent('mf-bot', { detail: 'answer' })); }, 380 + Math.random() * 260);
     };
     // ---- 作品搜尋：小銘讀得懂 data/projects.js 裡每一件作品（名稱、客戶、內容全文） ----
     let S = null, lastI = null;
@@ -2613,7 +2613,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     let away = root.classList.contains('intro-on'), leaving = false, enterT = 0, leaveT = 0;
     const rbLeave = () => {
       clearTimeout(enterT); clearTimeout(leaveT); if (away || leaving || inside) return;
-      jmp = null; drag = null;
+      jmp = null; drag = null; inWin = false; el.style.zIndex = '';
       if (reduced()) { bub.classList.remove('on'); away = true; return; }
       setMode('wave', 1.6); say('我先走一步了！', 1500);   // 先揮手說一聲
       leaveT = setTimeout(() => { bub.classList.remove('on'); leaving = true; vy = -560; dropH = 0; setMode('fall', 0); }, 950);   // 再小跳一下，掉出畫面底下
@@ -2638,6 +2638,27 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const icRect = it => { const r = it.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, r }; };
     const setIn = on => { const it = dock.querySelector('.it[data-app="askming"]'); if (it) it.classList.toggle('mf-in', on); };
     const bounceIt = it => { if (!it) return; it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); };
+    // ---- 坐在小銘 App 視窗的上緣：視窗打開就跳過去，視窗被拖就跟著走，關掉／縮小就跳回 Dock；並對聊天內容做表情反應 ----
+    let inWin = false, seatOff = 0, seatBlocked = false, seatAt = 0, wasSw = false;
+    const seatable = () => { const w = wins.askming; return !!(w && !w.min && w.el && w.el.isConnected && !isPhone() && !reduced()); };
+    const seatPos = () => { const r = wins.askming.el.getBoundingClientRect(); return { x: clamp(r.left + seatOff, r.left + 24, Math.max(r.left + 24, r.right - 24 - W)), y: Math.max(34, r.top - H + 5), r }; };
+    const seatInit = fromX => { const r = wins.askming.el.getBoundingClientRect(); seatOff = clamp(fromX - r.left + rnd(-30, 30), 44, Math.max(44, r.width - 44 - W)); };
+    const startSeat = () => {
+      seatInit(x); goal = ''; const sp = seatPos();
+      jmp = { sx: x, sy: y, tx: sp.x, ty: sp.y, u: 0, dur: .55 + Math.hypot(sp.x - x, sp.y - y) / 1900, free: true, seat: true };
+      setMode('jump', 99);
+    };
+    const leaveSeat = () => {
+      inWin = false; el.style.zIndex = ''; goal = '';
+      const g = dockLim(), ic = getIcon(), tx = clamp(ic ? icRect(ic).cx - W / 2 : x, g.a, g.b);
+      jmp = { sx: x, sy: y, tx, ty: g.g, u: 0, dur: .6, free: true, leave: true };
+      setMode('jump', 99);
+    };
+    window.addEventListener('mf-bot', e => {
+      if (!inWin) return;
+      if (e.detail === 'think') setMode('react', 40, 'huh');
+      else { greetFace = 'happy'; greetUntil = performance.now() + 1800; setMode('wave', 1.6); }
+    });
     // 跳進圖標（auto = 他自己躲；否則是被使用者丟進去，要等使用者點圖標才出來）
     const startInto = (it, auto) => {
       const c = icRect(it); goal = '';
@@ -2651,6 +2672,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const c = icRect(it), g = dockLim(); lv = 'dock'; side = 'L'; goal = '';
       x = c.cx - W / 2; y = c.cy - H / 2; sc = .12; el.style.display = '';
       jmp = { sx: x, sy: y, tx: clamp(x + rnd(-70, 70), g.a, g.b), ty: g.g, u: 0, dur: .6, free: true, out: true };
+      if (seatable()) { seatBlocked = false; seatInit(x); jmp.seat = true; jmp.dur = .8; }   // 小銘視窗開著：直接從圖標跳到視窗上緣
       setMode('jump', 99); bounceIt(it); if (msg) say(msg, 1800);
     };
     const popOut = msg => { if (inside) startOut(msg); };
@@ -2736,17 +2758,29 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (!isPhone() && dock.offsetWidth && !away) { iconWatch(now); if (inside && backAt && now > backAt) startOut('躲貓貓～'); }
       const hide = isPhone() || !dock.offsetWidth || away || inside || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
       if (hide) { bub.classList.remove('on'); if (inside) setIFace(dock.querySelector('.it[data-app="askming"]'), 'shy'); requestAnimationFrame(loop); return; }
+      {   // 小銘視窗：開了就坐上去，關了／縮小就回 Dock
+        const sw = seatable(); if (sw && !wasSw) seatAt = now + 650; wasSw = sw;
+        if (!sw) seatBlocked = false;
+        if (inWin && !sw) leaveSeat();
+        else if (!inWin && sw && !seatBlocked && !inside && !drag && !leaving && !away && now > seatAt && ['idle', 'walk', 'wave', 'sleep', 'sit'].includes(mode)) startSeat();
+      }
       if (mode === 'fall' && !leaving) [lv, side] = lvAt();   // 落下時依水平位置決定落在 Dock 上還是兩側地板
       l = lim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (mode === 'held') { /* 位置由指標決定 */ }
       else if (mode === 'jump') {
+        if (jmp.seat) { if (seatable()) { const sp = seatPos(); jmp.tx = sp.x; jmp.ty = sp.y; } else { jmp = null; setMode('idle', .5); requestAnimationFrame(loop); return; } }   // 視窗在途中被關掉：取消
         const free = jmp.free, g = free ? null : limFor(jmp.lv, jmp.side), tx = free ? jmp.tx : clamp(jmp.tx, g.a, g.b), ty = free ? jmp.ty : g.g;
         jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
-        if (free) sc = jmp.into ? 1 - .88 * u * u : Math.min(1, .12 + .88 * Math.min(1, u * 1.5));
+        if (jmp.into) sc = 1 - .88 * u * u; else if (jmp.out) sc = Math.min(1, .12 + .88 * Math.min(1, u * 1.5));
         if (u >= 1) {
           if (jmp.into) { const a = jmp.auto; jmp = null; inside = true; insideAuto = a; backAt = a ? performance.now() + rnd(4200, 7500) : 0; sc = 1; bub.classList.remove('on'); setIn(true); setMode('idle', 1); el.style.display = 'none'; requestAnimationFrame(loop); return; }
+          if (jmp.seat) { const sp = seatPos(); x = sp.x; y = sp.y; jmp = null; sc = 1; inWin = true; land(); setMode('sit', rnd(4, 7)); requestAnimationFrame(loop); return; }
           lv = free ? 'dock' : jmp.lv; side = free ? 'L' : jmp.side; x = tx; y = ty; jmp = null; sc = 1; land(); setMode('idle', .7);
         }
+      } else if (inWin) {
+        const sp = seatPos(); x = sp.x; y += (sp.y - y) * Math.min(1, dt * 16); if (Math.abs(sp.y - y) > 40) y = sp.y;
+        el.style.zIndex = String((parseInt(wins.askming.el.style.zIndex, 10) || 120) + 1);   // 跟著視窗的層級：別的視窗蓋上來時，他也一起被蓋住
+        if ((t -= dt) <= 0) { if (mode === 'sit' && Math.random() < .45) setMode('wave', 1.5); else setMode('sit', rnd(5, 9)); }
       } else if (mode === 'fall') {
         vy += 2400 * dt; y += vy * dt; x += (clamp(x, l.a, l.b) - x) * Math.min(1, dt * 10);
         if (leaving && y > innerHeight + 40) { leaving = false; away = true; el.style.display = 'none'; requestAnimationFrame(loop); return; }
@@ -2779,6 +2813,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
         const gNow = performance.now() < greetUntil ? greetFace : '';
         const rf = mode === 'push' ? 'push' : mode === 'tired' ? 'tired' : mode === 'dizzy' ? 'dizzy' : (mode === 'held' || mode === 'fall') ? 'shock' : mode === 'sleep' ? 'sleep' : (mode === 'react' && kind === 'huh') ? 'huh' : (mode === 'wave' && gNow) ? gNow : '';
         setRFace(rf);
+        const aw = wins.askming, av = aw && aw.el.querySelector('.nb-head img');   // 視窗標題旁的小頭像：他坐在視窗上時，頭像和他同一個表情
+        if (av) { const f = inWin ? rf : ''; if ((av.dataset.face || '') !== f) { if (!av.dataset.base) av.dataset.base = av.getAttribute('src'); av.dataset.face = f; av.setAttribute('src', f ? 'icons/askming-' + f + '.svg?v=1' : av.dataset.base); } }
       }
       { const ic = dock.querySelector('.it[data-app="askming"]'), gNow = performance.now() < greetUntil ? greetFace : '';
         setIFace(ic, hotIt ? 'shock' : inside ? 'shy' : mode === 'sleep' ? 'sleep' : gNow); }
@@ -2797,7 +2833,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     }
     const openBot = () => { setMode('wave', 1.2); if (!isPhone()) openWin('askming'); };
     const overIcon = () => { const it = getIcon(); if (!it) return null; const c = icRect(it), pad = 14, cx = x + W / 2, cy = y + H / 2; return (cx > c.r.left - pad && cx < c.r.right + pad && cy > c.r.top - pad - 10 && cy < c.r.bottom + pad) ? it : null; };
-    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (hotIt) { hotIt.classList.remove('mf-hot'); hotIt = null; } if (d.moved) { const ic = overIcon(); if (ic && !reduced()) { startInto(ic, false); return; } vy = 0; [lv, side] = lvAt(); goal = ''; const g = lim(); if (lv === 'dock' && y > g.g + 6) y = g.g - 24; dropH = Math.max(0, g.g - y); setMode('fall', 0); } else openBot(); };
+    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (hotIt) { hotIt.classList.remove('mf-hot'); hotIt = null; } if (d.moved) { inWin = false; el.style.zIndex = ''; seatBlocked = true; const ic = overIcon(); if (ic && !reduced()) { startInto(ic, false); return; } vy = 0; [lv, side] = lvAt(); goal = ''; const g = lim(); if (lv === 'dock' && y > g.g + 6) y = g.g - 24; dropH = Math.max(0, g.g - y); setMode('fall', 0); } else openBot(); };
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) {} drag = { sx: e.clientX, sy: e.clientY, ox: e.clientX - x, oy: e.clientY - y, moved: false }; });
     el.addEventListener('pointermove', e => {
       if (!drag) return; if (!e.buttons) return endDrag();
@@ -2812,7 +2848,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     document.addEventListener('pointermove', e => { cur.x = e.clientX; cur.y = e.clientY; cur.v = true; lastAct = lastMove = performance.now(); if (mode === 'sleep' && Math.hypot(e.clientX - (x + 23), e.clientY - (y + 30)) < 100) wake('嗨～我醒了'); }, { passive: true });
     ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastAct = performance.now(); }, true));
     // 其他功能呼叫的反應
-    window.__rbReact = id => { const m = { music: ['dance', 4.5, '音樂時間！'], camera: ['cam', 2.6, '笑一個～'], mine: ['flag', 3, '小心地雷！'], terminal: ['type', 3, '我也來敲指令'] }[id]; if (m) react(m[0], m[1], m[2]); };
+    window.__rbReact = id => { if (id === 'askming') setTimeout(() => { seatBlocked = false; if (inside) popOut('我來了！'); }, 80);
+      const m = { music: ['dance', 4.5, '音樂時間！'], camera: ['cam', 2.6, '笑一個～'], mine: ['flag', 3, '小心地雷！'], terminal: ['type', 3, '我也來敲指令'] }[id]; if (m) react(m[0], m[1], m[2]); };
     window.__rbClap = () => react('clap', 1.8, '丟得好！');
     if (S() && S().on) S().on(k => { if (k !== 'theme') return; const dk = root.dataset.theme === 'dark'; if (dk && !prevDark) react('cool', 3.4, '好暗，戴個墨鏡'); prevDark = dk; });
     if (reduced()) setMode('idle', 999); else setMode('idle', rnd(.6, 1.6));
