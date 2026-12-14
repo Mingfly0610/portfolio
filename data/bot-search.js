@@ -81,6 +81,11 @@
 
     // 回傳 { kind: 'one'|'many'|'maybe'|'cats'|null, items:[project index], text }
     function answer(text) {
+      { // 直接說出類別名稱：「程式設計」「動態設計」「活動視覺」→ 列出該類作品
+        let n = norm(text); ['有哪些', '你有', '你的', '你', '做過', '全部', '所有', '作品', '專案', '類', '的', '想看', '看看', '給我', '請問', '嗎', '呢'].forEach(g => { n = n.split(norm(g)).join(''); });
+        const CM = { programming: ['程式設計', '程式', '互動網頁設計', '互動網頁', '網頁設計', '互動設計', '寫程式'], animation: ['動態設計', '動態視覺設計', '動態視覺', '動態影片', '影片設計'], event: ['活動視覺設計', '活動視覺', '活動設計', '活動主視覺'] };
+        for (const k of Object.keys(CM)) if (CM[k].some(w => n === norm(w))) return { kind: 'catlist', cat: k };
+      }
       if (isGeneric(text)) return { kind: 'cats' };
       const res = search(text), TH = 2.4;
       const good = res.filter(r => r.sc >= TH);

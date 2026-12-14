@@ -2328,9 +2328,17 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       S.sectionList(i).forEach(s => { if (s.k !== skipSec) pChip(c, i, s.h, '', { 'data-sec': s.k }); });
       t.appendChild(c);
     };
+    const showCat = (cat, label) => {
+      const all = S.byCat(cat), shown = all.slice(0, 8); lastI = null;
+      sayRaw('「' + label + '」共有 ' + all.length + ' 件' + (all.length > shown.length ? '，先列出最近的 8 件' : '') + '，點下面可以直接了解或開啟：', t => {
+        const c = document.createElement('div'); c.className = 'nb-chips'; shown.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); });
+        if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
+      });
+    };
     const askProject = (text, r) => {
       if (r.kind === 'one') { lastI = r.i; sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
       lastI = null;
+      if (r.kind === 'catlist') { const cc = S.cats().find(x => x.cat === r.cat); showCat(r.cat, cc ? cc.label : text.trim()); return; }
       if (r.kind === 'cats') {
         const cs = S.cats();
         sayRaw('我的作品主要分成 ' + cs.length + ' 類：' + cs.map(c => c.label + ' ' + c.n + ' 件').join('、') + '。想先看哪一類？也可以直接輸入作品名稱或關鍵字。', t => {
@@ -2351,7 +2359,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
       const r = S ? S.answer(text) : { kind: null };
-      if (r.kind === 'one' || r.kind === 'many' || r.kind === 'cats') return askProject(text, r);
+      if (r.kind === 'one' || r.kind === 'many' || r.kind === 'cats' || r.kind === 'catlist') return askProject(text, r);
       if (S && lastI != null && norm(text).length <= 10) {   // 追問上一件作品：「設計想法」「用什麼軟體」
         const k = S.followup(text, lastI);
         if (k >= 0) { const i = lastI; return sayRaw(S.section(i, k), t => projChips(t, i, k)); }
@@ -2363,14 +2371,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); });
     wrap.addEventListener('click', e => {
       const cb = e.target.closest('[data-cat]');
-      if (cb && D && S) {
-        if (busy) return; const cat = cb.dataset.cat, label = cb.textContent.replace(/（\d+）$/, ''), all = S.byCat(cat), shown = all.slice(0, 8);
-        add('u', label); lastI = null;
-        sayRaw('「' + label + '」共有 ' + all.length + ' 件' + (all.length > shown.length ? '，先列出最近的 8 件' : '') + '，點下面可以直接了解或開啟：', t => {
-          const c = document.createElement('div'); c.className = 'nb-chips'; shown.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); });
-          if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
-        }); return;
-      }
+      if (cb && D && S) { if (busy) return; const label = cb.textContent.replace(/（\d+）$/, ''); add('u', label); showCat(cb.dataset.cat, label); return; }
       const pb = e.target.closest('[data-pi]');
       if (pb && D && S) {
         const i = +pb.dataset.pi, p = P[i]; if (!p) return;
