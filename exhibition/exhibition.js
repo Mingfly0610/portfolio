@@ -276,7 +276,143 @@ addEventListener('resize',()=>{renderer.setSize(wrap.clientWidth,wrap.clientHeig
 const clock=new T.Clock();
 const ONCE=/once=1/.test(location.search);window.__step=()=>loop(1/30);window.__sun=a=>{sunA=a};
 let clk=0,dip=0,sunA=.9;
+
+/* ---------- 走來走去的小銘（6 隻）：繞著展示櫃逛、看公仔、互相打招呼、推櫃子推不動，臉會換表情 ---------- */
+const WK={list:[],ready:false,tex:{},mat:{}};
+const WFACES = {"happy": "<path d=\"M14.4 21.8 q2.6 -4.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.4 21.8 q2.6 -4.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.6 25 q4.4 4.8 8.8 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "wink": "<rect x=\"14.3\" y=\"17\" width=\"5.4\" height=\"6.2\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"18.2\" cy=\"18.5\" r=\".95\" fill=\"#fff\"/><path d=\"M26.4 20.6 h5.4\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19.2 25.2 q3.8 3.6 7.6 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "heart": "<path d=\"M17 23.6 c-3.6 -2.3 -3.9 -4.5 -2.6 -5.5 c1.1 -.9 2.2 -.4 2.6 .6 c.4 -1 1.5 -1.5 2.6 -.6 c1.3 1 1 3.2 -2.6 5.5z\" fill=\"#FF5C7A\"/><path d=\"M29 23.6 c-3.6 -2.3 -3.9 -4.5 -2.6 -5.5 c1.1 -.9 2.2 -.4 2.6 .6 c.4 -1 1.5 -1.5 2.6 -.6 c1.3 1 1 3.2 -2.6 5.5z\" fill=\"#FF5C7A\"/><path d=\"M19.6 25.4 q3.4 3 6.8 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shock": "<rect x=\"14.1\" y=\"16.4\" width=\"5.8\" height=\"7.6\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"18.0\" cy=\"17.9\" r=\".95\" fill=\"#fff\"/><rect x=\"26.1\" y=\"16.4\" width=\"5.8\" height=\"7.6\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"30.0\" cy=\"17.9\" r=\".95\" fill=\"#fff\"/><ellipse cx=\"23\" cy=\"27\" rx=\"1.7\" ry=\"2\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\"/>", "star": "<path d=\"M17 17.2 l1.3 2.6 l2.9 .4 l-2.1 2 l.5 2.9 l-2.6 -1.4 l-2.6 1.4 l.5 -2.9 l-2.1 -2 l2.9 -.4z\" fill=\"#FFC928\"/><path d=\"M29 17.2 l1.3 2.6 l2.9 .4 l-2.1 2 l.5 2.9 l-2.6 -1.4 l-2.6 1.4 l.5 -2.9 l-2.1 -2 l2.9 -.4z\" fill=\"#FFC928\"/><path d=\"M20 26.6 q3 2.4 6 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "sleep": "<path d=\"M14.4 20.4 q2.6 2.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.4 20.4 q2.6 2.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.6 26.2 h3.8\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "huh": "<rect x=\"14.3\" y=\"17\" width=\"5.4\" height=\"6.2\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"18.2\" cy=\"18.5\" r=\".95\" fill=\"#fff\"/><rect x=\"27\" y=\"18.4\" width=\"4\" height=\"4.6\" rx=\"1\" fill=\"#FFC928\"/><path d=\"M19.6 26.6 q1.6 -1.8 3.2 0 t3.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"32.2\" y=\"17\" font-size=\"5\" font-weight=\"800\" fill=\"#FFC928\" font-family=\"sans-serif\">?</text>", "tired": "<path d=\"M14.3 20 h5.4 v1.2 a1.2 1.2 0 0 1 -1.2 1.2 h-3 a1.2 1.2 0 0 1 -1.2 -1.2z\" fill=\"#FFC928\"/><path d=\"M14 19.4 h6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.3 20 h5.4 v1.2 a1.2 1.2 0 0 1 -1.2 1.2 h-3 a1.2 1.2 0 0 1 -1.2 -1.2z\" fill=\"#FFC928\"/><path d=\"M26 19.4 h6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.4 26.8 q2.6 -1.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shy": "<path d=\"M14.4 21.8 q2.6 -4.2 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.4 21.8 q2.6 -4.2 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"13.4\" cy=\"25.6\" rx=\"2\" ry=\"1.1\" fill=\"#FF7A9A\" opacity=\".75\"/><ellipse cx=\"32.6\" cy=\"25.6\" rx=\"2\" ry=\"1.1\" fill=\"#FF7A9A\" opacity=\".75\"/><path d=\"M20.4 26 q2.6 2 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "dizzy": "<path d=\"M14.6 18 l4.8 4.8 M19.4 18 l-4.8 4.8\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.6 18 l4.8 4.8 M31.4 18 l-4.8 4.8\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19.4 26.8 q1.2 -1.6 2.4 0 t2.4 0 t2.4 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "push": "<path d=\"M14.6 17.8 l4.8 2.6 l-4.8 2.6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M31.4 17.8 l-4.8 2.6 l4.8 2.6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.4 26.4 h5.2\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"};
+const WAR=HW+1.25, WLIM=12.5, WSC=2.4/3.6;   // 展示櫃周圍的禁區半寬、可走範圍、縮放（身高約 2.4，比櫃子裡求職島公仔略高，遠看才清楚）
+const wRnd=(a,b)=>a+Math.random()*(b-a), wClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function wFaceMat(f){
+  if(WK.mat[f])return WK.mat[f];
+  const c=document.createElement('canvas');c.width=508;c.height=320;const t=new T.CanvasTexture(c);t.anisotropy=4;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="10.3 14 25.4 16" width="508" height="320"><rect x="10.3" y="14" width="25.4" height="16" rx="3.6" fill="#101D42"/>'+WFACES[f]+'</svg>';
+  const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,508,320);t.needsUpdate=true};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  return WK.mat[f]=new T.MeshBasicMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+}
+const W_PAL=[[0xe53935,0xff9f0a],[0xff8a3d,0x35c7b5],[0x34c759,0xff5c7a],[0xa86cf5,0xffc928],[0xff5c9a,0x4cabf7],[0x2fd2e0,0xe53935]];   // 每隻的天線球／耳罩顏色，一眼分得出是不同個體
+const W_SAY=['歡迎來到展覽廳！','我也在櫃子裡喔','今天來看公仔嗎？','這些都是我的朋友','小心地滑～','要不要抱抱？'];
+function wMake(src,i){
+  const root=src.clone(true);
+  const holder=new T.Group();holder.add(root);root.scale.setScalar(WSC);
+  // 換掉共用的材質（只有天線球與耳罩要變色，其他共用）
+  const ball=root.getObjectByName('body_13'),ear=root.getObjectByName('body_12');
+  ball.material=ball.material.clone();ball.material.color.setHex(W_PAL[i][0]);ear.material=ear.material.clone();ear.material.color.setHex(W_PAL[i][1]);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});
+  const eyes=[root.getObjectByName('body_7'),root.getObjectByName('body_8')];
+  const plane=new T.Mesh(new T.PlaneGeometry(1.2,.76),wFaceMat('happy'));plane.position.set(0,2.34,.74);plane.visible=false;root.add(plane);
+  const w={i,holder,root,plane,eyes,armL:root.getObjectByName('arm_L_side'),armR:root.getObjectByName('arm_R_side'),legL:root.getObjectByName('leg_L_side'),legR:root.getObjectByName('leg_R_side'),
+    x:0,z:0,yaw:0,tx:0,tz:0,mode:'walk',t:0,ph:Math.random()*6,speed:wRnd(1.15,1.55),face:'',faceT:wRnd(2,5),talk:0,cool:wRnd(4,10),lean:0,hop:0,buddy:null,say:0};
+  return w;
+}
+function wSetFace(w,f){if(f===w.face)return;w.face=f;if(!f){w.plane.visible=false;w.eyes.forEach(m=>m.visible=true)}else{w.plane.material=wFaceMat(f);w.plane.visible=true;w.eyes.forEach(m=>m.visible=false)}}
+const wInBox=(x,z,m=0)=>Math.abs(x)<WAR+m&&Math.abs(z)<WAR+m;
+function wPickGoal(w){   // 在可走範圍挑一個點（禁區外）
+  for(let k=0;k<20;k++){const x=wRnd(-WLIM,WLIM),z=wRnd(-WLIM,WLIM);if(!wInBox(x,z,.4)){w.tx=x;w.tz=z;return}}
+  w.tx=WLIM;w.tz=WLIM;
+}
+function wGoalCabinet(w){   // 走到某一面櫃子前面
+  const f=(Math.random()*4)|0,a=wRnd(-HW*.7,HW*.7),d=WAR+.15;
+  const p=[[a,d],[d,a],[a,-d],[-d,a]][f];w.tx=p[0];w.tz=p[1];w.faceCab=true;
+}
+function wStart(w,mode,t,face){w.mode=mode;w.t=t;if(face!==undefined)wSetFace(w,face)}
+function wNext(w){
+  const r=Math.random();w.faceCab=false;
+  if(r<.22){wGoalCabinet(w);wStart(w,'walk',30,'')}
+  else if(r<.42){wStart(w,'idle',wRnd(1.5,3.5),['','','happy','wink','shy'][(Math.random()*5)|0])}
+  else if(r<.52&&WK.camWave){wStart(w,'wave',wRnd(1.8,2.6),['happy','wink','heart','star'][(Math.random()*4)|0])}
+  else if(r<.60){wGoalCabinet(w);w.push=true;wStart(w,'walk',30,'')}
+  else if(r<.66){wStart(w,'sleep',wRnd(4,7),'sleep')}
+  else{wPickGoal(w);wStart(w,'walk',30,Math.random()<.2?'happy':'')}
+}
+function wReact(w){   // 被點到：跳一下、驚訝、然後開心揮手、說一句話
+  w.hop=1;wStart(w,'wave',2.2,'shock');w.faceT=.5;w.after='happy';
+  const el=WK.bub;if(el){w.say=2.6;el.textContent=W_SAY[(Math.random()*W_SAY.length)|0];WK.bubW=w}
+}
+function wUpdate(dt,now){
+  const cx=cam.position.x,cz=cam.position.z;
+  WK.camWave=true;
+  WK.list.forEach((w,idx)=>{
+    w.ph+=dt;w.cool-=dt;w.t-=dt;w.faceT-=dt;
+    if(w.faceT<=0&&w.after!==undefined){wSetFace(w,w.after);w.after=undefined;w.faceT=wRnd(2,4)}
+    let moving=false,wantYaw=null;
+    if(w.mode==='walk'){
+      const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);
+      if(d<.35){
+        if(w.push){w.push=false;w.mode='push';w.t=3.2;wSetFace(w,'push');wantYaw=Math.atan2(-w.x,-w.z)}
+        else if(w.faceCab){w.faceCab=false;w.mode='look';w.t=wRnd(3,5);wSetFace(w,['star','heart','happy','shock'][(Math.random()*4)|0])}
+        else wNext(w);
+      }else{
+        let sx=dx/d,sz=dz/d;
+        // 避開別隻小銘
+        WK.list.forEach(o=>{if(o===w)return;const ox=w.x-o.x,oz=w.z-o.z,od=Math.hypot(ox,oz);if(od<1.5&&od>.001){sx+=ox/od*(1.5-od)*1.2;sz+=oz/od*(1.5-od)*1.2}});
+        const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;
+        let nx=w.x+sx*w.speed*dt,nz=w.z+sz*w.speed*dt;
+        if(wInBox(nx,nz)){   // 撞到展示櫃禁區：沿著邊滑過去
+          const px=wClamp(nx,-WAR,WAR),pz=wClamp(nz,-WAR,WAR);
+          const ex=WAR-Math.abs(nx),ez=WAR-Math.abs(nz);
+          if(ex<ez)nx=Math.sign(nx||1)*WAR;else nz=Math.sign(nz||1)*WAR;
+          // 沿邊滑動時偏向目標比較近的那個方向（避免卡住）
+          if(Math.abs(nx)===WAR&&Math.abs(dz)>.2)nz+=Math.sign(dz)*w.speed*dt*.6;else if(Math.abs(nz)===WAR&&Math.abs(dx)>.2)nx+=Math.sign(dx)*w.speed*dt*.6;
+        }
+        w.x=wClamp(nx,-WLIM,WLIM);w.z=wClamp(nz,-WLIM,WLIM);wantYaw=Math.atan2(sx,sz);moving=true;
+        // 遇到別隻：停下來互相打招呼
+        if(w.cool<=0){const o=WK.list.find(o=>o!==w&&o.mode==='walk'&&o.cool<=0&&Math.hypot(o.x-w.x,o.z-w.z)<2.1);
+          if(o){const f=['heart','happy','wink'][(Math.random()*3)|0];[w,o].forEach(q=>{q.cool=wRnd(14,24);wStart(q,'meet',2.4,f)});w.buddy=o;o.buddy=w}}
+      }
+    }else if(w.mode==='meet'){
+      const o=w.buddy;if(o)wantYaw=Math.atan2(o.x-w.x,o.z-w.z);
+      if(w.t<=0)wNext(w);
+    }else if(w.mode==='look'||w.mode==='push'){
+      wantYaw=Math.atan2(-w.x,-w.z);
+      if(w.mode==='push'&&w.t<=0){w.mode='tired';w.t=3;wSetFace(w,'tired')}
+      else if(w.mode==='look'&&w.t<=0)wNext(w);
+    }else if(w.mode==='tired'){wantYaw=Math.atan2(-w.x,-w.z);if(w.t<=0){w.after='happy';w.faceT=.1;wStart(w,'idle',1.2)}}
+    else if(w.mode==='wave'){wantYaw=Math.atan2(cx-w.x,cz-w.z);if(w.t<=0)wNext(w)}
+    else if(w.mode==='idle'){if(w.t<=0)wNext(w)}
+    else if(w.mode==='sleep'){if(w.t<=0){wSetFace(w,'');w.hop=.4;wStart(w,'wave',1.2,'happy')}}
+    // 偶爾換一下表情（走路／發呆時）
+    if(w.faceT<=0&&(w.mode==='walk'||w.mode==='idle')&&!w.push){w.faceT=wRnd(3,7);wSetFace(w,Math.random()<.55?'':['happy','wink','shy','huh','heart'][(Math.random()*5)|0])}
+    // 轉身
+    if(wantYaw!==null){let dy=wantYaw-w.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));w.yaw+=dy*Math.min(1,dt*(w.mode==='walk'?7:5))}
+    // 動作
+    const k=moving?1:0;w.sw=(w.sw||0)+(k-(w.sw||0))*Math.min(1,dt*8);
+    const sp=Math.sin(w.ph*w.speed*5.2),a=sp*.75*w.sw;
+    let aL=a,aR=-a,lL=-a*.8,lR=a*.8,azL=0,azR=0,lean=0;
+    if(w.mode==='wave'||w.mode==='meet'){aR=0;azR=2.45+Math.sin(w.ph*11)*.35;aL=0}
+    if(w.mode==='push'){aL=aR=-1.45;lean=.16+Math.sin(w.ph*14)*.04;lL=lR=0}
+    if(w.mode==='tired'){aL=aR=.15;lean=.3;lL=lR=0}
+    if(w.mode==='sleep'){aL=aR=.1;lean=.2+Math.sin(w.ph*2)*.03;lL=lR=0}
+    if(w.mode==='look'){aL=aR=0;lL=lR=0}
+    w.armL.rotation.x=aL;w.armR.rotation.x=aR;w.armL.rotation.z=azL;w.armR.rotation.z=azR;w.legL.rotation.x=lL;w.legR.rotation.x=lR;
+    w.lean+=(lean-w.lean)*Math.min(1,dt*6);
+    w.hop=Math.max(0,w.hop-dt*2.2);
+    const bob=Math.abs(sp)*.05*w.sw*WSC*3.6/2.05*.55+Math.sin(w.hop*Math.PI)*.9;
+    w.holder.position.set(w.x,bob,w.z);w.holder.rotation.set(w.lean,w.yaw,0,'YXZ');
+  });
+  // 說話泡泡（點到之後）
+  const b=WK.bub;if(b){const w=WK.bubW;if(w&&w.say>0){w.say-=dt;const v=new T.Vector3(w.x,2.75,w.z).project(cam),r=renderer.domElement.getBoundingClientRect();
+      b.style.left=((v.x*.5+.5)*r.width+r.left)+'px';b.style.top=((-v.y*.5+.5)*r.height+r.top-14)+'px';b.style.opacity=v.z<1?1:0}else b.style.opacity=0}
+}
+function wInit(src){
+  for(let i=0;i<6;i++){const w=wMake(src,i);const ang=i/6*Math.PI*2+wRnd(-.3,.3),r=WAR+wRnd(1.5,4.5);w.x=Math.sin(ang)*r;w.z=Math.cos(ang)*r;w.yaw=wRnd(-3,3);wPickGoal(w);scene.add(w.holder);WK.list.push(w)}
+  const b=document.createElement('div');b.style.cssText="position:fixed;z-index:5;transform:translate(-50%,-100%);padding:7px 14px;border-radius:99px;color:#4a5064;font:600 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(40,50,80,.14),inset 0 0 0 1px rgba(255,255,255,.7);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap";document.body.appendChild(b);WK.bub=b;
+  // 點到小銘：優先反應，不讓背後的公仔被選中
+  const ray=new T.Raycaster(),m2=new T.Vector2();let dn=null;
+  const hitW=e=>{const r=renderer.domElement.getBoundingClientRect();m2.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(m2,cam);
+    const hs=ray.intersectObjects(WK.list.map(w=>w.holder),true);if(!hs.length)return null;let o=hs[0].object;while(o&&!WK.list.some(w=>w.holder===o))o=o.parent;return WK.list.find(w=>w.holder===o)||null};
+  renderer.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]},true);
+  renderer.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const w=hitW(e);if(w){wReact(w);e.stopImmediatePropagation()}},true);
+  renderer.domElement.addEventListener('pointermove',e=>{if(hitW(e))renderer.domElement.style.cursor='pointer'},true);
+  WK.ready=true;WK.setFace=wSetFace;window.__walkers=WK;
+}
+if(!/walkers=0/.test(location.search)){
+  const cb=g=>{g.scene.traverse(o=>{if(o.isMesh&&o.material){o.material.roughness=.55;o.material.metalness=0}});wInit(g.scene)};
+  if(window.OX_GLB){const bin=atob(window.OX_GLB.robot),buf=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)buf[k]=bin.charCodeAt(k);loader.parse(buf.buffer,'',cb,e=>console.error('walkers',e))}
+  else loader.load('models/robot.glb',cb,undefined,e=>console.error('walkers',e));
+}
+
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
+  if(WK.ready&&!window.__pause)wUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
   if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>14)ctl.autoRotate=true}
   if(hover&&hover.face!==facing()){hover=null;tip.style.opacity=0;renderer.domElement.style.cursor='grab'}
