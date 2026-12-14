@@ -2452,7 +2452,13 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const W = 46, H = 60, SPEED = 38, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => root.classList.contains('reduce') || mq.matches;
     const MODES = ['walk', 'idle', 'wave', 'held', 'fall', 'jump', 'react', 'sleep', 'dizzy', 'sit'];
-    const dockLim = () => { const r = dock.getBoundingClientRect(); if (!r.width || r.top > innerHeight - 14) return { a: 24, b: Math.max(24, innerWidth - 24 - W), g: innerHeight - H + 2 }; return { a: r.left + 30, b: Math.max(r.left + 30, r.right - 30 - W), g: r.top - H + 4 }; };
+    // 開場時整個網頁被 3D 變形貼進筆電螢幕，getBoundingClientRect 量到的是變形後的位置；這時改用沒變形的版面位置（置中、離底 8px，再乘上 Dock 縮放）
+    const dockRect = () => {
+      if (!document.documentElement.classList.contains('intro-on')) return dock.getBoundingClientRect();
+      const sc = parseFloat(getComputedStyle(dock).getPropertyValue('--mf-dk')) || 1, w = dock.offsetWidth * sc, h = dock.offsetHeight * sc, l = (innerWidth - w) / 2, t = innerHeight - 8 - h;
+      return { left: l, right: l + w, top: t, bottom: t + h, width: w, height: h };
+    };
+    const dockLim = () => { const r = dockRect(); if (!r.width || r.top > innerHeight - 14) return { a: 24, b: Math.max(24, innerWidth - 24 - W), g: innerHeight - H + 2 }; return { a: r.left + 30, b: Math.max(r.left + 30, r.right - 30 - W), g: r.top - H + 4 }; };
     let l = dockLim(), x = rnd(l.a, l.b), y = l.g, dir = Math.random() < .5 ? -1 : 1, mode = 'idle', kind = '', t = rnd(.6, 1.6), vy = 0, drag = null, onWin = null, onWinT = 0, jmp = null, dropH = 0;
     let last = performance.now(), lastAct = last, lastMove = 0, greetCd = 0, nextChat = last + rnd(20000, 40000), nextYawn = last + 90000, lastHour = new Date().getHours(), bt = 0, prevDark = root.dataset.theme === 'dark';
     const cur = { x: 0, y: 0, v: false };
