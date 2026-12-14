@@ -2614,7 +2614,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
         const g = dockLim(); away = false; jmp = null; lv = 'dock'; side = 'L'; goal = ''; x = rnd(g.a, g.b); dropH = 0;
         if (reduced()) { y = g.g; setMode('idle', 999); return; }
         y = -H - 14; vy = 0; setMode('fall', 0);   // 從畫面上方跳下來，落在 Dock 上
-        say('點我，問問小銘吧', 3000);
+        say('嗨，歡迎來到 MingFly. OS', 3000);
       }, 60);
     };
     let wasIntro = root.classList.contains('intro-on');
