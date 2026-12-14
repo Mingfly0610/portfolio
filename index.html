@@ -2083,7 +2083,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     body.appendChild(gr);
     const main = gr.querySelector('.ng-main'), lb = gr.querySelector('.ng-lb'), big = gr.querySelector('.ng-big'), cap = gr.querySelector('.ng-cap');
     const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const m = en.target.querySelector('[data-src]'); if (m) { m.src = m.dataset.src; m.removeAttribute('data-src'); } io.unobserve(en.target); }), { root: isPhone() ? gr : main, rootMargin: '200px' });   // 手機：整個畫廊一起捲動，所以用外層當觀察範圍
-    let cur = [], ix = 0;
+    if (isPhone()) body.appendChild(lb);   // 手機：大圖放在捲動區外面，才不會跟著畫廊一起捲
+    let cur = [], ix = 0, layer = false;
     function draw(c) {
       cur = c === 'all' ? P.slice() : P.filter(p => p.category === c);
       main.innerHTML = cur.map((p, i) => { const ar = Math.max(.6, Math.min(1.9, p.ar || 1.5)), vid = isVid(p);
@@ -2096,8 +2097,10 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const vid = isVid(p), src = root(vid ? ((p.videos && p.videos[0]) || p.thumb) : ((p.images && p.images[0]) || p.thumb));
       big.innerHTML = vid ? `<video src="${src}" autoplay muted loop playsinline></video>` : `<img src="${src}" alt="">`;
       cap.textContent = `${cleanTitle(p.title)}${p.year ? '　' + p.year : ''}　(${ix + 1} / ${cur.length})`; lb.classList.add('on');
+      if (isPhone() && !layer && window.__phoneLayer) { layer = true; window.__phoneLayer.push(() => { layer = false; hide(); }); }   // 手機：大圖算一層，手勢或瀏覽器返回會先關掉大圖
     }
-    const close = () => { lb.classList.remove('on'); big.innerHTML = ''; };
+    const hide = () => { lb.classList.remove('on'); big.innerHTML = ''; };
+    const close = () => { if (layer && window.__phoneLayer) { window.__phoneLayer.pop(); return; } hide(); };
     main.addEventListener('click', e => { const t = e.target.closest('.ng-ph'); if (t) show(+t.dataset.i); });
     lb.querySelector('.ng-x').onclick = close; lb.querySelector('.ng-p').onclick = () => show(ix - 1); lb.querySelector('.ng-n').onclick = () => show(ix + 1);
     lb.querySelector('.ng-go').onclick = () => { const p = cur[ix]; if (p) openProj(p, cur); };
@@ -2880,6 +2883,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     host = document.createElement('div'); host.className = 'pna pna-' + k; host.dataset.k = k; sc.appendChild(host);
     if (k === 'bot') naBot(host); else if (k === 'gal') naGallery(host); else if (k === 'mus') naMusic(host); else if (k === 'cam') naCamera(host, document.createElement('div')); else if (k === 'pho') naPhotos(host);
   }
+  window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1) };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
   window.__phoneTrial = p => renderTrial(p, curApp);
