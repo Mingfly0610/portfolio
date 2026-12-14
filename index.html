@@ -2300,8 +2300,9 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const add = (cls, text) => { const d = document.createElement('div'); d.className = 'nb-m ' + cls; if (text != null) d.textContent = text; msgs.appendChild(d); down(); return d; };
     const chip = (cls, label, attr) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nb-chip ' + cls; b.textContent = label; b.setAttribute(attr[0], attr[1]); return b; };
     const byId = id => D.qa.find(x => x.id === id);
-    const addChips = (d, ids, apps) => {
+    const addChips = (d, ids, apps, acts) => {
       const c = document.createElement('div'); c.className = 'nb-chips';
+      (acts || []).forEach(([k, label]) => c.appendChild(chip('app', label, ['data-act', k])));
       (apps || []).forEach(([app, label]) => { if (APPS[app]) c.appendChild(chip('app', label, ['data-open-app', app])); });
       (ids || []).forEach(id => { const q = byId(id); if (q) c.appendChild(chip('', q.q, ['data-q', id])); });
       if (c.children.length) d.appendChild(c);
@@ -2314,14 +2315,39 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { sc += kscore(n, k); }); if (sc > bs) { bs = sc; best = q; } });
       lastScore = bs; return best;
     };
-    const say = qa => sayRaw(qa ? qa.a : D.fallback, t => {
-      if (qa && qa.picks && S) {   // 代表作：直接附上作品按鈕，點了就能了解或開啟
+    let rotI = {};
+    const say = qa => {
+      let text = qa ? qa.a : D.fallback;
+      if (qa && qa.rot) { const k = rotI[qa.id] || 0; text += '\n' + qa.rot[k % qa.rot.length]; rotI[qa.id] = k + 1; }
+      sayRaw(text, t => {
+        if (qa && qa.picks && S) {   // 代表作：直接附上作品按鈕，點了就能了解或開啟
+          const c = document.createElement('div'); c.className = 'nb-chips';
+          qa.picks.forEach(([yr, key]) => { const i = P.findIndex(p => (!yr || +p.year === yr) && S.cleanTitle(p.title).includes(key)); if (i >= 0) { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); } });
+          if (c.children.length) t.appendChild(c);
+        }
+        if (qa && qa.tourStart) { const c = document.createElement('div'); c.className = 'nb-chips'; c.appendChild(chip('app', '開始導覽', ['data-tour', 0])); t.appendChild(c); }
+        addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null, qa ? qa.acts : null);
+      });
+    };
+    // ---- 導覽：一步一步介紹桌面、Dock、選單列、作品入口、設定、小 App ----
+    const doAct = k => {
+      const M = window.MFS; if (!M) return '這個動作現在還不能用。';
+      if (k === 'tidy') { M.tidy(); return '已整理桌面。'; }
+      if (k === 'theme') { const to = M.theme() === 'dark' ? 'light' : 'dark'; M.set('mode', to); return '已切換成' + (to === 'dark' ? '深色' : '淺色') + '模式。'; }
+      if (k === 'launchpad') { const it = document.querySelector('.dock .it[data-app="apps"]'); if (it) it.click(); return '已打開所有 App，再點一下空白處就會收起來。'; }
+      return '';
+    };
+    const showTour = k => {
+      const T = D.tour || [], st = T[k]; if (!st) return;
+      sayRaw('（' + (k + 1) + '／' + T.length + '）' + st.t, t => {
         const c = document.createElement('div'); c.className = 'nb-chips';
-        qa.picks.forEach(([yr, key]) => { const i = P.findIndex(p => (!yr || +p.year === yr) && S.cleanTitle(p.title).includes(key)); if (i >= 0) { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); } });
+        (st.acts || []).forEach(([a, label]) => c.appendChild(chip('app', label, ['data-act', a])));
+        (st.apps || []).forEach(([app, label]) => { if (APPS[app]) c.appendChild(chip('app', label, ['data-open-app', app])); });
+        if (k + 1 < T.length) c.appendChild(chip('', '下一步', ['data-tour', k + 1]));
+        (st.ids || []).forEach(id => { const q = byId(id); if (q) c.appendChild(chip('', q.q, ['data-q', id])); });
         if (c.children.length) t.appendChild(c);
-      }
-      addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null);
-    });
+      });
+    };
     const sayRaw = (text, build) => {
       busy = true; const t = add('b nb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
       setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; }, 380 + Math.random() * 260);
@@ -2383,6 +2409,10 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     };
     form.addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; ask(v); });
     wrap.addEventListener('click', e => {
+      const ab = e.target.closest('[data-act]');
+      if (ab && D) { if (busy) return; add('u', ab.textContent); const msg = doAct(ab.dataset.act); if (msg) sayRaw(msg, () => {}); return; }
+      const tb = e.target.closest('[data-tour]');
+      if (tb && D) { if (busy) return; add('u', tb.textContent); showTour(+tb.dataset.tour); return; }
       const cb = e.target.closest('[data-cat]');
       if (cb && D && S) { if (busy) return; const label = cb.textContent.replace(/（\d+）$/, ''); add('u', label); showCat(cb.dataset.cat, label); return; }
       const pb = e.target.closest('[data-pi]');
