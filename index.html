@@ -2606,6 +2606,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       setMode('wave', 1.6); say('我先走一步了！', 1500);   // 先揮手說一聲
       leaveT = setTimeout(() => { bub.classList.remove('on'); leaving = true; vy = -560; dropH = 0; setMode('fall', 0); }, 950);   // 再小跳一下，掉出畫面底下
     };
+    let greeted = false;
     const rbEnter = () => {
       clearTimeout(enterT); clearTimeout(leaveT);
       enterT = setTimeout(() => {   // 桌面一揭開就出場（開場畫面在這一刻已經直接移除，不用再等）
@@ -2614,7 +2615,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
         const g = dockLim(); away = false; jmp = null; lv = 'dock'; side = 'L'; goal = ''; x = rnd(g.a, g.b); dropH = 0;
         if (reduced()) { y = g.g; setMode('idle', 999); return; }
         y = -H - 14; vy = 0; setMode('fall', 0);   // 從畫面上方跳下來，落在 Dock 上
-        say('嗨，歡迎來到 MingFly. OS', 3000);
+        say(greeted ? '我回來了！' : '嗨，歡迎來到 MingFly. OS', 3000); greeted = true;   // 網頁刷新後第一次進場是歡迎語，之後滾回開場再下來才說「我回來了」
       }, 60);
     };
     let wasIntro = root.classList.contains('intro-on');
