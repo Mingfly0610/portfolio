@@ -2307,10 +2307,12 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (c.children.length) d.appendChild(c);
     };
     const norm = s => String(s).toLowerCase().replace(/[\s,.。，、！!？?~～…\-_'"「」()（）]/g, '');
+    const kscore = (n, k) => { k = norm(k); if (!k || !n.includes(k)) return 0; if (/^[a-z]{1,3}$/.test(k) && !new RegExp('(^|[^a-z])' + k + '([^a-z]|$)').test(n)) return 0; return k.length; };   // 短英文關鍵字（ai、os、hi…）要整個字對到，避免 email 被當成 ai
+    let lastScore = 0;
     const match = text => {
-      const n = norm(text); let best = null, bs = 0;
-      D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { k = norm(k); if (k && n.includes(k)) sc += k.length; }); if (sc > bs) { bs = sc; best = q; } });
-      return best;
+      const n = String(text).toLowerCase().replace(/[\s,.。，、！!？?~～…\-_'"「」()（）]/g, ''); let best = null, bs = 0;
+      D.qa.forEach(q => { let sc = 0; q.keys.forEach(k => { sc += kscore(n, k); }); if (sc > bs) { bs = sc; best = q; } });
+      lastScore = bs; return best;
     };
     const say = qa => sayRaw(qa ? qa.a : D.fallback, t => addChips(t, qa ? qa.next : D.chips, qa ? qa.apps : null));
     const sayRaw = (text, build) => {
@@ -2338,6 +2340,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const askProject = (text, r) => {
       if (r.kind === 'one') { lastI = r.i; sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
       lastI = null;
+      if (r.kind === 'clients') { const cl = r.clients; sayRaw('作品裡出現過的客戶與單位有 ' + cl.length + ' 個：' + cl.slice(0, 14).join('、') + (cl.length > 14 ? ' 等' : '') + '。輸入其中一個名稱，我可以列出相關作品。', t => { const c = document.createElement('div'); c.className = 'nb-chips'; if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c); }); return; }
       if (r.kind === 'catlist') { const cc = S.cats().find(x => x.cat === r.cat); showCat(r.cat, cc ? cc.label : text.trim()); return; }
       if (r.kind === 'cats') {
         const cs = S.cats();
@@ -2359,7 +2362,10 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
       const r = S ? S.answer(text) : { kind: null };
-      if (r.kind === 'one' || r.kind === 'many' || r.kind === 'cats' || r.kind === 'catlist') return askProject(text, r);
+      if ((r.kind === 'one' || r.kind === 'many') && !r.strong) {   // 只是內文碰巧提到：如果這句其實是在問小銘本人或網站（優勢、公司、聯絡方式…），優先用一般問答
+        const q0 = match(text); if (q0 && lastScore >= 3) return say(q0);
+      }
+      if (r.kind === 'one' || r.kind === 'many' || r.kind === 'cats' || r.kind === 'catlist' || r.kind === 'clients') return askProject(text, r);
       if (S && lastI != null && norm(text).length <= 10) {   // 追問上一件作品：「設計想法」「用什麼軟體」
         const k = S.followup(text, lastI);
         if (k >= 0) { const i = lastI; return sayRaw(S.section(i, k), t => projChips(t, i, k)); }
