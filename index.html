@@ -2347,11 +2347,11 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const askProject = (text, r) => {
       if (r.kind === 'one') { lastI = r.i; sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
       lastI = null;
-      if (r.kind === 'clients') { const cl = r.clients; sayRaw('作品裡出現過的客戶與單位有 ' + cl.length + ' 個：' + cl.slice(0, 14).join('、') + (cl.length > 14 ? ' 等' : '') + '。輸入其中一個名稱，我可以列出相關作品。', t => { const c = document.createElement('div'); c.className = 'nb-chips'; if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c); }); return; }
+      if (r.kind === 'clients') { const cl = r.clients; sayRaw('作品裡出現過的客戶與單位有 ' + cl.length + ' 個：' + cl.slice(0, 14).join('、') + (cl.length > 14 ? ' 等' : '') + '。輸入其中一個名稱，就能列出相關作品。', t => { const c = document.createElement('div'); c.className = 'nb-chips'; if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c); }); return; }
       if (r.kind === 'catlist') { const cc = S.cats().find(x => x.cat === r.cat); showCat(r.cat, cc ? cc.label : text.trim()); return; }
       if (r.kind === 'cats') {
         const cs = S.cats();
-        sayRaw('我的作品主要分成 ' + cs.length + ' 類：' + cs.map(c => c.label + ' ' + c.n + ' 件').join('、') + '。想先看哪一類？也可以直接輸入作品名稱或關鍵字。', t => {
+        sayRaw('作品主要分成 ' + cs.length + ' 類：' + cs.map(c => c.label + ' ' + c.n + ' 件').join('、') + '。想先看哪一類？也可以直接輸入作品名稱或關鍵字。', t => {
           const c = document.createElement('div'); c.className = 'nb-chips';
           cs.forEach(x => c.appendChild(chip('', x.label + '（' + x.n + '）', ['data-cat', x.cat])));
           if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
@@ -2359,12 +2359,12 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       }
       if (r.kind === 'many') {
         const shown = r.items.slice(0, 8), more = r.items.length - shown.length;
-        sayRaw('我找到 ' + r.items.length + ' 件和「' + text.trim() + '」有關的作品' + (more > 0 ? '，先列出最相關的 8 件' : '') + '，點下面可以直接開啟，也可以再問我其中一件的細節：', t => {
+        sayRaw('找到 ' + r.items.length + ' 件和「' + text.trim() + '」有關的作品' + (more > 0 ? '，先列出最相關的 8 件' : '') + '，點下面可以直接開啟，也可以再問其中一件的細節：', t => {
           const c = document.createElement('div'); c.className = 'nb-chips'; shown.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); });
           if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
         }); return;
       }
-      sayRaw('我不太確定你問的是哪一件，你是不是想找這些？', t => { const c = document.createElement('div'); c.className = 'nb-chips'; r.items.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); }); t.appendChild(c); });
+      sayRaw('不太確定你問的是哪一件，你是不是想找這些？', t => { const c = document.createElement('div'); c.className = 'nb-chips'; r.items.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); }); t.appendChild(c); });
     };
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
