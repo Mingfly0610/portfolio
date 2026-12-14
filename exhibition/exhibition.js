@@ -307,6 +307,13 @@ function wMake(src,i,pal){
   return w;
 }
 function wSetFace(w,f){if(f===w.face)return;w.face=f;if(!f){w.plane.visible=false;w.eyes.forEach(m=>m.visible=true)}else{w.plane.material=wFaceMat(f);w.plane.visible=true;w.eyes.forEach(m=>m.visible=false)}}
+function wSegHits(ax,az,bx,bz,m){for(let k=1;k<=14;k++){const u=k/15;if(wInBox(ax+(bx-ax)*u,az+(bz-az)*u,m))return true}return false}
+function wRoute(w){   // 目標被展示櫃擋住時，先繞去最近的角落
+  if(!wSegHits(w.x,w.z,w.tx,w.tz,.3))return [w.tx,w.tz];
+  const C=WAR+.7,cs=[[C,C],[C,-C],[-C,C],[-C,-C]];let best=null,bd=1e9;
+  cs.forEach(c=>{const d=Math.hypot(c[0]-w.x,c[1]-w.z)+(wSegHits(c[0],c[1],w.tx,w.tz,.3)?1000:0)+Math.hypot(c[0]-w.tx,c[1]-w.tz)*.5;if(d<bd){bd=d;best=c}});
+  return best;
+}
 const wInBox=(x,z,m=0)=>Math.abs(x)<WAR+m&&Math.abs(z)<WAR+m;
 function wPickGoal(w){   // 在可走範圍挑一個點（禁區外）
   for(let k=0;k<20;k++){const x=wRnd(-WLIM,WLIM),z=wRnd(-WLIM,WLIM);if(!wInBox(x,z,.4)){w.tx=x;w.tz=z;return}}
@@ -316,7 +323,7 @@ function wGoalCabinet(w){   // 走到某一面櫃子前面
   const f=(Math.random()*4)|0,a=wRnd(-HW*.7,HW*.7),d=WAR+.15;
   const p=[[a,d],[d,a],[a,-d],[-d,a]][f];w.tx=p[0];w.tz=p[1];w.faceCab=true;
 }
-function wStart(w,mode,t,face){w.mode=mode;w.t=t;if(face!==undefined)wSetFace(w,face)}
+function wStart(w,mode,t,face){w.stk=0;w.mode=mode;w.t=t;if(face!==undefined)wSetFace(w,face)}
 function wNext(w){
   const r=Math.random();w.faceCab=false;
   if(r<.22){wGoalCabinet(w);wStart(w,'walk',30,'')}
@@ -339,8 +346,10 @@ function wUpdate(dt,now){
     if(w.faceT<=0&&w.after!==undefined){wSetFace(w,w.after);w.after=undefined;w.faceT=wRnd(2,4)}
     let moving=false,wantYaw=null;
     if(w.mode==='walk'){
-      const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);
-      if(d<.35){
+      const rt=wRoute(w),isW=rt[0]!==w.tx||rt[1]!==w.tz;
+      const dx=rt[0]-w.x,dz=rt[1]-w.z,d=Math.hypot(dx,dz),gd=Math.hypot(w.tx-w.x,w.tz-w.z);
+      if(w.stk>1.6){w.stk=0;w.push=false;w.faceCab=false;wNext(w)}
+      else if(gd<.45||(!isW&&d<.35)){
         if(w.push){w.push=false;w.mode='push';w.t=3.2;wSetFace(w,'push');wantYaw=Math.atan2(-w.x,-w.z)}
         else if(w.faceCab){w.faceCab=false;w.mode='look';w.t=wRnd(3,5);wSetFace(w,['star','heart','happy','shock'][(Math.random()*4)|0])}
         else wNext(w);
@@ -357,7 +366,9 @@ function wUpdate(dt,now){
           // 沿邊滑動時偏向目標比較近的那個方向（避免卡住）
           if(Math.abs(nx)===WAR&&Math.abs(dz)>.2)nz+=Math.sign(dz)*w.speed*dt*.6;else if(Math.abs(nz)===WAR&&Math.abs(dx)>.2)nx+=Math.sign(dx)*w.speed*dt*.6;
         }
+        const ox0=w.x,oz0=w.z;
         w.x=wClamp(nx,-WLIM,WLIM);w.z=wClamp(nz,-WLIM,WLIM);wantYaw=Math.atan2(sx,sz);moving=true;
+        w.stk=Math.hypot(w.x-ox0,w.z-oz0)<w.speed*dt*.4?(w.stk||0)+dt:Math.max(0,(w.stk||0)-dt*2);
         // 遇到別隻：停下來互相打招呼
         if(w.cool<=0){const o=WK.list.find(o=>o!==w&&o.mode==='walk'&&o.cool<=0&&Math.hypot(o.x-w.x,o.z-w.z)<2.1);
           if(o){const f=['heart','happy','wink'][(Math.random()*3)|0];[w,o].forEach(q=>{q.cool=wRnd(14,24);wStart(q,'meet',2.4,f)});w.buddy=o;o.buddy=w}}
@@ -383,7 +394,7 @@ function wUpdate(dt,now){
     const k=moving?1:0;w.sw=(w.sw||0)+(k-(w.sw||0))*Math.min(1,dt*8);
     const sp=Math.sin(w.ph*w.speed*5.2),a=sp*.75*w.sw;
     let aL=a,aR=-a,lL=-a*.8,lR=a*.8,azL=0,azR=0,lean=0;
-    if(w.mode==='wave'||w.mode==='meet'){aR=0;azR=2.45+Math.sin(w.ph*11)*.35;aL=0}
+    if(w.mode==='wave'||w.mode==='meet'){aR=0;azR=1.85+Math.sin(w.ph*11)*.3;aL=0}
     if(w.mode==='push'){aL=aR=-1.45;lean=.16+Math.sin(w.ph*14)*.04;lL=lR=0}
     if(w.mode==='tired'){aL=aR=.15;lean=.3;lL=lR=0}
     if(w.mode==='sleep'){aL=aR=.1;lean=.2+Math.sin(w.ph*2)*.03;lL=lR=0}
