@@ -794,6 +794,26 @@ html[data-theme=dark] .nb-chip.app { background: linear-gradient(180deg, rgba(86
 .mf-robot.sleep .rb-zz { opacity: 1; }
 .mf-robot .rb-zz text { font: 800 7px/1 -apple-system, sans-serif; fill: #6b7a99; animation: rb-zz 2.4s ease-out infinite; }
 .mf-robot .rb-zz text:nth-child(2) { animation-delay: .8s; } .mf-robot .rb-zz text:nth-child(3) { animation-delay: 1.6s; }
+/* 推 Dock：使盡全力、推不動，然後累倒在地上喘氣（--pd：Dock 在右邊 = 1、在左邊 = -1） */
+.mf-robot.push .rb-in { animation: rb-push .46s ease-in-out infinite; }
+.mf-robot.push .rb-aL, .mf-robot.push .rb-aR { animation: none; transform: rotate(calc(var(--pd, 1) * -86deg)); }
+.mf-robot.push .rb-lL { animation: rb-step .23s ease-in-out infinite; } .mf-robot.push .rb-lR { animation: rb-step .23s ease-in-out infinite -.115s; }
+.mf-robot.push .rb-e1, .mf-robot.push .rb-e2, .mf-robot.tired .rb-e1, .mf-robot.tired .rb-e2 { animation: none; transform: scaleY(.38); }
+.mf-robot.push .rb-ant { animation-duration: .3s; }
+.mf-robot.tired .rb-in { animation: rb-slump .5s cubic-bezier(.3, 0, .6, 1) forwards, rb-pant 1.8s ease-in-out .5s infinite; }
+.mf-robot.tired .rb-aL { animation: none; transform: rotate(18deg); } .mf-robot.tired .rb-aR { animation: none; transform: rotate(-18deg); }
+.mf-robot.tired .rb-ant { animation: none; transform: rotate(-34deg); }
+.mf-robot .rb-sw { opacity: 0; transform: translate(calc(var(--pd, 1) * -24px), 0); }
+.mf-robot.push .rb-sw, .mf-robot.tired .rb-sw { opacity: 1; }
+.mf-robot.tired .rb-sw { transform: translate(calc(var(--pd, 1) * -34px), 22px); }
+.mf-robot .rb-sw path { animation: rb-sweat .9s ease-in infinite; } .mf-robot .rb-sw path:nth-child(2) { animation-delay: .45s; }
+.mf-robot.tired .rb-sw path { animation-duration: 1.7s; }
+.mf-robot.tired .rb-sw text { opacity: 1; } .mf-robot .rb-sw text { opacity: 0; font: 800 6px/1 -apple-system, sans-serif; fill: #6b7a99; animation: rb-puff 1.8s ease-out infinite; }
+@keyframes rb-push { 0%, 100% { transform: rotate(calc(var(--pd, 1) * 7deg)); } 50% { transform: rotate(calc(var(--pd, 1) * 13deg)) translateX(calc(var(--pd, 1) * 2px)); } }
+@keyframes rb-slump { 0% { transform: rotate(calc(var(--pd, 1) * 10deg)); } 55% { transform: rotate(calc(var(--pd, 1) * -96deg)) translateX(calc(var(--pd, 1) * 2px)); } 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)); } }
+@keyframes rb-pant { 0%, 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1, 1); } 50% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1.04, .96); } }
+@keyframes rb-sweat { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
+@keyframes rb-puff { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px); } }
 /* 暈眩 */
 .mf-robot.dizzy .rb-in { animation: rb-wobble .42s ease-in-out infinite; }
 .mf-robot.dizzy .rb-e1, .mf-robot.dizzy .rb-e2 { animation: none; transform: scaleY(.5); }
@@ -850,8 +870,11 @@ html.reduce .mf-robot *, html.reduce .mf-robot { animation: none !important; tra
 /* 本體與尖角是同一個形狀：玻璃層與邊緣光共用一條路徑（由 JS 產生） */
 .mf-robot-bubble::before, .mf-robot-bubble::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -9px; z-index: -1; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
 .mf-robot-bubble.below::before, .mf-robot-bubble.below::after { top: -9px; bottom: 0; }
-.mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-mask: var(--bshape) 0 0 / 100% 100% no-repeat; mask: var(--bshape) 0 0 / 100% 100% no-repeat; }
+.mf-robot-bubble::before { background: var(--glass); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); -webkit-clip-path: var(--bpath); clip-path: var(--bpath); }
 .mf-robot-bubble::after { background-image: var(--brim); }
+/* 開場期間整頁被 3D 變形貼進筆電：模糊玻璃（backdrop-filter）在變形的頁面裡會失效、把形狀裁切也一起弄掉，所以這段時間先不用模糊，只留半透明底色＋亮邊 */
+html.intro-on .mf-robot-bubble::before, body.mf-live .mf-robot-bubble::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.62) 55%, rgba(255,255,255,.78)); }
+html[data-theme=dark].intro-on .mf-robot-bubble::before, html[data-theme=dark] body.mf-live .mf-robot-bubble::before { background: linear-gradient(135deg, rgba(70,74,90,.92), rgba(40,43,56,.86) 55%, rgba(56,60,76,.9)); }
 html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,.14)), rgba(255,255,255,.08); }
 </style>
 <script src="data/projects.js"></script>
@@ -2548,21 +2571,53 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       + '<g class="rb-p rb-stars"><g transform="translate(23 5) scale(1 .38)"><g class="rb-spin"><circle cx="11" cy="0" r="1.9" fill="#FFC928"/><circle cx="-5.5" cy="9.5" r="1.9" fill="#FFC928"/><circle cx="-5.5" cy="-9.5" r="1.9" fill="#FFC928"/></g></g></g>');
     ins('.rb-aR', '<g class="rb-p rb-cam"><rect x="36.4" y="44.4" width="9.4" height="6.2" rx="1.4" fill="#2B2F3A"/><rect x="38.2" y="43" width="3.4" height="1.6" rx=".6" fill="#2B2F3A"/><circle cx="41.1" cy="47.5" r="1.9" fill="#4285F4"/></g><circle class="rb-p rb-flash" cx="41" cy="47" r="6" fill="#fff"/>'
       + '<g class="rb-p rb-flag"><line x1="40.8" y1="50" x2="40.8" y2="22" stroke="#2B2F3A" stroke-width="1.5" stroke-linecap="round"/><polygon class="rb-pen" points="40.8,22.5 51.5,26.5 40.8,30.5" fill="#E53935"/></g>');
+    el.querySelector('svg').insertAdjacentHTML('beforeend', '<g class="rb-sw"><path d="M36 12 q-2.4 3.6 0 5.2 q2.4 -1.6 0 -5.2z" fill="#7CC4FF"/><path d="M10 18 q-2 3 0 4.4 q2 -1.4 0 -4.4z" fill="#7CC4FF"/><text x="30" y="20">呼</text></g>');
     document.body.appendChild(el);
     const bub = document.createElement('div'); bub.className = 'mf-robot-bubble'; document.body.appendChild(bub);
     const W = 46, H = 60, SPEED = 38, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => root.classList.contains('reduce') || mq.matches;
-    const MODES = ['walk', 'idle', 'wave', 'held', 'fall', 'jump', 'react', 'sleep', 'dizzy', 'sit'];
+    const MODES = ['walk', 'idle', 'wave', 'held', 'fall', 'jump', 'react', 'sleep', 'dizzy', 'sit', 'push', 'tired'];
     // 開場時整個網頁被 3D 變形貼進筆電螢幕，getBoundingClientRect 量到的是變形後的位置；這時改用沒變形的版面位置（置中、離底 8px，再乘上 Dock 縮放）
     const dockRect = () => {
       if (!document.documentElement.classList.contains('intro-on')) return dock.getBoundingClientRect();
       const sc = parseFloat(getComputedStyle(dock).getPropertyValue('--mf-dk')) || 1, w = dock.offsetWidth * sc, h = dock.offsetHeight * sc, l = (innerWidth - w) / 2, t = innerHeight - 8 - h;
       return { left: l, right: l + w, top: t, bottom: t + h, width: w, height: h };
     };
-    const dockLim = () => { const r = dockRect(); if (!r.width || r.top > innerHeight - 14) return { a: 24, b: Math.max(24, innerWidth - 24 - W), g: innerHeight - H + 2 }; return { a: r.left + 30, b: Math.max(r.left + 30, r.right - 30 - W), g: r.top - H + 4 }; };
-    let l = dockLim(), x = rnd(l.a, l.b), y = l.g, dir = Math.random() < .5 ? -1 : 1, mode = 'idle', kind = '', t = rnd(.6, 1.6), vy = 0, drag = null, onWin = null, onWinT = 0, jmp = null, dropH = 0;
+    // 地形：螢幕最底部是「地板」，Dock 擋在地板中間；小銘只在 Dock 頂面和 Dock 兩側的地板活動，要到另一側就得跳上 Dock 走過去再跳下來
+    let lv = 'dock', side = 'L', goal = '';
+    const limFor = (lvl, sd) => {
+      const r = dockRect(), fy = innerHeight - H + 2, A = 12, B = Math.max(A, innerWidth - 12 - W);
+      if (!r.width || r.top > innerHeight - 14) return { a: A, b: B, g: fy, none: true };   // Dock 收起來了：整排地板都能走
+      if (lvl === 'dock') return { a: r.left + 30, b: Math.max(r.left + 30, r.right - 30 - W), g: r.top - H + 4 };
+      return sd === 'R' ? { a: Math.min(B, r.right + 6), b: B, g: fy } : { a: A, b: Math.max(A, r.left - W - 6), g: fy };
+    };
+    const dockLim = () => limFor('dock');
+    const lim = () => limFor(lv, side);
+    const lvAt = () => { const r = dockRect(); if (!r.width || r.top > innerHeight - 14) return ['floor', 'L']; const cx = x + W / 2; return (cx >= r.left && cx <= r.right) ? ['dock', 'L'] : ['floor', cx < (r.left + r.right) / 2 ? 'L' : 'R']; };
+    let l = dockLim(), x = rnd(l.a, l.b), y = l.g, dir = Math.random() < .5 ? -1 : 1, mode = 'idle', kind = '', t = rnd(.6, 1.6), vy = 0, drag = null, jmp = null, dropH = 0;
     let last = performance.now(), lastAct = last, lastMove = 0, greetCd = 0, nextChat = last + rnd(20000, 40000), nextYawn = last + 90000, lastHour = new Date().getHours(), bt = 0, prevDark = root.dataset.theme === 'dark';
     const cur = { x: 0, y: 0, v: false };
+    // ---- 跟著開場走：開場期間小銘不出現；從桌面往上滾回開場時跳下去消失，回到桌面（開場離場）後再從上面跳下來 ----
+    let away = root.classList.contains('intro-on'), leaving = false, enterT = 0, leaveT = 0;
+    const rbLeave = () => {
+      clearTimeout(enterT); clearTimeout(leaveT); if (away || leaving) return;
+      jmp = null; drag = null;
+      if (reduced()) { bub.classList.remove('on'); away = true; return; }
+      setMode('wave', 1.6); say('我先走一步了！', 1500);   // 先揮手說一聲
+      leaveT = setTimeout(() => { bub.classList.remove('on'); leaving = true; vy = -560; dropH = 0; setMode('fall', 0); }, 950);   // 再小跳一下，掉出畫面底下
+    };
+    const rbEnter = () => {
+      clearTimeout(enterT); clearTimeout(leaveT);
+      enterT = setTimeout(() => {   // 桌面一揭開就出場（開場畫面在這一刻已經直接移除，不用再等）
+        if (leaving) { leaving = false; return; }   // 還沒掉出去就又回到桌面：直接落回 Dock
+        if (!away) return;
+        const g = dockLim(); away = false; jmp = null; lv = 'dock'; side = 'L'; goal = ''; x = rnd(g.a, g.b); dropH = 0;
+        if (reduced()) { y = g.g; setMode('idle', 999); return; }
+        y = -H - 14; vy = 0; setMode('fall', 0);   // 從畫面上方跳下來，落在 Dock 上
+      }, 60);
+    };
+    let wasIntro = root.classList.contains('intro-on');
+    new MutationObserver(() => { const on = root.classList.contains('intro-on'); if (on === wasIntro) return; wasIntro = on; if (on) rbLeave(); else rbEnter(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
     const setMode = (m, d, k) => { mode = m; t = d; kind = k || ''; MODES.forEach(c => el.classList.toggle(c, c === m)); [...el.classList].filter(c => c.startsWith('k-')).forEach(c => el.classList.remove(c)); if (kind) el.classList.add('k-' + kind); };
     const land = () => { el.classList.add('land'); setTimeout(() => el.classList.remove('land'), 280); };
     // 對話泡泡：本體＋尖角畫成同一條路徑，做成遮罩（玻璃）與描邊（邊緣光），所以尖角和泡泡完全一體
@@ -2581,50 +2636,61 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const H = h + T, e = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
       const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${inner}</svg>`;
       const a = dark ? '.55' : '.95', b = dark ? '.12' : '.35';
-      bub.style.setProperty('--bshape', e(svg(`<path d="${path}" fill="#000"/>`)));
+      bub.style.setProperty('--bpath', `path("${path}")`);   // 玻璃層用 clip-path 裁成泡泡＋尖角（以前用 mask：頁面被開場 3D 變形時，mask 會失效、泡泡變成直角方塊閃爍）
       bub.style.setProperty('--brim', e(svg(`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${a}"/><stop offset=".5" stop-color="#fff" stop-opacity="${b}"/><stop offset="1" stop-color="#fff" stop-opacity="${dark ? '.4' : '.7'}"/></linearGradient></defs><path d="${path}" fill="none" stroke="url(#g)" stroke-width="1.2"/>`)));
     };
     const say = (txt, ms = 3200) => { if (reduced() || mode === 'held') return; bub.textContent = txt; bub.classList.add('on'); clearTimeout(bt); bt = setTimeout(() => bub.classList.remove('on'), ms); };
     const CHAT = ['點我，問問小銘吧', '作品都可以點開來看喔', '雙擊桌面可以整理圖示', '要不要玩一局踩地雷？', '想合作？到「聯絡」留言', '到「設定」可以換主題', '檔案可以拖到垃圾桶', '我是 OX 生存戰來的'];
     const canReact = () => ['idle', 'walk', 'wave', 'sit', 'sleep'].includes(mode) && !drag && !reduced();
     const react = (k, dur, txt) => { if (!canReact()) return; setMode('react', dur, k); if (txt) say(txt, Math.min(3200, dur * 1000)); };
-    const ground = () => { if (onWin) { const r = onWin.el.getBoundingClientRect(); return { a: r.left + 16, b: Math.max(r.left + 16, r.right - 16 - W), g: r.top - H + 4 }; } return dockLim(); };
-    const pickWin = () => {
-      const ws = Object.values(wins).filter(w => !w.min && w.el.isConnected).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0));
-      for (const w of ws) { const r = w.el.getBoundingClientRect(); if (r.width >= 180 && r.top - H >= 34 && r.top < l.g - 40 && r.bottom > 0) return w; } return null;
+    // 從目前位置跳到另一層（Dock 頂面／兩側地板）
+    const hop = (toLv, toSide, tx) => { const g = limFor(toLv, toSide); jmp = { sx: x, sy: y, tx, ty: g.g, u: 0, dur: .5 + Math.hypot(tx - x, g.g - y) / 1700, lv: toLv, side: toSide }; goal = ''; setMode('jump', 99); };
+    const roomL = () => { const z = limFor('floor', 'L'); return !z.none && z.b - z.a >= 0 && dockRect().left >= W + 18; };
+    const roomR = () => { const z = limFor('floor', 'R'); return !z.none && z.b - z.a >= 0 && innerWidth - dockRect().right >= W + 18; };
+    let nextPush = performance.now() + 14000;
+    const edge = w => {   // 走到可以跳的邊緣：回傳 true 表示已經起跳
+      const r = dockRect(); if (!r.width || l.none) return false;
+      if (lv === 'floor') {
+        if (goal === 'push' && w === (side === 'L' ? 'b' : 'a')) { goal = ''; el.style.setProperty('--pd', side === 'L' ? 1 : -1); setMode('push', 3.4); say('嘿咻⋯嘿咻⋯', 3000); return true; }
+        if (goal === 'climb' && w === (side === 'L' ? 'b' : 'a')) { hop('dock', 'L', side === 'L' ? r.left + 36 : r.right - 36 - W); return true; } return false; }
+      if (goal === 'descend') { if (w === 'a' && roomL()) { hop('floor', 'L', r.left - W - 14); return true; } if (w === 'b' && roomR()) { hop('floor', 'R', r.right + 14); return true; } }
+      return false;
     };
-    const jumpTo = w => { const r = w.el.getBoundingClientRect(), tx = rnd(r.left + 16, r.right - 16 - W), ty = r.top - H + 4; jmp = { sx: x, sy: y, tx, w, u: 0, dur: .55 + Math.hypot(tx - x, ty - y) / 1600 }; setMode('jump', 99); };
-    const leaveWin = () => { onWin = null; dropH = 0; vy = -240; setMode('fall', 0); };
     const next = () => {
       const r = Math.random();
       if (reduced()) return setMode('idle', 999);
-      if (onWin) { if (r < .5) setMode('walk', rnd(2, 4)); else if (r < .75) setMode('sit', rnd(2.5, 4.5)); else if (r < .88) setMode('wave', 1.6); else setMode('idle', rnd(1, 2)); if (mode === 'walk' && Math.random() < .4) dir = -dir; return; }
-      if (r < .07) { const w = pickWin(); if (w) return jumpTo(w); }
+      if (mode === 'push') { setMode('tired', 5.6); say('推不動⋯', 2600); return; }
+      if (mode === 'tired') { land(); say('休息夠了！', 1600); return setMode('wave', 1.2); }
+      if (!l.none) {   // 偶爾走去邊緣、跳上 Dock 或跳下來
+        if (lv === 'floor' && performance.now() > nextPush && (side === 'L' ? roomL() : roomR())) { nextPush = performance.now() + rnd(50000, 100000); goal = 'push'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
+        if (lv === 'floor' && r < .28) { goal = 'climb'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
+        if (lv === 'dock' && r < .26 && (roomL() || roomR())) { const rr = dockRect(), toL = roomL() && (!roomR() || Math.random() < .5); goal = 'descend'; dir = toL ? -1 : 1; return setMode('walk', 99); }
+      }
+      goal = '';
       if (mode === 'walk') { if (r < .35) setMode('idle', rnd(.8, 2.2)); else if (r < .5) { dir = -dir; setMode('walk', rnd(2, 5)); } else if (r < .62) setMode('wave', 1.6); else setMode('walk', rnd(2, 5)); }
       else { if (r < .3) dir = -dir; setMode('walk', rnd(2, 5)); }
     };
     const wake = txt => { setMode('wave', 1.3); if (txt) say(txt, 1800); };
     function loop(now) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      const hide = isPhone() || !dock.offsetWidth || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
+      const hide = isPhone() || !dock.offsetWidth || away || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
       if (hide) { bub.classList.remove('on'); requestAnimationFrame(loop); return; }
-      l = onWin ? ground() : dockLim();
-      if (onWin && (!onWin.el.isConnected || onWin.min || l.g + H < 34 + H || onWin.el.getBoundingClientRect().width < 150)) leaveWin();
+      if (mode === 'fall' && !leaving) [lv, side] = lvAt();   // 落下時依水平位置決定落在 Dock 上還是兩側地板
+      l = lim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (mode === 'held') { /* 位置由指標決定 */ }
       else if (mode === 'jump') {
-        const w = jmp.w, r = w.el.getBoundingClientRect(), tx = clamp(jmp.tx, r.left + 16, Math.max(r.left + 16, r.right - 16 - W)), ty = r.top - H + 4;
-        if (!w.el.isConnected || w.min || ty < 34) { jmp = null; dropH = 0; vy = 0; setMode('fall', 0); }
-        else { jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
-          if (u >= 1) { onWin = w; onWinT = rnd(9, 16); x = tx; y = ty; jmp = null; land(); setMode('idle', .7); } }
+        const g = limFor(jmp.lv, jmp.side), tx = clamp(jmp.tx, g.a, g.b), ty = g.g;
+        jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
+        if (u >= 1) { lv = jmp.lv; side = jmp.side; x = tx; y = ty; jmp = null; land(); setMode('idle', .7); }
       } else if (mode === 'fall') {
         vy += 2400 * dt; y += vy * dt; x += (clamp(x, l.a, l.b) - x) * Math.min(1, dt * 10);
+        if (leaving && y > innerHeight + 40) { leaving = false; away = true; el.style.display = 'none'; requestAnimationFrame(loop); return; }
         if (y >= l.g && vy > 0) { y = l.g; vy = 0; land(); if (dropH > 230 && !reduced()) { setMode('dizzy', 1.9); say('頭好暈⋯', 1800); } else setMode('idle', rnd(.6, 1.4)); dropH = 0; }
       } else {
         y += (l.g - y) * Math.min(1, dt * 12);
-        if (mode === 'walk') { x += dir * SPEED * dt; if (x <= l.a) { x = l.a; dir = 1; } else if (x >= l.b) { x = l.b; dir = -1; } }
+        if (mode === 'walk') { x += dir * SPEED * (goal ? 1.7 : 1) * dt; if (x <= l.a) { x = l.a; if (!edge('a')) dir = 1; } else if (x >= l.b) { x = l.b; if (!edge('b')) dir = -1; } }
         else x = clamp(x, l.a, l.b);
         if ((t -= dt) <= 0) next();
-        if (onWin && mode !== 'react' && mode !== 'sleep' && (onWinT -= dt) <= 0) leaveWin();
         if (!reduced()) {
           if ((mode === 'idle' || mode === 'walk') && now - lastAct > 45000) setMode('sleep', 1e9);
           if (cur.v && (mode === 'idle' || mode === 'walk') && now > greetCd && now - lastMove < 1500) { const dx = cur.x - (x + 23), dy = cur.y - (y + 30); if (Math.hypot(dx, dy) < 85) { greetCd = now + 9000; if (Math.abs(dx) > 6) dir = dx > 0 ? 1 : -1; setMode('wave', 1.3); } }
@@ -2647,11 +2713,11 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       requestAnimationFrame(loop);
     }
     const openBot = () => { setMode('wave', 1.2); if (!isPhone()) openWin('askming'); };
-    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { vy = 0; dropH = Math.max(0, dockLim().g - y); setMode('fall', 0); } else openBot(); };
+    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { vy = 0; [lv, side] = lvAt(); goal = ''; const g = lim(); if (lv === 'dock' && y > g.g + 6) y = g.g - 24; dropH = Math.max(0, g.g - y); setMode('fall', 0); } else openBot(); };
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) {} drag = { sx: e.clientX, sy: e.clientY, ox: e.clientX - x, oy: e.clientY - y, moved: false }; });
     el.addEventListener('pointermove', e => {
       if (!drag) return; if (!e.buttons) return endDrag();
-      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; onWin = null; jmp = null; bub.classList.remove('on'); setMode('held', 999); }
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; jmp = null; goal = ''; bub.classList.remove('on'); setMode('held', 999); }
       if (drag.moved) { x = clamp(e.clientX - drag.ox, 0, innerWidth - W); y = clamp(e.clientY - drag.oy, 34, innerHeight - H); }
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, endDrag));
@@ -4288,11 +4354,11 @@ html[data-theme=dark]{
 #mf-whale canvas { display: block; }
 html[data-wall=whale] #mf-whale, #mf-whale.cap { display: block; } #mf-whale.cap { opacity: 0; }
 html[data-wall=whale] #wall { visibility: hidden; }
-html[data-wall=whale] body { background: #000; }
+html[data-wall=whale] body { background: #000; } html[data-theme=light][data-wall=whale] body, html[data-theme=light] #mf-whale { background: #fafafa; }   /* 鯨魚桌布的淺色版 */
 /* 標語：強調字顏色跟著強調色；純色桌布可自選文字色 */
 .slogan em { color: var(--mf-em, var(--mf-acc, #3B82F6)); }
 .slogan.lt { color: #f2f3f5; } .slogan.dk { color: #111; } .slogan.cust { color: var(--mf-ink); }
-html[data-wall=whale] .slogan em { color: var(--mf-em, #5b9bff); }
+html[data-wall=whale] .slogan em { color: var(--mf-em, #5b9bff); } html[data-theme=light][data-wall=whale] .slogan em { color: var(--mf-em, #3B82F6); }
 /* 深色模式 */
 html[data-theme=dark] body { background: #101218; }
 html[data-theme=dark][data-wall=whale] body { background: #000; }
@@ -4657,7 +4723,7 @@ function makeSeg(seg,onChange){
   $$('#walls .wl').forEach(w => w.onclick = () => { M.set('wall', w.dataset.w); markWall(); });
   markWall();
   // 鯨魚縮圖
-  const drawThumb = () => { const t = $('#whaleThumb'); if (t) { const c = t.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 260, 148); c.drawImage(M.whaleThumb, 0, 0); } };
+  const drawThumb = () => { const t = $('#whaleThumb'); if (t) { const c = t.getContext('2d'); const lt = document.documentElement.dataset.theme === 'light'; c.fillStyle = lt ? '#fafafa' : '#000'; c.fillRect(0, 0, 260, 148); c.drawImage(M.whaleThumb, 0, 0); if (lt) { c.globalCompositeOperation = 'multiply'; c.drawImage(M.whaleThumb, 0, 0); c.drawImage(M.whaleThumb, 0, 0); c.globalCompositeOperation = 'source-over'; } } };   // 淺色縮圖字元細、容易太淡，疊兩層加深
   M.prepareWhale(); drawThumb();
   // 滑桿
   makeSlider($('#op'), $('#opv'), v => v + '%', v => M.set('op', v));
@@ -4677,7 +4743,7 @@ function makeSeg(seg,onChange){
   $('#btnAll').onclick = () => M.resetAll();
   $('#gfx').textContent = CHROME ? '完整液態玻璃（含邊緣折射）' : '模糊玻璃（此瀏覽器不支援邊緣折射）';
   // 主題或鯨魚縮圖有變化時同步（視窗關掉就自動取消）
-  M.on(k => { if (!host.isConnected) return false; if (k === 'theme') { syncTheme(); markTheme(); } if (k === 'whale') drawThumb(); });
+  M.on(k => { if (!host.isConnected) return false; if (k === 'theme') { syncTheme(); markTheme(); M.prepareWhale(true); } if (k === 'whale') drawThumb(); });   // 換深淺色時，鯨魚縮圖要重截（配色不同）
 };
 </script>
 <script id="mfs-core">
@@ -4699,7 +4765,7 @@ function makeSeg(seg,onChange){
   function heroTone() {
     const h = slogan(); if (!h) return; const w = get('wall');
     h.classList.remove('lt', 'dk', 'cust'); h.style.removeProperty('--mf-ink'); h.style.removeProperty('--mf-em');
-    if (w === 'whale') { h.classList.add('lt'); return; }
+    if (w === 'whale' && root.dataset.theme === 'dark') { h.classList.add('lt'); return; }
   }
   function applyTheme() { const t = resolve(); root.dataset.theme = t; WM.dark = t === 'dark'; if (WM.redraw) WM.redraw(); emit('theme'); }
   function applyWall() {
@@ -4751,7 +4817,7 @@ function startWhale(el){
       return { bx: X(.06) / f, by: Y(.06, -.86) / f };
     }
     const bubbles = [], fish = Array.from({ length: 22 }, () => ({ x: Math.random(), y: .75 + Math.random() * .12, vx: -.02 - Math.random() * .01, ph: Math.random() * 6 }));
-    let last = 0, T = 0, visible = false;
+    let last = 0, T = 0, visible = false; const LT = () => window.__pPhoneDark ? !window.__pPhoneDark() : document.documentElement.dataset.theme === 'light';   // 淺色版：白底配深藍字元
     function frame(now) {
       if (!visible || !el.isConnected) return; requestAnimationFrame(frame);
       if (now - last < 33) return; const dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
@@ -4773,19 +4839,20 @@ function startWhale(el){
           const cov = a / (255 * SS * SS); r /= a; g /= a; b /= a; if (cov < .12) continue;
           const lum = (.299 * r + .587 * g + .114 * b) / 255;
           const glyph = cov < .55 ? (cov < .3 ? '.' : ':') : RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.floor((lum + (h3(x, y, 4) - .5) * .28) * RAMP.length)))];
-          ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${.16 * cov})`; ctx.fillRect(x * CELL + .5, y * CELL + .5, CELL - 1, CELL - 1);
-          ctx.fillStyle = h3(x, y, tick) < .012 ? '#FFEC00' : `rgb(${Math.min(255, r * 1.1) | 0},${Math.min(255, g * 1.1) | 0},${Math.min(255, b * 1.1) | 0})`;
+          const lt = LT(); if (lt) { r = 28 + lum * 62; g = 52 + lum * 78; b = 105 + lum * 95; }
+          ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${(lt ? .1 : .16) * cov})`; ctx.fillRect(x * CELL + .5, y * CELL + .5, CELL - 1, CELL - 1);
+          ctx.fillStyle = h3(x, y, tick) < .012 ? (lt ? '#E0A100' : '#FFEC00') : lt ? `rgb(${r | 0},${g | 0},${b | 0})` : `rgb(${Math.min(255, r * 1.1) | 0},${Math.min(255, g * 1.1) | 0},${Math.min(255, b * 1.1) | 0})`;
           ctx.fillText(glyph, cx, cy); continue;
         }
         const wv = wake[wi];
-        if (wv > .05) { ctx.fillStyle = `rgba(110,230,255,${wv * .8})`; ctx.fillText(wv > .5 ? '~' : '-', cx, cy); wake[wi] = wv * .94; }
-        else if (h3(x, y, 9) < .06) { ctx.fillStyle = 'rgba(80,110,170,0.35)'; ctx.fillText('.', cx + Math.sin(T * .6 + y * .3) * 2, cy); }
+        if (wv > .05) { ctx.fillStyle = LT() ? `rgba(10,120,170,${wv * .8})` : `rgba(110,230,255,${wv * .8})`; ctx.fillText(wv > .5 ? '~' : '-', cx, cy); wake[wi] = wv * .94; }
+        else if (h3(x, y, 9) < .06) { ctx.fillStyle = LT() ? 'rgba(60,90,150,0.3)' : 'rgba(80,110,170,0.35)'; ctx.fillText('.', cx + Math.sin(T * .6 + y * .3) * 2, cy); }
       }
       for (let i = bubbles.length - 1; i >= 0; i--) { const bb = bubbles[i]; bb.life += dt; bb.y -= bb.v * dt; bb.x += Math.sin(bb.life * 4 + i) * .4;
         if (bb.y < -10 || bb.life > 6) { bubbles.splice(i, 1); continue; }
-        ctx.fillStyle = `rgba(170,215,255,${Math.max(0, .85 - bb.life * .12)})`; ctx.fillText(bb.life < 1 ? '.' : bb.life < 2.5 ? 'o' : 'O', Math.round(bb.x / CELL) * CELL + CELL / 2, Math.round(bb.y / CELL) * CELL + CELL / 2); }
+        ctx.fillStyle = LT() ? `rgba(40,100,190,${Math.max(0, .85 - bb.life * .12)})` : `rgba(170,215,255,${Math.max(0, .85 - bb.life * .12)})`; ctx.fillText(bb.life < 1 ? '.' : bb.life < 2.5 ? 'o' : 'O', Math.round(bb.x / CELL) * CELL + CELL / 2, Math.round(bb.y / CELL) * CELL + CELL / 2); }
       fish.forEach((fi, i) => { fi.x += fi.vx * dt; fi.ph += dt * 3; if (fi.x < -.05) { fi.x = 1.05; fi.y = .72 + Math.random() * .16; }
-        ctx.fillStyle = 'rgba(190,212,255,0.75)'; ctx.fillText(i % 4 ? '<' : '-', Math.round(fi.x * W / CELL) * CELL + CELL / 2, Math.round((fi.y * H + Math.sin(fi.ph) * 4) / CELL) * CELL + CELL / 2); });
+        ctx.fillStyle = LT() ? 'rgba(50,80,140,0.75)' : 'rgba(190,212,255,0.75)'; ctx.fillText(i % 4 ? '<' : '-', Math.round(fi.x * W / CELL) * CELL + CELL / 2, Math.round((fi.y * H + Math.sin(fi.ph) * 4) / CELL) * CELL + CELL / 2); });
     }
     new IntersectionObserver(([en]) => { const was = visible; visible = en.isIntersecting; if (visible && !was) { last = performance.now(); requestAnimationFrame(frame); } }).observe(el);
     if (reduce) requestAnimationFrame(() => { resize(); visible = true; frame(performance.now() + 100); visible = false; });
@@ -4795,15 +4862,15 @@ function startWhale(el){
     if (whaleEl) return; whaleEl = document.getElementById('mf-whale'); if (!whaleEl) return;
     startWhale(whaleEl);
   }
-  function captureWhale() {   // 在背景（看不見）跑一下，截一張縮圖
-    const el = document.getElementById('mf-whale'); if (!el || whaleReady) return;
+  function captureWhale(again) {   // 在背景（看不見）跑一下，截一張縮圖
+    const el = document.getElementById('mf-whale'); if (!el) return; if (again) whaleReady = false; if (whaleReady) return;
     if (get('wall') !== 'whale') el.classList.add('cap'); ensureWhale();
     setTimeout(() => {
       try {
         const src = el.querySelector('canvas'); if (src.width) {
-          const c = whaleThumb.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 260, 148);
+          const lt = root.dataset.theme === 'light', c = whaleThumb.getContext('2d'); c.fillStyle = lt ? '#fafafa' : '#000'; c.fillRect(0, 0, 260, 148);
           const x = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
-          for (let py = 0; py < src.height; py += 4) for (let px = 0; px < src.width; px += 4) { const k = (py * src.width + px) * 4; if (x[k + 3] > 120 && (x[k] + x[k + 1] + x[k + 2]) > 330) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } }
+          for (let py = 0; py < src.height; py += 4) for (let px = 0; px < src.width; px += 4) { const k = (py * src.width + px) * 4; if (x[k + 3] > 120 && (lt || (x[k] + x[k + 1] + x[k + 2]) > 330)) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } }
           if (x1 > x0) { const w = (x1 - x0) * 1.25, h = Math.max(w * 148 / 260, (y1 - y0) * 1.3), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; c.drawImage(src, cx - w / 2, cy - h / 2, w, h, 0, 0, 260, 148); whaleReady = true; }
         }
       } catch (e) {}
@@ -5101,6 +5168,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   const DEF = { mode: 'light', w: 'dive', rf: true }; let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
   const get = k => S[k] == null ? DEF[k] : S[k], save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const resolve = () => { const m = get('mode'); if (m !== 'auto') return m; const h = new Date().getHours(); return (h >= 18 || h < 6) ? 'dark' : 'light'; };
+  window.__pPhoneDark = () => resolve() === 'dark';   // 給鯨魚桌布判斷要畫深色版還是淺色版
   const NS = 'http://www.w3.org/2000/svg', CHROME = /Chrome\/|Edg\//.test(navigator.userAgent) && !/OPR\//.test(navigator.userAgent);
   const fsvg = document.createElementNS(NS, 'svg'); fsvg.setAttribute('width', 0); fsvg.setAttribute('height', 0); fsvg.style.position = 'absolute'; document.body.appendChild(fsvg);
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -5242,7 +5310,8 @@ function makeSeg(seg,onChange){
     if (w === 'whale' && !whaleEl && window.__mfStartWhale) { whaleEl = document.createElement('div'); whaleEl.className = 'pwhale'; whaleEl.innerHTML = '<canvas aria-hidden="true"></canvas>'; ios.insertBefore(whaleEl, document.getElementById('grid')); try { window.__mfStartWhale(whaleEl); } catch (e) {} }
     if (whaleEl) whaleEl.style.display = w === 'whale' ? 'block' : 'none';
     pwall.style.visibility = w === 'whale' ? 'hidden' : '';
-    ios.classList.toggle('pw-light', (w === 'mine' || w === 'ascii') && !dark);
+    ios.classList.toggle('pw-light', (w === 'mine' || w === 'ascii' || w === 'whale') && !dark);
+    if (whaleEl) whaleEl.style.background = dark ? '#000' : '#fafafa';   // 鯨魚桌布的淺色版
     window.__pwRedraw && window.__pwRedraw();
   }
   function applyAll() { root.dataset.prf = get('rf') ? 'on' : 'off'; applyWall(); }
@@ -5251,7 +5320,7 @@ function makeSeg(seg,onChange){
   function thumb(c, w, dark) {
     const x = c.getContext('2d'), W = c.width, H = c.height;
     if (w === 'dive') drawDive(x, W, H); else if (w === 'mine') drawMine(x, W, H, dark); else if (w === 'ascii') drawAscii(x, W, H, dark);
-    else { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#7aa8ff'; x.font = '9px ' + FONT; ['    .:-=+*%#@@#*+=-:.    ', ' .-=*%#@@@@@@@@@@#*=-. ', '  .:-=+*%#@@@@%*+=-:.   ', '     .:-==++==-:.        '].forEach((r, i) => x.fillText(r, 6, 62 + i * 12)); }
+    else { x.fillStyle = dark ? '#000' : '#fafafa'; x.fillRect(0, 0, W, H); x.fillStyle = dark ? '#7aa8ff' : '#2f5fae'; x.font = '9px ' + FONT; ['    .:-=+*%#@@#*+=-:.    ', ' .-=*%#@@@@@@@@@@#*=-. ', '  .:-=+*%#@@@@%*+=-:.   ', '     .:-==++==-:.        '].forEach((r, i) => x.fillText(r, 6, 62 + i * 12)); }
   }
   window.__buildPhoneSettings = function (host, sheet, iosEl) {
     host.insertAdjacentHTML('beforeend', `<div class="pset st" data-theme="light" data-rf="on">
