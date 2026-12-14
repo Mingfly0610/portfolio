@@ -2563,6 +2563,26 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     let l = dockLim(), x = rnd(l.a, l.b), y = l.g, dir = Math.random() < .5 ? -1 : 1, mode = 'idle', kind = '', t = rnd(.6, 1.6), vy = 0, drag = null, onWin = null, onWinT = 0, jmp = null, dropH = 0;
     let last = performance.now(), lastAct = last, lastMove = 0, greetCd = 0, nextChat = last + rnd(20000, 40000), nextYawn = last + 90000, lastHour = new Date().getHours(), bt = 0, prevDark = root.dataset.theme === 'dark';
     const cur = { x: 0, y: 0, v: false };
+    // ---- 跟著開場走：開場期間小銘不出現；從桌面往上滾回開場時跳下去消失，回到桌面（開場離場）後再從上面跳下來 ----
+    let away = root.classList.contains('intro-on'), leaving = false, enterT = 0;
+    const rbLeave = () => {
+      clearTimeout(enterT); if (away) return;
+      onWin = null; jmp = null; drag = null; bub.classList.remove('on');
+      if (reduced()) { away = true; return; }
+      leaving = true; vy = -560; dropH = 0; setMode('fall', 0);   // 小跳一下，掉出畫面底下
+    };
+    const rbEnter = () => {
+      clearTimeout(enterT);
+      enterT = setTimeout(() => {   // 等桌面揭開、站穩了再出場
+        if (leaving) { leaving = false; return; }   // 還沒掉出去就又回到桌面：直接落回 Dock
+        if (!away) return;
+        const g = dockLim(); away = false; onWin = null; jmp = null; x = rnd(g.a, g.b); dropH = 0;
+        if (reduced()) { y = g.g; setMode('idle', 999); return; }
+        y = -H - 14; vy = 0; setMode('fall', 0);   // 從畫面上方跳下來，落在 Dock 上
+      }, 450);
+    };
+    let wasIntro = root.classList.contains('intro-on');
+    new MutationObserver(() => { const on = root.classList.contains('intro-on'); if (on === wasIntro) return; wasIntro = on; if (on) rbLeave(); else rbEnter(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
     const setMode = (m, d, k) => { mode = m; t = d; kind = k || ''; MODES.forEach(c => el.classList.toggle(c, c === m)); [...el.classList].filter(c => c.startsWith('k-')).forEach(c => el.classList.remove(c)); if (kind) el.classList.add('k-' + kind); };
     const land = () => { el.classList.add('land'); setTimeout(() => el.classList.remove('land'), 280); };
     // 對話泡泡：本體＋尖角畫成同一條路徑，做成遮罩（玻璃）與描邊（邊緣光），所以尖角和泡泡完全一體
@@ -2606,9 +2626,9 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const wake = txt => { setMode('wave', 1.3); if (txt) say(txt, 1800); };
     function loop(now) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      const hide = isPhone() || !dock.offsetWidth || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
+      const hide = isPhone() || !dock.offsetWidth || away || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
       if (hide) { bub.classList.remove('on'); requestAnimationFrame(loop); return; }
-      l = onWin ? ground() : dockLim();
+      l = onWin ? ground() : dockLim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (onWin && (!onWin.el.isConnected || onWin.min || l.g + H < 34 + H || onWin.el.getBoundingClientRect().width < 150)) leaveWin();
       if (mode === 'held') { /* 位置由指標決定 */ }
       else if (mode === 'jump') {
@@ -2618,6 +2638,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
           if (u >= 1) { onWin = w; onWinT = rnd(9, 16); x = tx; y = ty; jmp = null; land(); setMode('idle', .7); } }
       } else if (mode === 'fall') {
         vy += 2400 * dt; y += vy * dt; x += (clamp(x, l.a, l.b) - x) * Math.min(1, dt * 10);
+        if (leaving && y > innerHeight + 40) { leaving = false; away = true; el.style.display = 'none'; requestAnimationFrame(loop); return; }
         if (y >= l.g && vy > 0) { y = l.g; vy = 0; land(); if (dropH > 230 && !reduced()) { setMode('dizzy', 1.9); say('頭好暈⋯', 1800); } else setMode('idle', rnd(.6, 1.4)); dropH = 0; }
       } else {
         y += (l.g - y) * Math.min(1, dt * 12);
