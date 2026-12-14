@@ -2618,6 +2618,19 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       setMode('wave', 1.6); say('我先走一步了！', 1500);   // 先揮手說一聲
       leaveT = setTimeout(() => { bub.classList.remove('on'); leaving = true; vy = -560; dropH = 0; setMode('fall', 0); }, 950);   // 再小跳一下，掉出畫面底下
     };
+    // ---- 表情：小銘本人（換 .rb-eyes 裡的臉）和 Dock 的小銘圖標（換成 icons/askming-<表情>.svg）共用同一組 ----
+    const FACES = {"happy": "<path d=\"M14.4 21.8 q2.6 -4.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.4 21.8 q2.6 -4.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.6 25 q4.4 4.8 8.8 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "wink": "<rect x=\"14.3\" y=\"17\" width=\"5.4\" height=\"6.2\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"18.2\" cy=\"18.5\" r=\".95\" fill=\"#fff\"/><path d=\"M26.4 20.6 h5.4\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19.2 25.2 q3.8 3.6 7.6 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "heart": "<path d=\"M17 23.6 c-3.6 -2.3 -3.9 -4.5 -2.6 -5.5 c1.1 -.9 2.2 -.4 2.6 .6 c.4 -1 1.5 -1.5 2.6 -.6 c1.3 1 1 3.2 -2.6 5.5z\" fill=\"#FF5C7A\"/><path d=\"M29 23.6 c-3.6 -2.3 -3.9 -4.5 -2.6 -5.5 c1.1 -.9 2.2 -.4 2.6 .6 c.4 -1 1.5 -1.5 2.6 -.6 c1.3 1 1 3.2 -2.6 5.5z\" fill=\"#FF5C7A\"/><path d=\"M19.6 25.4 q3.4 3 6.8 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shock": "<rect x=\"14.1\" y=\"16.4\" width=\"5.8\" height=\"7.6\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"18.0\" cy=\"17.9\" r=\".95\" fill=\"#fff\"/><rect x=\"26.1\" y=\"16.4\" width=\"5.8\" height=\"7.6\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"30.0\" cy=\"17.9\" r=\".95\" fill=\"#fff\"/><ellipse cx=\"23\" cy=\"27\" rx=\"1.7\" ry=\"2\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\"/>", "star": "<path d=\"M17 17.2 l1.3 2.6 l2.9 .4 l-2.1 2 l.5 2.9 l-2.6 -1.4 l-2.6 1.4 l.5 -2.9 l-2.1 -2 l2.9 -.4z\" fill=\"#FFC928\"/><path d=\"M29 17.2 l1.3 2.6 l2.9 .4 l-2.1 2 l.5 2.9 l-2.6 -1.4 l-2.6 1.4 l.5 -2.9 l-2.1 -2 l2.9 -.4z\" fill=\"#FFC928\"/><path d=\"M20 26.6 q3 2.4 6 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "sleep": "<path d=\"M14.4 20.4 q2.6 2.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.4 20.4 q2.6 2.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.6 26.2 h3.8\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "huh": "<rect x=\"14.3\" y=\"17\" width=\"5.4\" height=\"6.2\" rx=\"1.2\" fill=\"#FFC928\"/><circle cx=\"18.2\" cy=\"18.5\" r=\".95\" fill=\"#fff\"/><rect x=\"27\" y=\"18.4\" width=\"4\" height=\"4.6\" rx=\"1\" fill=\"#FFC928\"/><path d=\"M19.6 26.6 q1.6 -1.8 3.2 0 t3.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"32.2\" y=\"17\" font-size=\"5\" font-weight=\"800\" fill=\"#FFC928\" font-family=\"sans-serif\">?</text>", "tired": "<path d=\"M14.3 20 h5.4 v1.2 a1.2 1.2 0 0 1 -1.2 1.2 h-3 a1.2 1.2 0 0 1 -1.2 -1.2z\" fill=\"#FFC928\"/><path d=\"M14 19.4 h6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.3 20 h5.4 v1.2 a1.2 1.2 0 0 1 -1.2 1.2 h-3 a1.2 1.2 0 0 1 -1.2 -1.2z\" fill=\"#FFC928\"/><path d=\"M26 19.4 h6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.4 26.8 q2.6 -1.6 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "shy": "<path d=\"M14.4 21.8 q2.6 -4.2 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.4 21.8 q2.6 -4.2 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"13.4\" cy=\"25.6\" rx=\"2\" ry=\"1.1\" fill=\"#FF7A9A\" opacity=\".75\"/><ellipse cx=\"32.6\" cy=\"25.6\" rx=\"2\" ry=\"1.1\" fill=\"#FF7A9A\" opacity=\".75\"/><path d=\"M20.4 26 q2.6 2 5.2 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "dizzy": "<path d=\"M14.6 18 l4.8 4.8 M19.4 18 l-4.8 4.8\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26.6 18 l4.8 4.8 M31.4 18 l-4.8 4.8\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19.4 26.8 q1.2 -1.6 2.4 0 t2.4 0 t2.4 0\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "push": "<path d=\"M14.6 17.8 l4.8 2.6 l-4.8 2.6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M31.4 17.8 l-4.8 2.6 l4.8 2.6\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20.4 26.4 h5.2\" fill=\"none\" stroke=\"#FFC928\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"};
+    const eyesG = el.querySelector('.rb-eyes'), eyesNormal = eyesG.innerHTML;
+    let rFace = '', iFace = '', iEl = null, greetFace = '', greetUntil = 0;
+    Object.keys(FACES).forEach(k => { new Image().src = 'icons/askming-' + k + '.svg?v=1'; });
+    const setRFace = f => { if (f === rFace) return; rFace = f; eyesG.innerHTML = f ? FACES[f] : eyesNormal; };
+    const setIFace = (it, f) => {
+      const img = it && it.querySelector('img'); if (!img) { iEl = null; iFace = ''; return; }
+      if (it === iEl && f === iFace) return; if (!img.dataset.base) img.dataset.base = img.getAttribute('src');
+      iEl = it; iFace = f; img.setAttribute('src', f ? 'icons/askming-' + f + '.svg?v=1' : img.dataset.base);
+    };
+    const GREET_FACES = ['happy', 'wink', 'heart', 'star'];
+    const pickGreet = () => { greetFace = GREET_FACES[Math.floor(Math.random() * GREET_FACES.length)]; greetUntil = performance.now() + 1700; };
     let greeted = false;
     // ---- 和 Dock 裡的「小銘」App 圖標互動 ----
     let inside = false, insideAuto = false, backAt = 0, sc = 1, iconCd = performance.now() + 9000, hideCd = performance.now() + 20000, hadIcon = false, hadPinned = false, missSince = 0, hotIt = null, sleepIt = null;
@@ -2641,7 +2654,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       setMode('jump', 99); bounceIt(it); if (msg) say(msg, 1800);
     };
     const popOut = msg => { if (inside) startOut(msg); };
-    dock.addEventListener('click', e => { const it = e.target.closest && e.target.closest('.it[data-app="askming"]'); if (!it) return; if (inside) popOut('我來了！'); else if (canReact() && mode !== 'sleep') { setMode('wave', 1.5); } });
+    dock.addEventListener('click', e => { const it = e.target.closest && e.target.closest('.it[data-app="askming"]'); if (!it) return; if (inside) popOut('我來了！'); else if (canReact() && mode !== 'sleep') { setMode('wave', 1.5); greetFace = 'happy'; greetUntil = performance.now() + 1700; } });
     // 圖標消失時（被拖出 Dock、或視窗關了）：他在裡面就掉出來；是固定在 Dock 的圖標被拿走就疑惑一下
     const iconWatch = now => {
       const it = dock.querySelector('.it[data-app="askming"]');
@@ -2722,7 +2735,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (!isPhone() && dock.offsetWidth && !away) { iconWatch(now); if (inside && backAt && now > backAt) startOut('躲貓貓～'); }
       const hide = isPhone() || !dock.offsetWidth || away || inside || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
-      if (hide) { bub.classList.remove('on'); requestAnimationFrame(loop); return; }
+      if (hide) { bub.classList.remove('on'); if (inside) setIFace(dock.querySelector('.it[data-app="askming"]'), 'shy'); requestAnimationFrame(loop); return; }
       if (mode === 'fall' && !leaving) [lv, side] = lvAt();   // 落下時依水平位置決定落在 Dock 上還是兩側地板
       l = lim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (mode === 'held') { /* 位置由指標決定 */ }
@@ -2731,7 +2744,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
         jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
         if (free) sc = jmp.into ? 1 - .88 * u * u : Math.min(1, .12 + .88 * Math.min(1, u * 1.5));
         if (u >= 1) {
-          if (jmp.into) { const a = jmp.auto; jmp = null; inside = true; insideAuto = a; backAt = a ? performance.now() + rnd(4200, 7500) : 0; sc = 1; bub.classList.remove('on'); setIn(true); bounceIt(dock.querySelector('.it[data-app="askming"]')); setMode('idle', 1); el.style.display = 'none'; requestAnimationFrame(loop); return; }
+          if (jmp.into) { const a = jmp.auto; jmp = null; inside = true; insideAuto = a; backAt = a ? performance.now() + rnd(4200, 7500) : 0; sc = 1; bub.classList.remove('on'); setIn(true); setMode('idle', 1); el.style.display = 'none'; requestAnimationFrame(loop); return; }
           lv = free ? 'dock' : jmp.lv; side = free ? 'L' : jmp.side; x = tx; y = ty; jmp = null; sc = 1; land(); setMode('idle', .7);
         }
       } else if (mode === 'fall') {
@@ -2747,7 +2760,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
             if (goal === 'hide') {
               if (mode === 'walk') dir = dx >= 0 ? 1 : -1;
               if (Math.abs(dx) < 10 || ((x <= l.a + 1 || x >= l.b - 1) && Math.abs(dx) < 48)) { hideCd = performance.now() + rnd(45000, 90000); goal = ''; startInto(ic, true); requestAnimationFrame(loop); return; }
-            } else if (mode === 'walk' && Math.abs(dx) < 12 && performance.now() > iconCd) { iconCd = performance.now() + rnd(22000, 40000); dir = dx >= 0 ? 1 : -1; setMode('wave', 1.5); bounceIt(ic); }
+            } else if (mode === 'walk' && Math.abs(dx) < 12 && performance.now() > iconCd) { iconCd = performance.now() + rnd(22000, 40000); dir = dx >= 0 ? 1 : -1; setMode('wave', 1.5); pickGreet(); }
           } else if (goal === 'hide') goal = '';
         }
         if (mode === 'walk') { x += dir * SPEED * (goal ? 1.7 : 1) * dt; if (x <= l.a) { x = l.a; if (!edge('a')) dir = 1; } else if (x >= l.b) { x = l.b; if (!edge('b')) dir = -1; } }
@@ -2762,6 +2775,13 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
           if (now > nextYawn && (hh >= 23 || hh < 5)) { nextYawn = now + rnd(80000, 120000); react('yawn', 2.4, '好睏⋯'); }
         }
       }
+      {   // 表情：小銘本人依動作換臉；圖標依互動換臉（躲在裡面＝害羞、睡著＝睡著、被拖到上方＝驚訝、打招呼＝開心系）
+        const gNow = performance.now() < greetUntil ? greetFace : '';
+        const rf = mode === 'push' ? 'push' : mode === 'tired' ? 'tired' : mode === 'dizzy' ? 'dizzy' : (mode === 'held' || mode === 'fall') ? 'shock' : mode === 'sleep' ? 'sleep' : (mode === 'react' && kind === 'huh') ? 'huh' : (mode === 'wave' && gNow) ? gNow : '';
+        setRFace(rf);
+      }
+      { const ic = dock.querySelector('.it[data-app="askming"]'), gNow = performance.now() < greetUntil ? greetFace : '';
+        setIFace(ic, hotIt ? 'shock' : inside ? 'shy' : mode === 'sleep' ? 'sleep' : gNow); }
       { const ic = mode === 'sleep' ? dock.querySelector('.it[data-app="askming"]') : null; if (ic !== sleepIt) { if (sleepIt) sleepIt.classList.remove('mf-sleep'); sleepIt = ic; if (ic) ic.classList.add('mf-sleep'); } }
       // 眼睛：看游標；走路時偏向前進方向
       const near = cur.v && Math.hypot(cur.x - (x + 23), cur.y - (y + 20)) < 520;
