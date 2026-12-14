@@ -2574,13 +2574,13 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     };
     const rbEnter = () => {
       clearTimeout(enterT); clearTimeout(leaveT);
-      enterT = setTimeout(() => {   // 等桌面揭開、站穩了再出場
+      enterT = setTimeout(() => {   // 桌面一揭開就出場（開場畫面在這一刻已經直接移除，不用再等）
         if (leaving) { leaving = false; return; }   // 還沒掉出去就又回到桌面：直接落回 Dock
         if (!away) return;
         const g = dockLim(); away = false; onWin = null; jmp = null; x = rnd(g.a, g.b); dropH = 0;
         if (reduced()) { y = g.g; setMode('idle', 999); return; }
         y = -H - 14; vy = 0; setMode('fall', 0);   // 從畫面上方跳下來，落在 Dock 上
-      }, 450);
+      }, 60);
     };
     let wasIntro = root.classList.contains('intro-on');
     new MutationObserver(() => { const on = root.classList.contains('intro-on'); if (on === wasIntro) return; wasIntro = on; if (on) rbLeave(); else rbEnter(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
