@@ -4937,7 +4937,17 @@ function startWhale(el){
 .pset .ps-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;font-size:16px;border-bottom:.5px solid rgba(120,120,128,.25)}.pset .ps-row:last-child{border-bottom:0}.pset .ps-row small{display:block;font-size:12px;color:#8a8a8f;margin-top:2px}
 .pset .ps-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}.pset .ps-t{text-align:center;font-size:13px;cursor:pointer}.pset .ps-t .ps-pv{height:112px;border-radius:12px;margin-bottom:7px;border:2.5px solid transparent;box-shadow:inset 0 0 0 1px rgba(120,120,128,.25);overflow:hidden;position:relative;background:#000}.pset .ps-t.on .ps-pv{border-color:#3B82F6}.pset .ps-t.on{color:#3B82F6}
 .pset .ps-pv canvas{width:100%;height:100%;display:block}
-.pset .btn{flex:0 0 auto;color:inherit;background:rgba(120,120,128,.2);padding:9px 22px;border-radius:999px;font-size:14px;line-height:1;white-space:nowrap;-webkit-tap-highlight-color:transparent}.pset .btn:active{filter:brightness(.85)}.pset .btn.warn{color:#ff3b30;font-weight:500}
+.pset .btn{all:unset;display:inline-block;position:relative;flex:0 0 auto;padding:9px 22px;border-radius:999px;font-size:14px;line-height:1;font-weight:400;white-space:nowrap;cursor:pointer;background:var(--seg);-webkit-tap-highlight-color:transparent;transition:transform .15s,filter .15s,box-shadow .25s}
+/* 液態玻璃按鈕：和電腦版設定的「重設」按鈕同一款（按住時變成帶折射的透明玻璃、上下兩條亮邊） */
+.pset .btn:hover,.pset .btn:active,.pset .btn:focus-visible{-webkit-backdrop-filter:var(--lg-rf,none) blur(4px) saturate(1.8) brightness(1.06);backdrop-filter:var(--lg-rf,none) blur(4px) saturate(1.8) brightness(1.06);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.7),inset 0 0 12px rgba(255,255,255,.28),inset 0 -8px 12px -8px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.06),0 8px 18px -9px rgba(17,24,39,.38);background:linear-gradient(180deg,rgba(220,222,230,.66),rgba(203,205,215,.62))}
+.pset[data-theme=dark] .btn:hover,.pset[data-theme=dark] .btn:active,.pset[data-theme=dark] .btn:focus-visible{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1))}
+.pset .btn::before,.pset .btn::after{content:"";position:absolute;left:14%;right:14%;height:1.5px;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 22%,rgba(255,255,255,.9) 78%,transparent)}
+.pset .btn::before{top:3.5px}.pset .btn::after{bottom:3.5px}
+.pset[data-theme=dark] .btn::before,.pset[data-theme=dark] .btn::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 22%,rgba(255,255,255,.5) 78%,transparent)}
+.pset .btn:hover::before,.pset .btn:active::before,.pset .btn:focus-visible::before{opacity:1}.pset .btn:hover::after,.pset .btn:active::after,.pset .btn:focus-visible::after{opacity:.75}
+.pset .btn:active{transform:scale(.97)}.pset[data-rf=off] .btn{--lg-rf:blur(0px)!important}
+.pset .btn.warn{color:#ff3b30;font-weight:500}
 .pset .ps-val{color:#8a8a8f}.pset .ps-note{font-size:12px;color:#8a8a8f;padding:8px 32px}
 .pset .seg button{white-space:nowrap;padding:6px 14px}.pset .sg-th{white-space:nowrap}
 .sheet.is-pset{background:#f2f2f7}.sheet.is-pset.pdark{background:#000;color:#f2f3f5}.sheet.is-pset.pdark .large{color:#fff!important}
