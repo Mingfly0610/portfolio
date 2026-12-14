@@ -68,8 +68,20 @@
       return res;
     }
 
-    // 回傳 { kind: 'one'|'many'|'maybe'|null, items:[project index], text }
+    // 籠統問法：只問「設計」「視覺」「平面」這類每件作品都有的字，就請訪客挑類別
+    const GENERIC = ['視覺設計', '設計作品', '設計類', '設計', '視覺', '美術', '平面', '美編', '排版', '版面', '創意', '作品集', '全部', '所有', '有哪些', '哪些', '都有', '什麼', '做過', '你的', '你', '的', '嗎', '呢', '請問', '想看', '看', '給我', '我', '想', '了解', '介紹', '一下', '類', '種', '都'];
+    function isGeneric(text) {
+      let n = norm(text); if (!n) return false;
+      if (!/設計|視覺|美術|平面|美編|排版|版面|創意/.test(n)) return false;
+      GENERIC.slice().sort((x, y) => y.length - x.length).forEach(g => { n = n.split(norm(g)).join(''); });
+      return n.length === 0;
+    }
+    function cats() { return Object.keys(CAT).map(k => ({ cat: k, label: CAT[k], n: P.filter(p => p.category === k).length })).filter(c => c.n); }
+    function byCat(cat) { return idx.filter(x => x.p.category === cat).sort((a, b) => (+b.p.year) - (+a.p.year)).map(x => x.i); }
+
+    // 回傳 { kind: 'one'|'many'|'maybe'|'cats'|null, items:[project index], text }
     function answer(text) {
+      if (isGeneric(text)) return { kind: 'cats' };
       const res = search(text), TH = 2.4;
       const good = res.filter(r => r.sc >= TH);
       if (good.length) {
@@ -104,7 +116,7 @@
       for (const [q, h] of map) if (q.test(n)) { const k = idx[i].secs.findIndex(s => h.test(s.h)); if (k >= 0) return k; }
       return -1;
     }
-    return { answer, describe, section, sectionList, followup, cleanTitle, CAT, search, tokens };
+    return { answer, describe, section, sectionList, followup, cleanTitle, CAT, search, tokens, cats, byCat };
   }
   window.MF_BOT_SEARCH = { create, tokens, norm };
 })();
