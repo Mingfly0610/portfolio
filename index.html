@@ -2564,15 +2564,16 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     let last = performance.now(), lastAct = last, lastMove = 0, greetCd = 0, nextChat = last + rnd(20000, 40000), nextYawn = last + 90000, lastHour = new Date().getHours(), bt = 0, prevDark = root.dataset.theme === 'dark';
     const cur = { x: 0, y: 0, v: false };
     // ---- 跟著開場走：開場期間小銘不出現；從桌面往上滾回開場時跳下去消失，回到桌面（開場離場）後再從上面跳下來 ----
-    let away = root.classList.contains('intro-on'), leaving = false, enterT = 0;
+    let away = root.classList.contains('intro-on'), leaving = false, enterT = 0, leaveT = 0;
     const rbLeave = () => {
-      clearTimeout(enterT); if (away) return;
-      onWin = null; jmp = null; drag = null; bub.classList.remove('on');
-      if (reduced()) { away = true; return; }
-      leaving = true; vy = -560; dropH = 0; setMode('fall', 0);   // 小跳一下，掉出畫面底下
+      clearTimeout(enterT); clearTimeout(leaveT); if (away || leaving) return;
+      onWin = null; jmp = null; drag = null;
+      if (reduced()) { bub.classList.remove('on'); away = true; return; }
+      setMode('wave', 1.6); say('我先走一步了！', 1500);   // 先揮手說一聲
+      leaveT = setTimeout(() => { bub.classList.remove('on'); leaving = true; vy = -560; dropH = 0; setMode('fall', 0); }, 950);   // 再小跳一下，掉出畫面底下
     };
     const rbEnter = () => {
-      clearTimeout(enterT);
+      clearTimeout(enterT); clearTimeout(leaveT);
       enterT = setTimeout(() => {   // 等桌面揭開、站穩了再出場
         if (leaving) { leaving = false; return; }   // 還沒掉出去就又回到桌面：直接落回 Dock
         if (!away) return;
