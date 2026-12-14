@@ -2761,7 +2761,59 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
 
   // =================== 手機 ===================
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
-  ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'askming', 'gallery', 'music', 'camera', 'photos'].forEach(id => grid.insertAdjacentHTML('beforeend', `<div class="app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`));
+  const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
+  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'askming', 'gallery', 'music', 'camera', 'photos'];
+  let gridOrder = GRID_DEF; try { const sv = JSON.parse(localStorage.getItem(GRID_KEY) || 'null'); if (Array.isArray(sv)) gridOrder = sv.filter(id => GRID_DEF.includes(id)).concat(GRID_DEF.filter(id => !sv.includes(id))); } catch (e) {}
+  gridOrder.forEach(id => grid.insertAdjacentHTML('beforeend', `<div class="app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`));
+  // ---- 長按拖曳（和 iOS 一樣）：長按圖示 → 全部開始抖動並進入編輯，拖著圖示換位置；按「完成」或點空白處結束 ----
+  (function gridEdit() {
+    const done = document.createElement('button'); done.className = 'grid-done'; done.textContent = '完成'; ios.appendChild(done);
+    let editing = false, lp = null, dr = null, noClick = false;
+    const items = () => [...grid.querySelectorAll('.app')];
+    const save = () => { try { localStorage.setItem(GRID_KEY, JSON.stringify(items().map(e => e.dataset.app))); } catch (e) {} };
+    const setEdit = on => { editing = on; ios.classList.toggle('editing', on); if (!on) save(); };
+    const hold = () => { noClick = true; setTimeout(() => { noClick = false; }, 60); };
+    grid.addEventListener('contextmenu', e => e.preventDefault());
+    function follow(x, y) { const el = dr.el; el.style.transition = 'none'; el.style.transform = 'none'; const b = el.getBoundingClientRect(); el.style.transform = `translate(${x - dr.gx - b.left}px, ${y - dr.gy - b.top}px) scale(1.14)`; }
+    function startDrag(el, x, y, id) {
+      const r = el.getBoundingClientRect(); dr = { el, id, gx: x - r.left, gy: y - r.top }; el.classList.add('lifting'); try { el.setPointerCapture(id); } catch (e) {} follow(x, y);
+      try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+    }
+    function reorder(x, y) {
+      const g = grid.getBoundingClientRect(), px = x - g.left, py = y - g.top, all = items(); let best = null, bd = 1e12;
+      all.forEach(o => { const dx = o.offsetLeft + o.offsetWidth / 2 - px, dy = o.offsetTop + o.offsetHeight / 2 - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o; } });
+      if (!best || best === dr.el) return;
+      const others = all.filter(o => o !== dr.el), first = new Map(others.map(o => [o, o.getBoundingClientRect()]));
+      if (all.indexOf(dr.el) < all.indexOf(best)) best.after(dr.el); else best.before(dr.el);
+      others.forEach(o => { const a = first.get(o), b = o.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return; o.style.transition = 'none'; o.style.transform = `translate(${dx}px, ${dy}px)`; void o.offsetWidth; o.style.transition = 'transform .25s cubic-bezier(.2,.8,.3,1)'; o.style.transform = ''; });
+      follow(x, y);
+    }
+    grid.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.app'); if (!el || ios.classList.contains('app-open')) return;
+      const x0 = e.clientX, y0 = e.clientY, id = e.pointerId;
+      if (editing) { lp = { el, x0, y0, id, edit: true }; return; }
+      lp = { el, x0, y0, id, t: setTimeout(() => { lp = null; setEdit(true); startDrag(el, x0, y0, id); }, 450) };
+    });
+    addEventListener('pointermove', e => {
+      if (dr) { if (e.pointerId === dr.id) { follow(e.clientX, e.clientY); reorder(e.clientX, e.clientY); } return; }
+      if (!lp || e.pointerId !== lp.id) return;
+      if (Math.hypot(e.clientX - lp.x0, e.clientY - lp.y0) > 8) { if (lp.edit) { const q = lp; lp = null; startDrag(q.el, q.x0, q.y0, q.id); follow(e.clientX, e.clientY); } else { clearTimeout(lp.t); lp = null; } }
+    });
+    function end(e) {
+      if (lp && e.pointerId === lp.id) { clearTimeout(lp.t); lp = null; }
+      if (!dr || e.pointerId !== dr.id) return;
+      const el = dr.el; dr = null; hold();
+      el.style.transition = 'transform .2s cubic-bezier(.2,.8,.3,1)'; el.style.transform = ''; setTimeout(() => { el.classList.remove('lifting'); el.style.transition = ''; }, 200); save();
+    }
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    ios.addEventListener('click', e => {   // 編輯中不開 App；點「完成」或空白處結束編輯
+      if (noClick) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+      if (!editing) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (!e.target.closest('.grid .app')) setEdit(false);
+    }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && editing) setEdit(false); });
+  })();
   ['apps', 'about', 'resume', 'contact'].forEach(id => pdock.insertAdjacentHTML('beforeend', `<img data-app="${id}" src="${APPS[id].icon}" alt="${APPS[id].name}">`));
   const sheet = document.getElementById('sheet'), sc = document.getElementById('sheet-scroll'); let fromEl = null;
   function iconTransform(img) {
@@ -4902,6 +4954,19 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .np-b button.warn { background: linear-gradient(180deg, rgba(255,110,98,.94), rgba(222,52,42,.88)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.38), inset 2px 2px 1.5px -1px rgba(255,255,255,.85), inset -2px -2px 1.5px -1px rgba(255,255,255,.4), inset 0 -6px 10px -6px rgba(255,255,255,.5), 0 6px 16px -4px rgba(224,53,43,.45); }
   .np-t { border-radius: 4px; }
   .np-t i { background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), inset 1px 1px 1px -.5px rgba(255,255,255,.8); }
+}
+
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  /* 主畫面長按拖曳（像 iOS）：編輯時圖示抖動、被拖的圖示浮起 */
+  .grid .app { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
+  .ios.editing .grid .app:not(.lifting) img { animation: ios-jig .27s ease-in-out infinite alternate; }
+  .ios.editing .grid .app:nth-child(2n) img { animation-delay: -.09s; animation-direction: alternate-reverse; }
+  .ios.editing .grid .app:nth-child(3n) img { animation-delay: -.17s; }
+  @keyframes ios-jig { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+  .grid .app.lifting { z-index: 5; filter: drop-shadow(0 16px 16px rgba(0,0,0,.4)); }
+  .grid .app.lifting img { transition: none; animation: none; }
+  .grid-done { display: none; position: absolute; z-index: 60; top: calc(var(--sbh) - 2px); right: 16px; height: 26px; padding: 0 14px; border: 0; border-radius: 99px; color: #fff; font: 600 13px -apple-system, sans-serif; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 55%, rgba(255,255,255,.22)), rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 8px 18px -10px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .ios.editing .grid-done { display: block; }
 }
 </style>
 <script id="mfp-js">
