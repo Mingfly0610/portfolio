@@ -2250,6 +2250,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (dead || !root.isConnected) return;
       if (!vid || !vid.videoWidth) { cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); }
       else if (filt === 'ascii') { if (now - la >= 50) { la = now; asciiDraw(cx, W, H, AC, AR, AT1); } }
+      else if (PH && filt !== 'none') { cover(cx, W, H); cx.globalCompositeOperation = 'saturation'; cx.fillStyle = '#808080'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over'; }   // 手機：用「飽和度」混合做黑白（iPhone 的畫布不支援 filter）
       else { cx.filter = (CF && filt !== 'none') ? filt : 'none'; cover(cx, W, H); cx.filter = 'none'; }
       if (rec) { rx.drawImage(cv, 0, 0); wm(rx); }
       requestAnimationFrame(draw);
@@ -4976,7 +4977,8 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .np-t { all: unset; position: relative; aspect-ratio: 1; overflow: hidden; background: #e8eaf0; cursor: pointer; }
   .np-t img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .np-t i { position: absolute; right: 6px; bottom: 6px; font: normal 700 10px/1 -apple-system, sans-serif; color: #fff; background: rgba(0,0,0,.55); border-radius: 8px; padding: 3px 6px; }
-  .np-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; height: 60%; color: #6b7180; font-size: 15px; }
+  .np-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #6b7180; font-size: 15px; pointer-events: none; }   /* 永遠在畫面正中央，不管手機比例 */
+  .np-empty button { pointer-events: auto; }
   .np-empty button { font: 600 15px -apple-system, sans-serif; color: #fff; border: 0; padding: 11px 26px; border-radius: 99px; background: #3a7bf0; }
   .np-v { position: absolute; inset: 0; z-index: 10; background: #000; display: flex; align-items: center; justify-content: center; }
   .np-v img, .np-v video { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -5018,7 +5020,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 相機（Pro 取景框）：圓角取景框＋下方黑色控制區（倍率刻度尺、濾鏡文字、快門） */
-  .pna-cam .nc { --ctl: calc(222px + env(safe-area-inset-bottom)); --avail: calc(100% - 50px - var(--ctl)); --vh: min(var(--avail), calc((100vw - 20px) * 4 / 3)); --vt: calc(50px + (var(--avail) - var(--vh)) / 2); background: #0b0b0e; width: 100%; height: 100%; position: relative; }
+  .pna-cam .nc { --ctl: calc(246px + env(safe-area-inset-bottom)); --avail: calc(100% - 50px - var(--ctl)); --vh: min(var(--avail), calc((100vw - 20px) * 4 / 3)); --vt: calc(50px + (var(--avail) - var(--vh)) / 2); background: #0b0b0e; width: 100%; height: 100%; position: relative; }
   .pna-cam .nc-scene { inset: auto; left: 50%; transform: translateX(-50%); top: var(--vt); height: var(--vh); aspect-ratio: 3 / 4; border-radius: 30px; overflow: hidden; background: #000; }
   .pna-cam .nc-scene canvas { width: 100%; height: 100%; object-fit: cover; }
   .pna-cam .nc-wmk { right: 18px; bottom: 14px; }
