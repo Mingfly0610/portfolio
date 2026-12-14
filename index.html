@@ -448,7 +448,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
   /* Dock（以螢幕寬為準）：左右下間距一樣、圖示離左右邊 4.6%；
      圓角＝螢幕圓角－間距，和螢幕四角是同心圓角矩形 */
   .ios { --scr-r: 15.43vw; --dg: 4.5vw; }   /* 螢幕圓角：iPhone 16 Pro 62pt ÷ 402pt；間距 4.5%：Dock 圓角＝15.43－4.5＝10.93%，不會變成兩端全圓的膠囊 */
-  .pdock { position: absolute; left: var(--dg); right: var(--dg); bottom: var(--dg); height: 25.1vw; border-radius: calc(var(--scr-r) - var(--dg)); box-sizing: border-box; padding: 0 4.6vw; display: flex; justify-content: space-between; align-items: center; }
+  .pdock { position: absolute; left: var(--dg); right: var(--dg); bottom: var(--dg); height: 25.1vw; border-radius: calc(var(--scr-r) - var(--dg)); box-sizing: border-box; padding: 0 4.6vw; display: flex; justify-content: center; gap: calc((100% - 248px) / 3); align-items: center; }   /* 四個時剛好撐滿；少於四個時間距不變、整排置中 */
   .pdock img { margin: 0; cursor: pointer; position: relative; z-index: 1; }
   .home { position: absolute; z-index: 40; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); pointer-events: none; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: #111; transition: background .3s; }
   .ios.app-open:not(.is-light) .home { background: rgba(255,255,255,.9); }
@@ -514,7 +514,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
   .sheet .large, .sheet .ix, .sheet .pv-info, .sheet .pl, .sheet .lib, .sheet-nav > * { max-width: 860px; margin-left: auto; margin-right: auto; width: 100%; }
   .sheet .ix .ix-pic { left: 40%; width: 36%; }
   .grid { grid-template-columns: repeat(6, 1fr); max-width: 760px; margin: 0 auto; gap: 14px 0; }
-  .pdock { left: 50%; right: auto; width: min(520px, 80vw); margin-left: calc(min(520px, 80vw) / -2); height: 80px; bottom: 16px; border-radius: 28px; padding: 0 22px; justify-content: space-evenly; }
+  .pdock { left: 50%; right: auto; width: min(520px, 80vw); margin-left: calc(min(520px, 80vw) / -2); height: 80px; bottom: 16px; border-radius: 28px; padding: 0 22px; justify-content: space-evenly; gap: 0; }
 }
 </style>
 <style>
@@ -2083,7 +2083,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     body.appendChild(gr);
     const main = gr.querySelector('.ng-main'), lb = gr.querySelector('.ng-lb'), big = gr.querySelector('.ng-big'), cap = gr.querySelector('.ng-cap');
     const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const m = en.target.querySelector('[data-src]'); if (m) { m.src = m.dataset.src; m.removeAttribute('data-src'); } io.unobserve(en.target); }), { root: isPhone() ? gr : main, rootMargin: '200px' });   // 手機：整個畫廊一起捲動，所以用外層當觀察範圍
-    let cur = [], ix = 0;
+    if (isPhone()) body.appendChild(lb);   // 手機：大圖放在捲動區外面，才不會跟著畫廊一起捲
+    let cur = [], ix = 0, layer = false;
     function draw(c) {
       cur = c === 'all' ? P.slice() : P.filter(p => p.category === c);
       main.innerHTML = cur.map((p, i) => { const ar = Math.max(.6, Math.min(1.9, p.ar || 1.5)), vid = isVid(p);
@@ -2096,8 +2097,10 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const vid = isVid(p), src = root(vid ? ((p.videos && p.videos[0]) || p.thumb) : ((p.images && p.images[0]) || p.thumb));
       big.innerHTML = vid ? `<video src="${src}" autoplay muted loop playsinline></video>` : `<img src="${src}" alt="">`;
       cap.textContent = `${cleanTitle(p.title)}${p.year ? '　' + p.year : ''}　(${ix + 1} / ${cur.length})`; lb.classList.add('on');
+      if (isPhone() && !layer && window.__phoneLayer) { layer = true; window.__phoneLayer.push(() => { layer = false; hide(); }); }   // 手機：大圖算一層，手勢或瀏覽器返回會先關掉大圖
     }
-    const close = () => { lb.classList.remove('on'); big.innerHTML = ''; };
+    const hide = () => { lb.classList.remove('on'); big.innerHTML = ''; };
+    const close = () => { if (layer && window.__phoneLayer) { window.__phoneLayer.pop(); return; } hide(); };
     main.addEventListener('click', e => { const t = e.target.closest('.ng-ph'); if (t) show(+t.dataset.i); });
     lb.querySelector('.ng-x').onclick = close; lb.querySelector('.ng-p').onclick = () => show(ix - 1); lb.querySelector('.ng-n').onclick = () => show(ix + 1);
     lb.querySelector('.ng-go').onclick = () => { const p = cur[ix]; if (p) openProj(p, cur); };
@@ -2247,6 +2250,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (dead || !root.isConnected) return;
       if (!vid || !vid.videoWidth) { cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); }
       else if (filt === 'ascii') { if (now - la >= 50) { la = now; asciiDraw(cx, W, H, AC, AR, AT1); } }
+      else if (PH && filt !== 'none') { cover(cx, W, H); cx.globalCompositeOperation = 'saturation'; cx.fillStyle = '#808080'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over'; }   // 手機：用「飽和度」混合做黑白（iPhone 的畫布不支援 filter）
       else { cx.filter = (CF && filt !== 'none') ? filt : 'none'; cover(cx, W, H); cx.filter = 'none'; }
       if (rec) { rx.drawImage(cv, 0, 0); wm(rx); }
       requestAnimationFrame(draw);
@@ -2810,37 +2814,70 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
   const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
   const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos'];
-  let gridOrder = GRID_DEF; try { const sv = JSON.parse(localStorage.getItem(GRID_KEY) || 'null'); if (Array.isArray(sv)) gridOrder = sv.filter(id => GRID_DEF.includes(id)).concat(GRID_DEF.filter(id => !sv.includes(id))); } catch (e) {}
-  gridOrder.forEach(id => grid.insertAdjacentHTML('beforeend', `<div class="app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`));
+  const DOCK_KEY = 'mingfly-phone-dock-v1', DOCK_DEF = ['askming', 'about', 'resume', 'contact'], DOCK_MAX = 4, ALL_APPS = DOCK_DEF.concat(GRID_DEF).filter(id => APPS[id]);   // 電腦版沒有「相片庫」（只有手機才有），沒定義的 App 不能建圖示，否則整支程式會在這行中斷、後面的桌布等都不會執行
+     // Dock 最多 4 個；桌面與 Dock 合起來每個 App 只出現一次
+  const uniq = (a, ok) => a.filter((id, i) => ok.includes(id) && a.indexOf(id) === i);
+  let dockOrder = DOCK_DEF, gridOrder = GRID_DEF;
+  try {
+    const dk = JSON.parse(localStorage.getItem(DOCK_KEY) || 'null'); if (Array.isArray(dk)) dockOrder = uniq(dk, ALL_APPS).slice(0, DOCK_MAX);
+    const sv = JSON.parse(localStorage.getItem(GRID_KEY) || 'null'); const svv = Array.isArray(sv) ? uniq(sv, ALL_APPS).filter(id => !dockOrder.includes(id)) : [];
+    gridOrder = svv.concat(ALL_APPS.filter(id => !dockOrder.includes(id) && !svv.includes(id)));
+  } catch (e) { dockOrder = DOCK_DEF; gridOrder = GRID_DEF.filter(id => APPS[id]); }
+  const appHTML = id => `<div class="app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`;
+  gridOrder.forEach(id => grid.insertAdjacentHTML('beforeend', appHTML(id)));
+  dockOrder.forEach(id => pdock.insertAdjacentHTML('beforeend', appHTML(id)));
   // ---- 長按拖曳（和 iOS 一樣）：長按圖示 → 全部開始抖動並進入編輯，拖著圖示換位置；按「完成」或點空白處結束 ----
   (function gridEdit() {
     const done = document.createElement('button'); done.className = 'grid-done'; done.textContent = '完成'; ios.appendChild(done);
     let editing = false, lp = null, dr = null, noClick = false;
-    const items = () => [...grid.querySelectorAll('.app')];
-    const save = () => { try { localStorage.setItem(GRID_KEY, JSON.stringify(items().map(e => e.dataset.app))); } catch (e) {} };
+    const items = () => [...grid.querySelectorAll('.app')], dockItems = () => [...pdock.querySelectorAll('.app')];
+    const save = () => { try { localStorage.setItem(GRID_KEY, JSON.stringify(items().map(e => e.dataset.app))); localStorage.setItem(DOCK_KEY, JSON.stringify(dockItems().map(e => e.dataset.app))); } catch (e) {} };
+    const tip = document.createElement('div'); tip.className = 'dock-tip'; tip.textContent = 'Dock 最多 4 個，先拖出一個再放入'; ios.appendChild(tip);
+    let tipT = 0, inZone = false;
+    const nope = () => { pdock.classList.remove('nope'); void pdock.offsetWidth; pdock.classList.add('nope'); tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 1600); };
+    const raise = c => { ios.classList.toggle('top-dock', c === pdock); ios.classList.toggle('top-grid', c === grid); };
+    window.__homeReset = () => {   // 設定裡的「恢復主畫面排列」
+      setEdit(false); const byId = {}; [...items(), ...dockItems()].forEach(e => { byId[e.dataset.app] = e; });
+      DOCK_DEF.forEach(id => byId[id] && pdock.appendChild(byId[id])); GRID_DEF.forEach(id => byId[id] && grid.appendChild(byId[id]));
+      try { localStorage.removeItem(GRID_KEY); localStorage.removeItem(DOCK_KEY); } catch (e) {}
+    };
     const setEdit = on => { editing = on; ios.classList.toggle('editing', on); if (!on) save(); };
     const hold = () => { noClick = true; setTimeout(() => { noClick = false; }, 60); };
-    grid.addEventListener('contextmenu', e => e.preventDefault());
+    grid.addEventListener('contextmenu', e => e.preventDefault()); pdock.addEventListener('contextmenu', e => e.preventDefault());
     function follow(x, y) { const el = dr.el; el.style.transition = 'none'; el.style.transform = 'none'; const b = el.getBoundingClientRect(); el.style.transform = `translate(${x - dr.gx - b.left}px, ${y - dr.gy - b.top}px) scale(1.14)`; }
     function startDrag(el, x, y, id) {
-      const r = el.getBoundingClientRect(); dr = { el, id, gx: x - r.left, gy: y - r.top }; el.classList.add('lifting'); try { el.setPointerCapture(id); } catch (e) {} follow(x, y);
+      const r = el.getBoundingClientRect(); dr = { el, id, gx: x - r.left, gy: y - r.top }; el.classList.add('lifting'); raise(el.parentNode); inZone = false; try { el.setPointerCapture(id); } catch (e) {} follow(x, y);
       try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
     }
-    function reorder(x, y) {
-      const g = grid.getBoundingClientRect(), px = x - g.left, py = y - g.top, all = items(); let best = null, bd = 1e12;
-      all.forEach(o => { const dx = o.offsetLeft + o.offsetWidth / 2 - px, dy = o.offsetTop + o.offsetHeight / 2 - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o; } });
-      if (!best || best === dr.el) return;
-      const others = all.filter(o => o !== dr.el), first = new Map(others.map(o => [o, o.getBoundingClientRect()]));
-      if (all.indexOf(dr.el) < all.indexOf(best)) best.after(dr.el); else best.before(dr.el);
+    const flip = fn => {   // 先記下所有圖示的位置、改完 DOM 之後，讓它們滑到新位置
+      const others = [...items(), ...dockItems()].filter(o => o !== dr.el), first = new Map(others.map(o => [o, o.getBoundingClientRect()]));
+      fn();
       others.forEach(o => { const a = first.get(o), b = o.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return; o.style.transition = 'none'; o.style.transform = `translate(${dx}px, ${dy}px)`; void o.offsetWidth; o.style.transition = 'transform .25s cubic-bezier(.2,.8,.3,1)'; o.style.transform = ''; });
+    };
+    function reorder(x, y) {
+      const d = pdock.getBoundingClientRect(), inDock = dr.el.parentNode === pdock;
+      const over = y > d.top - (inDock ? 26 : 8) && x > d.left - 12 && x < d.right + 12;   // 手指在 Dock 範圍（從 Dock 往上拖出去時多留一點餘裕，避免來回跳）
+      if (over) {
+        if (!inDock && dockItems().length >= DOCK_MAX) { if (!inZone) { inZone = true; nope(); } return; }   // Dock 滿了：不收，圖示會在放開後回原位
+        inZone = true;
+        const others = dockItems().filter(o => o !== dr.el), idx = others.filter(o => d.left + o.offsetLeft + o.offsetWidth / 2 < x).length, cur = [...pdock.children].indexOf(dr.el);
+        if (inDock && idx === cur) return;
+        flip(() => { if (idx >= others.length) pdock.appendChild(dr.el); else pdock.insertBefore(dr.el, others[idx]); }); raise(pdock); follow(x, y); return;
+      }
+      inZone = false;
+      if (inDock) { flip(() => grid.appendChild(dr.el)); raise(grid); }   // 從 Dock 拖出來：先放到桌面最後，再依手指位置排進去
+      const g = grid.getBoundingClientRect(), px = x - g.left, py = y - g.top, all = items(); let best = null, bd = 1e12;
+      all.forEach(o => { const dx = o.offsetLeft + o.offsetWidth / 2 - px, dy = o.offsetTop + o.offsetHeight / 2 - py, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = o; } });
+      if (best && best !== dr.el) flip(() => { if (all.indexOf(dr.el) < all.indexOf(best)) best.after(dr.el); else best.before(dr.el); });
       follow(x, y);
     }
-    grid.addEventListener('pointerdown', e => {
+    const down = e => {
       const el = e.target.closest('.app'); if (!el || ios.classList.contains('app-open')) return;
       const x0 = e.clientX, y0 = e.clientY, id = e.pointerId;
       if (editing) { lp = { el, x0, y0, id, edit: true }; return; }
       lp = { el, x0, y0, id, t: setTimeout(() => { lp = null; setEdit(true); startDrag(el, x0, y0, id); }, 450) };
-    });
+    };
+    grid.addEventListener('pointerdown', down); pdock.addEventListener('pointerdown', down);
     addEventListener('pointermove', e => {
       if (dr) { if (e.pointerId === dr.id) { follow(e.clientX, e.clientY); reorder(e.clientX, e.clientY); } return; }
       if (!lp || e.pointerId !== lp.id) return;
@@ -2850,18 +2887,17 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (lp && e.pointerId === lp.id) { clearTimeout(lp.t); lp = null; }
       if (!dr || e.pointerId !== dr.id) return;
       const el = dr.el; dr = null; hold();
-      el.style.transition = 'transform .2s cubic-bezier(.2,.8,.3,1)'; el.style.transform = ''; setTimeout(() => { el.classList.remove('lifting'); el.style.transition = ''; }, 200); save();
+      el.style.transition = 'transform .2s cubic-bezier(.2,.8,.3,1)'; el.style.transform = ''; setTimeout(() => { el.classList.remove('lifting'); el.style.transition = ''; if (!dr) raise(null); }, 200); inZone = false; save();
     }
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
     ios.addEventListener('click', e => {   // 編輯中不開 App；點「完成」或空白處結束編輯
       if (noClick) { e.stopImmediatePropagation(); e.preventDefault(); return; }
       if (!editing) return;
       e.stopImmediatePropagation(); e.preventDefault();
-      if (!e.target.closest('.grid .app')) setEdit(false);
+      if (!e.target.closest('.grid .app, .pdock .app')) setEdit(false);
     }, true);
     addEventListener('keydown', e => { if (e.key === 'Escape' && editing) setEdit(false); });
   })();
-  ['askming', 'about', 'resume', 'contact'].forEach(id => pdock.insertAdjacentHTML('beforeend', `<img data-app="${id}" src="${APPS[id].icon}" alt="${APPS[id].name}">`));
   const sheet = document.getElementById('sheet'), sc = document.getElementById('sheet-scroll'); let fromEl = null;
   function iconTransform(img) {
     const r = img.getBoundingClientRect(), W = innerWidth, H = innerHeight;
@@ -2880,6 +2916,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     host = document.createElement('div'); host.className = 'pna pna-' + k; host.dataset.k = k; sc.appendChild(host);
     if (k === 'bot') naBot(host); else if (k === 'gal') naGallery(host); else if (k === 'mus') naMusic(host); else if (k === 'cam') naCamera(host, document.createElement('div')); else if (k === 'pho') naPhotos(host);
   }
+  window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1) };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
   window.__phoneTrial = p => renderTrial(p, curApp);
@@ -4901,6 +4938,17 @@ function startWhale(el){
 .pset .ps-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;font-size:16px;border-bottom:.5px solid rgba(120,120,128,.25)}.pset .ps-row:last-child{border-bottom:0}.pset .ps-row small{display:block;font-size:12px;color:#8a8a8f;margin-top:2px}
 .pset .ps-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}.pset .ps-t{text-align:center;font-size:13px;cursor:pointer}.pset .ps-t .ps-pv{height:112px;border-radius:12px;margin-bottom:7px;border:2.5px solid transparent;box-shadow:inset 0 0 0 1px rgba(120,120,128,.25);overflow:hidden;position:relative;background:#000}.pset .ps-t.on .ps-pv{border-color:#3B82F6}.pset .ps-t.on{color:#3B82F6}
 .pset .ps-pv canvas{width:100%;height:100%;display:block}
+.pset .btn{all:unset;display:inline-block;position:relative;flex:0 0 auto;padding:9px 22px;border-radius:999px;font-size:14px;line-height:1;font-weight:400;white-space:nowrap;cursor:pointer;background:var(--seg);-webkit-tap-highlight-color:transparent;transition:transform .15s,filter .15s,box-shadow .25s}
+/* 液態玻璃按鈕：和電腦版設定的「重設」按鈕同一款（按住時變成帶折射的透明玻璃、上下兩條亮邊） */
+.pset .btn:hover,.pset .btn:active,.pset .btn:focus-visible{-webkit-backdrop-filter:var(--lg-rf,none) blur(4px) saturate(1.8) brightness(1.06);backdrop-filter:var(--lg-rf,none) blur(4px) saturate(1.8) brightness(1.06);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.7),inset 0 0 12px rgba(255,255,255,.28),inset 0 -8px 12px -8px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.06),0 8px 18px -9px rgba(17,24,39,.38);background:linear-gradient(180deg,rgba(220,222,230,.66),rgba(203,205,215,.62))}
+.pset[data-theme=dark] .btn:hover,.pset[data-theme=dark] .btn:active,.pset[data-theme=dark] .btn:focus-visible{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1))}
+.pset .btn::before,.pset .btn::after{content:"";position:absolute;left:14%;right:14%;height:1.5px;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 22%,rgba(255,255,255,.9) 78%,transparent)}
+.pset .btn::before{top:3.5px}.pset .btn::after{bottom:3.5px}
+.pset[data-theme=dark] .btn::before,.pset[data-theme=dark] .btn::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 22%,rgba(255,255,255,.5) 78%,transparent)}
+.pset .btn:hover::before,.pset .btn:active::before,.pset .btn:focus-visible::before{opacity:1}.pset .btn:hover::after,.pset .btn:active::after,.pset .btn:focus-visible::after{opacity:.75}
+.pset .btn:active{transform:scale(.97)}.pset[data-rf=off] .btn{--lg-rf:blur(0px)!important}
+.pset .btn.warn{color:#ff3b30;font-weight:500}
 .pset .ps-val{color:#8a8a8f}.pset .ps-note{font-size:12px;color:#8a8a8f;padding:8px 32px}
 .pset .seg button{white-space:nowrap;padding:6px 14px}.pset .sg-th{white-space:nowrap}
 .sheet.is-pset{background:#f2f2f7}.sheet.is-pset.pdark{background:#000;color:#f2f3f5}.sheet.is-pset.pdark .large{color:#fff!important}
@@ -4972,7 +5020,8 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .np-t { all: unset; position: relative; aspect-ratio: 1; overflow: hidden; background: #e8eaf0; cursor: pointer; }
   .np-t img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .np-t i { position: absolute; right: 6px; bottom: 6px; font: normal 700 10px/1 -apple-system, sans-serif; color: #fff; background: rgba(0,0,0,.55); border-radius: 8px; padding: 3px 6px; }
-  .np-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; height: 60%; color: #6b7180; font-size: 15px; }
+  .np-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #6b7180; font-size: 15px; pointer-events: none; }   /* 永遠在畫面正中央，不管手機比例 */
+  .np-empty button { pointer-events: auto; }
   .np-empty button { font: 600 15px -apple-system, sans-serif; color: #fff; border: 0; padding: 11px 26px; border-radius: 99px; background: #3a7bf0; }
   .np-v { position: absolute; inset: 0; z-index: 10; background: #000; display: flex; align-items: center; justify-content: center; }
   .np-v img, .np-v video { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -4997,13 +5046,19 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 主畫面長按拖曳（像 iOS）：編輯時圖示抖動、被拖的圖示浮起 */
-  .grid .app { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
-  .ios.editing .grid .app:not(.lifting) img { animation: ios-jig .27s ease-in-out infinite alternate; }
-  .ios.editing .grid .app:nth-child(2n) img { animation-delay: -.09s; animation-direction: alternate-reverse; }
-  .ios.editing .grid .app:nth-child(3n) img { animation-delay: -.17s; }
+  .grid .app, .pdock .app { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
+  .ios.editing :is(.grid, .pdock) .app:not(.lifting) img { animation: ios-jig .27s ease-in-out infinite alternate; }
+  .ios.editing :is(.grid, .pdock) .app:nth-child(2n) img { animation-delay: -.09s; animation-direction: alternate-reverse; }
+  .ios.editing :is(.grid, .pdock) .app:nth-child(3n) img { animation-delay: -.17s; }
   @keyframes ios-jig { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
-  .grid .app.lifting { z-index: 5; filter: drop-shadow(0 16px 16px rgba(0,0,0,.4)); }
-  .grid .app.lifting img { transition: none; animation: none; }
+  .app.lifting { z-index: 5; filter: drop-shadow(0 16px 16px rgba(0,0,0,.4)); }
+  .app.lifting img { transition: none; animation: none; }
+  .ios.top-grid .grid, .ios.top-dock .pdock { z-index: 22; }   /* 拖曳中，被拖的圖示所在的那一層要在最上面，不會被另一層（含 Dock 的玻璃）蓋住 */
+  .pdock .app { font-size: 0; line-height: 0; flex: 0 0 auto; cursor: pointer; }   /* Dock 的圖示不顯示名稱 */
+  .pdock.nope { animation: dock-nope .36s ease; }
+  @keyframes dock-nope { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+  .dock-tip { position: absolute; z-index: 61; left: 50%; bottom: calc(25.1vw + 4.5vw + 14px); transform: translate(-50%, 6px); padding: 7px 14px; border-radius: 99px; font: 600 12px/1 -apple-system, 'PingFang TC', sans-serif; color: #fff; white-space: nowrap; background: rgba(20,22,30,.62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 20px -8px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.28); opacity: 0; pointer-events: none; transition: opacity .2s, transform .25s; }
+  .dock-tip.on { opacity: 1; transform: translate(-50%, 0); }
   .grid-done { display: none; position: absolute; z-index: 60; top: calc(var(--sbh) - 2px); right: 16px; height: 26px; padding: 0 14px; border: 0; border-radius: 99px; color: #fff; font: 600 13px -apple-system, sans-serif; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 55%, rgba(255,255,255,.22)), rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l), 0 8px 18px -10px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
   .ios.editing .grid-done { display: block; }
 }
@@ -5014,7 +5069,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 相機（Pro 取景框）：圓角取景框＋下方黑色控制區（倍率刻度尺、濾鏡文字、快門） */
-  .pna-cam .nc { --ctl: calc(222px + env(safe-area-inset-bottom)); --avail: calc(100% - 50px - var(--ctl)); --vh: min(var(--avail), calc((100vw - 20px) * 4 / 3)); --vt: calc(50px + (var(--avail) - var(--vh)) / 2); background: #0b0b0e; width: 100%; height: 100%; position: relative; }
+  .pna-cam .nc { --ctl: calc(246px + env(safe-area-inset-bottom)); --avail: calc(100% - 50px - var(--ctl)); --vh: min(var(--avail), calc((100vw - 20px) * 4 / 3)); --vt: calc(50px + (var(--avail) - var(--vh)) / 2); background: #0b0b0e; width: 100%; height: 100%; position: relative; }
   .pna-cam .nc-scene { inset: auto; left: 50%; transform: translateX(-50%); top: var(--vt); height: var(--vh); aspect-ratio: 3 / 4; border-radius: 30px; overflow: hidden; background: #000; }
   .pna-cam .nc-scene canvas { width: 100%; height: 100%; object-fit: cover; }
   .pna-cam .nc-wmk { right: 18px; bottom: 14px; }
@@ -5212,6 +5267,8 @@ function makeSeg(seg,onChange){
       </div></div>
       <div class="ps-sec">液態玻璃</div>
       <div class="ps-card"><div class="ps-row"><div>折射效果<small>邊緣的光學折射（僅 Chrome／Edge）</small></div><div class="sw" id="prf"></div></div></div>
+      <div class="ps-sec">重設</div>
+      <div class="ps-card"><div class="ps-row"><div>重設全部設定<small>清除本機記住的外觀、桌布與主畫面排列</small></div><button class="btn" id="pr-all">重設</button></div></div>
       <div class="ps-sec">關於</div>
       <div class="ps-card"><div class="ps-row"><span>系統</span><span class="ps-val">MingFly. OS</span></div><div class="ps-row"><span>版本</span><span class="ps-val">2026</span></div></div>
     </div>`);
@@ -5225,6 +5282,13 @@ function makeSeg(seg,onChange){
     paint();
     makeSeg(seg, i => { S.mode = modes[i]; save(); paint(); applyWall(); });
     $$('#pt .ps-t', P).forEach(t => t.onclick = () => { S.w = t.dataset.w; save(); paint(); applyWall(); });
+    const rb = P.querySelector('#pr-all'); glassify(rb); let rt = 0;   // 要點兩下才執行（第一下按鈕會變紅字「確定？」）
+    rb.onclick = () => {
+      if (!rt) { rb.textContent = '確定？'; rb.classList.add('warn'); rt = setTimeout(() => { rt = 0; rb.textContent = '重設'; rb.classList.remove('warn'); }, 3000); return; }
+      clearTimeout(rt); rb.textContent = '重設中⋯'; rb.onclick = null;
+      try { localStorage.removeItem(KEY); localStorage.removeItem('mingfly-phone-grid-v1'); localStorage.removeItem('mingfly-phone-dock-v1'); } catch (e) {}
+      setTimeout(() => { location.reload(); }, 500);   // 和電腦版一樣：清掉後重新載入，全部回到預設
+    };
     const sw = P.querySelector('#prf'); if (get('rf')) sw.classList.add('on');
     makeSwitch(sw, on => { S.rf = on; save(); root.dataset.prf = on ? 'on' : 'off'; P.dataset.rf = on ? 'on' : 'off'; });
   };
