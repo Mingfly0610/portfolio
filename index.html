@@ -2207,7 +2207,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   function naCamera(body, win) {
     const PH = isPhone();   // 手機：直式畫面、前鏡頭，照片與影片不進桌面，改在預覽頁儲存
     const root = document.createElement('div'); root.className = 'nc'; root.tabIndex = 0;
-    root.innerHTML = `<div class="nc-scene"><canvas width="${PH ? 640 : 960}" height="${PH ? 960 : 640}"></canvas></div><div class="nc-flash"></div>
+    root.innerHTML = `<div class="nc-scene"><canvas width="${PH ? 720 : 960}" height="${PH ? 960 : 640}"></canvas></div><div class="nc-flash"></div>
       ${PH ? '<div class="nc-zm"></div>' : ''}<div class="nc-modes"><button class="on" data-m="photo">照片</button><button data-m="video">錄影</button></div>
       <div class="nc-rect"><i></i><span>0:00</span><em class="nc-mic"></em></div><div class="nc-wmk">MingFly. OS</div>
       <div class="nc-cbar">${PH ? '<button class="nc-flip" aria-label="切換前後鏡頭"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/></svg></button>' : ''}<div class="nc-fil"><button class="on" data-f="none">原色</button><button data-f="grayscale(1)">黑白</button><button data-f="ascii">ASCII</button></div><button class="nc-shut" aria-label="拍照"><i></i></button><div class="nc-thumbs"></div></div>
@@ -2216,7 +2216,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const CF = 'filter' in CanvasRenderingContext2D.prototype; if (document.fonts && document.fonts.load) document.fonts.load('800 26px Syne', 'MingFly. OS');
     const rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
     let vid = null, stream = null, filt = 'none', mode = 'photo', rec = null, chunks = [], t0 = 0, tmr = null, la = 0, dead = false, last = null;
-    const AC = PH ? 107 : 160, AR = PH ? 160 : 107;
+    const AC = PH ? 120 : 160, AR = PH ? 160 : 107;
     let facing = 'user', zoom = 1, hwZ = null, dz = 1;   // 手機：前後鏡頭、倍率（優先用鏡頭本身的變焦，不支援的手機改用裁切放大）
     function openCam() {
       if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
@@ -2254,7 +2254,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     requestAnimationFrame(draw);
     const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); };
     const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    const poster = () => { const p = document.createElement('canvas'); p.width = PH ? 128 : 192; p.height = PH ? 192 : 128; p.getContext('2d').drawImage(cv, 0, 0, p.width, p.height); return p.toDataURL('image/jpeg', .8); };
+    const poster = () => { const p = document.createElement('canvas'); p.width = PH ? 144 : 192; p.height = PH ? 192 : 128; p.getContext('2d').drawImage(cv, 0, 0, p.width, p.height); return p.toDataURL('image/jpeg', .8); };
     function renderThumb() { th.innerHTML = last ? `<button class="nc-tb" aria-label="最新的${last.vid ? '錄影' : '照片'}"><img src="${last.poster}" alt="">${last.vid ? '<b>▶</b>' : ''}</button>` : ''; }
     function fly(f, fromRect) {   // 縮圖從相機飛到桌面的檔案圖示
       const icon = f.el, tgt = icon.querySelector('img'); if (!fromRect || !icon.animate) return; icon.style.opacity = 0; const z = tgt.getBoundingClientRect();
@@ -2264,7 +2264,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     }
     function save(blob, vidFlag, ps) {
       if (PH) {   // 手機：存進瀏覽器（相片庫），最多留最近 30 件
-        const r = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), t: Date.now(), name: 'MingFly-' + stamp() + (vidFlag ? (blob.type.indexOf('mp4') > -1 ? '.mp4' : '.webm') : '.jpg'), vid: vidFlag, blob, poster: ps, ar: .667 };
+        const r = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), t: Date.now(), name: 'MingFly-' + stamp() + (vidFlag ? (blob.type.indexOf('mp4') > -1 ? '.mp4' : '.webm') : '.jpg'), vid: vidFlag, blob, poster: ps, ar: .75 };
         last = { vid: vidFlag, poster: ps }; renderThumb(); udb.put(r).then(() => udb.all()).then(list => { (list || []).sort((x, y) => y.t - x.t).slice(30).forEach(o => udb.del(o.id)); }); return; }
       const ext = vidFlag ? (blob.type.indexOf('mp4') > -1 ? '.mp4' : '.webm') : '.jpg', r = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), t: Date.now(), name: 'MingFly-' + stamp() + ext, vid: vidFlag, blob, poster: ps, ar: 1.5 };
       udb.put(r); const f = addDeskFile(r); last = { vid: vidFlag, poster: ps, url: f.url, name: r.name, f };
@@ -2305,29 +2305,41 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     seg($('.nc-modes'), pickMode); seg($('.nc-fil'), pickFil);
     if (PH) root.appendChild($('.nc-fil'));   // 手機：濾鏡切換獨立成一顆玻璃，不跟快門放在同一片大玻璃上
     // ---- 手機：前後鏡頭與倍率 ----
-    const zm = $('.nc-zm');
+    const zm = $('.nc-zm'), PX = 96, LG = z => Math.log2(z) * PX;   // 倍率刻度尺：每放大 2 倍 = 96px
+    let zs = null, zv = null, lz = 0;
     function setupZoom() {
       const tr = stream && stream.getVideoTracks()[0], caps = tr && tr.getCapabilities ? tr.getCapabilities() : null;
       hwZ = caps && caps.zoom && caps.zoom.max > caps.zoom.min ? { min: caps.zoom.min, max: caps.zoom.max } : null;
       const maxZ = hwZ ? Math.min(hwZ.max, 10) : 5, minZ = hwZ ? hwZ.min : 1;
       const pre = (facing === 'user' ? [1, 2] : [.5, 1, 2, 3]).filter(z => z >= minZ - .01 && z <= maxZ + .01);
-      zm.innerHTML = pre.map(z => '<button data-z="' + z + '">' + (z < 1 ? '.5' : z) + '×</button>').join(''); zm.dataset.min = minZ; zm.dataset.max = maxZ;
-      setZoom(1);
+      zm.dataset.min = minZ; zm.dataset.max = maxZ;
+      zm.innerHTML = '<div class="nc-zi"></div><div class="nc-zs"><div class="nc-zt"></div>' + pre.map(z => '<button data-z="' + z + '" style="left:' + LG(z) + 'px">' + (z < 1 ? '.5' : z) + '×</button>').join('') + '</div><div class="nc-zv"></div>';
+      zs = zm.querySelector('.nc-zs'); zv = zm.querySelector('.nc-zv'); const zt = zm.querySelector('.nc-zt'), a0 = Math.floor(Math.log2(minZ) * 10) / 10 * PX;
+      zt.style.left = a0 + 'px'; zt.style.width = (LG(maxZ) - a0) + 'px';
+      setZoom(1, false, true);
     }
-    function setZoom(z) {
+    function setZoom(z, smooth, final) {
       const mn = +zm.dataset.min || 1, mx = +zm.dataset.max || 5; zoom = Math.max(mn, Math.min(mx, z));
-      if (hwZ) { dz = 1; const tr = stream && stream.getVideoTracks()[0]; if (tr && tr.applyConstraints) tr.applyConstraints({ advanced: [{ zoom: zoom }] }).catch(() => {}); } else dz = Math.max(1, zoom);
-      let best = null, bd = 1e9; [...zm.children].forEach(b => { const d = Math.abs(+b.dataset.z - zoom); if (d < bd) { bd = d; best = b; } });
-      [...zm.children].forEach(b => { const on = b === best; b.classList.toggle('on', on); const v = +b.dataset.z; b.textContent = (on && Math.abs(v - zoom) > .05 ? zoom.toFixed(1) : (v < 1 ? '.5' : v)) + '×'; });
+      if (hwZ) { dz = 1; const now = performance.now(), tr = stream && stream.getVideoTracks()[0]; if (tr && tr.applyConstraints && (final || now - lz > 60)) { lz = now; tr.applyConstraints({ advanced: [{ zoom: zoom }] }).catch(() => {}); } } else dz = Math.max(1, zoom);
+      if (!zs) return;
+      zs.style.transition = smooth ? 'transform .28s cubic-bezier(.2,.8,.3,1)' : 'none'; zs.style.transform = 'translateX(' + (-LG(zoom)) + 'px)';
+      zv.textContent = (Math.round(zoom * 10) / 10) + '×';
+      [...zs.querySelectorAll('button')].forEach(b => b.classList.toggle('on', Math.abs(LG(+b.dataset.z) - LG(zoom)) < 7));
     }
     if (PH) {
-      zm.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setZoom(+b.dataset.z); });
+      let dd = null, dmoved = false;
+      zm.addEventListener('click', e => { if (dmoved) { dmoved = false; return; } const b = e.target.closest('button'); if (b) setZoom(+b.dataset.z, true, true); });
+      zm.addEventListener('pointerdown', e => { dd = { x: e.clientX, l: Math.log2(zoom), id: e.pointerId }; dmoved = false; });
+      zm.addEventListener('pointermove', e => { if (!dd || e.pointerId !== dd.id) return; const dx = e.clientX - dd.x; if (!dmoved && Math.abs(dx) < 4) return; if (!dmoved) { dmoved = true; try { zm.setPointerCapture(e.pointerId); } catch (er) {} } setZoom(Math.pow(2, dd.l - dx / PX), false); });
+      const dend = e => { if (!dd || e.pointerId !== dd.id) return; dd = null; if (dmoved) { let bz = null, bd = .12; [...zm.querySelectorAll('button')].forEach(b => { const d = Math.abs(Math.log2(+b.dataset.z) - Math.log2(zoom)); if (d < bd) { bd = d; bz = +b.dataset.z; } }); setZoom(bz || zoom, true, true); setTimeout(() => { dmoved = false; }, 0); } };
+      zm.addEventListener('pointerup', dend); zm.addEventListener('pointercancel', dend);
+      const sc2 = $('.nc-scene'); sc2.append($('.nc-wmk'), $('.nc-rect'), $('.nc-flash'));   // 浮水印、錄影計時、閃光都放進取景框裡
       $('.nc-flip').onclick = () => { if (rec || starting) return; facing = facing === 'user' ? 'environment' : 'user'; openCam(); };
       const ptr = new Map(); let d0 = 0, z0 = 1; const scn = $('.nc-scene'); scn.style.touchAction = 'none';
       const dist = () => { const a = [...ptr.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
       scn.addEventListener('pointerdown', e => { ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 2) { d0 = dist() || 1; z0 = zoom; } });
       scn.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 2) setZoom(z0 * dist() / d0); });
-      const up = e => { ptr.delete(e.pointerId); }; scn.addEventListener('pointerup', up); scn.addEventListener('pointercancel', up); scn.addEventListener('pointerleave', up);
+      const up = e => { if (ptr.size === 2) setZoom(zoom, false, true); ptr.delete(e.pointerId); }; scn.addEventListener('pointerup', up); scn.addEventListener('pointercancel', up); scn.addEventListener('pointerleave', up);
     }
     th.onclick = e => { if (e.target.closest('.nc-tb') && last) { if (PH) window.__phoneGo('photos'); else openFile(last.f); } };
     if (PH) udb.all().then(list => { const m = (list || []).sort((x, y) => y.t - x.t)[0]; if (m && !last) { last = { vid: m.vid, poster: m.poster }; renderThumb(); } });   // 進相機就顯示最近一件   // 和桌面雙擊開啟的是同一個視窗
@@ -4948,14 +4960,6 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-mus .nm-b { order: 5; width: 44px; height: 44px; margin: 0 14px; } .pna-mus .nm-sl.vol { display: none; }   /* 音量交給手機本身的音量鍵 */
   /* 相機：直式、全螢幕 */
   .pna-cam .nc { width: 100%; height: 100%; position: relative; }
-  .pna-cam .nc-scene canvas { object-fit: cover; }
-  .pna-cam .nc-modes { top: 12px; }
-  .pna-cam .nc-rect { top: 12px; left: 14px; }
-  .pna-cam .nc-wmk { bottom: calc(196px + env(safe-area-inset-bottom)); }
-  .pna-cam .nc-fil { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(142px + env(safe-area-inset-bottom)); z-index: 5; justify-self: auto; }
-  .pna-cam .nc-cbar { left: 14px; right: 14px; bottom: calc(34px + env(safe-area-inset-bottom)); height: 92px; grid-template-rows: auto; padding: 0 22px; border-radius: 46px; }
-  .pna-cam .nc-shut { grid-column: 2; grid-row: 1; }
-  .pna-cam .nc-thumbs { grid-column: 3; grid-row: 1; }
 }
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
@@ -5006,13 +5010,35 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 相機：前後鏡頭與倍率 */
-  .pna-cam .nc-flip { grid-column: 1; grid-row: 1; justify-self: start; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 55%, rgba(255,255,255,.22)), rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l); transition: transform .3s; }
+}
+
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  /* 相機（Pro 取景框）：圓角取景框＋下方黑色控制區（倍率刻度尺、濾鏡文字、快門） */
+  .pna-cam .nc { --ctl: calc(222px + env(safe-area-inset-bottom)); --avail: calc(100% - 50px - var(--ctl)); --vh: min(var(--avail), calc((100vw - 20px) * 4 / 3)); --vt: calc(50px + (var(--avail) - var(--vh)) / 2); background: #0b0b0e; width: 100%; height: 100%; position: relative; }
+  .pna-cam .nc-scene { inset: auto; left: 50%; transform: translateX(-50%); top: var(--vt); height: var(--vh); aspect-ratio: 3 / 4; border-radius: 30px; overflow: hidden; background: #000; }
+  .pna-cam .nc-scene canvas { width: 100%; height: 100%; object-fit: cover; }
+  .pna-cam .nc-wmk { right: 18px; bottom: 14px; }
+  .pna-cam .nc-rect { top: 12px; left: 14px; }
+  .pna-cam .nc-modes { top: calc(var(--vt) - 38px); width: auto; gap: 22px; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pna-cam .nc-modes::before, .pna-cam .nc-fil::before { display: none; }
+  .pna-cam .nc-modes button, .pna-cam .nc .nc-fil button { flex: none; padding: 6px 4px; color: rgba(255,255,255,.55); text-shadow: none; font-size: 14px; }
+  .pna-cam .nc .nc-modes button.on { color: #ffd84a; }
+  .pna-cam .nc .nc-fil button.on { color: #fff; box-shadow: inset 0 -2px 0 #fff; border-radius: 0; }
+  .pna-cam .nc-fil { position: absolute; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(134px + env(safe-area-inset-bottom)); width: auto; gap: 30px; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 5; }
+  .pna-cam .nc-cbar { left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); height: 78px; padding: 0 34px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; grid-template-rows: auto; }
+  .pna-cam .nc-thumbs { grid-column: 1; grid-row: 1; justify-self: start; }
+  .pna-cam .nc-shut { grid-column: 2; grid-row: 1; width: 78px; height: 78px; }
+  .pna-cam .nc-flip { grid-column: 3; grid-row: 1; justify-self: end; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 55%, rgba(255,255,255,.22)), rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge-l); transition: transform .3s; }
   .pna-cam .nc-flip:active { transform: rotate(180deg) scale(.92); }
-  .pna-cam .nc-zm { position: absolute; left: 14px; bottom: calc(142px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px) var(--gl-fx); backdrop-filter: blur(10px) var(--gl-fx); box-shadow: var(--gl-edge), 0 8px 18px -10px rgba(0,0,0,.45); }
-  .pna-cam .nc-zm button { all: unset; box-sizing: border-box; min-width: 36px; height: 32px; padding: 0 8px; border-radius: 99px; text-align: center; line-height: 32px; font: 700 12.5px/32px -apple-system, sans-serif; color: rgba(255,255,255,.88); text-shadow: 0 1px 2px rgba(0,0,0,.4); cursor: pointer; }
-  .pna-cam .nc-zm button.on { color: #fff; background: rgba(255,255,255,.32); box-shadow: var(--gl-edge); }
-  .pna-cam .nc-fil { left: auto; right: 14px; transform: none; }
-  .pna-cam .nc-cbar { padding: 0 22px; }
+  /* 倍率刻度尺：左右拖曳連續調整，放開時吸附到 .5／1／2／3 */
+  .pna-cam .nc-zm { position: absolute; left: 0; right: 0; bottom: calc(172px + env(safe-area-inset-bottom)); height: 56px; overflow: hidden; touch-action: none; z-index: 5; background: none; box-shadow: none; padding: 0; gap: 0; display: block; -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  .pna-cam .nc-zi { position: absolute; left: 50%; top: 0; width: 2px; height: 24px; margin-left: -1px; background: #ffd84a; border-radius: 1px; z-index: 2; }
+  .pna-cam .nc-zs { position: absolute; left: 50%; top: 0; width: 0; height: 100%; }
+  .pna-cam .nc-zt { position: absolute; top: 9px; height: 14px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1.5px, transparent 1.5px 9.6px); }
+  .pna-cam .nc-zm button { all: unset; position: absolute; top: 28px; transform: translateX(-50%); min-width: 40px; text-align: center; font: 700 13px/20px -apple-system, sans-serif; color: rgba(255,255,255,.6); cursor: pointer; padding: 0; height: 20px; border-radius: 0; background: none; box-shadow: none; }
+  .pna-cam .nc-zm button.on { color: transparent; }   /* 目前倍率由中間的數字顯示 */
+  .pna-cam .nc-zv { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); font: 700 13px/20px -apple-system, sans-serif; color: #ffd84a; z-index: 3; pointer-events: none; }
+  .pna-cam .nc.lt .nc-modes button, .pna-cam .nc.lt .nc-fil button { color: rgba(255,255,255,.55); text-shadow: none; } .pna-cam .nc.lt .nc-modes button.on { color: #ffd84a; } .pna-cam .nc.lt .nc-fil button.on { color: #fff; }
 }
 </style>
 <script id="mfp-js">
