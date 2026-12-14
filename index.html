@@ -814,6 +814,16 @@ html[data-theme=dark] .nb-chip.app { background: linear-gradient(180deg, rgba(86
 @keyframes rb-pant { 0%, 100% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1, 1); } 50% { transform: translateY(-23px) rotate(calc(var(--pd, 1) * -90deg)) scale(1.04, .96); } }
 @keyframes rb-sweat { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
 @keyframes rb-puff { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9px); } }
+/* 小銘 App 圖標：他躲進去時圖標微亮呼吸；他睡著時圖標變暗冒 zzz；被拖到圖標上方時圖標放大迎接 */
+.dock .it.mf-in img { animation: mf-breath 2.4s ease-in-out infinite; }
+.dock .it.mf-in.bounce img { animation: bounce .62s cubic-bezier(.3, .7, .4, 1) 2; }
+.dock .it.mf-hot img { transform: scale(1.18) translateY(-4px); filter: drop-shadow(0 0 10px rgba(66,133,244,.6)); transition: transform .18s cubic-bezier(.3, 1.4, .5, 1), filter .18s; }
+.dock .it.mf-sleep img { filter: brightness(.78) saturate(.8); }
+.dock .it.mf-sleep::before { content: 'z z'; position: absolute; left: 62%; top: -2px; font: 800 10px/1 -apple-system, sans-serif; letter-spacing: 3px; color: #6b7a99; pointer-events: none; animation: mf-zz 2.4s ease-out infinite; }
+@keyframes mf-breath { 0%, 100% { filter: brightness(1.04) drop-shadow(0 0 4px rgba(66,133,244,.35)); } 50% { filter: brightness(1.14) drop-shadow(0 0 11px rgba(66,133,244,.75)); } }
+@keyframes mf-zz { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -12px); } }
+.mf-robot.k-huh .rb-in { animation: rb-huh 1.5s ease-in-out infinite; }
+@keyframes rb-huh { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
 /* 暈眩 */
 .mf-robot.dizzy .rb-in { animation: rb-wobble .42s ease-in-out infinite; }
 .mf-robot.dizzy .rb-e1, .mf-robot.dizzy .rb-e2 { animation: none; transform: scaleY(.5); }
@@ -2600,13 +2610,45 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     // ---- 跟著開場走：開場期間小銘不出現；從桌面往上滾回開場時跳下去消失，回到桌面（開場離場）後再從上面跳下來 ----
     let away = root.classList.contains('intro-on'), leaving = false, enterT = 0, leaveT = 0;
     const rbLeave = () => {
-      clearTimeout(enterT); clearTimeout(leaveT); if (away || leaving) return;
+      clearTimeout(enterT); clearTimeout(leaveT); if (away || leaving || inside) return;
       jmp = null; drag = null;
       if (reduced()) { bub.classList.remove('on'); away = true; return; }
       setMode('wave', 1.6); say('我先走一步了！', 1500);   // 先揮手說一聲
       leaveT = setTimeout(() => { bub.classList.remove('on'); leaving = true; vy = -560; dropH = 0; setMode('fall', 0); }, 950);   // 再小跳一下，掉出畫面底下
     };
     let greeted = false;
+    // ---- 和 Dock 裡的「小銘」App 圖標互動 ----
+    let inside = false, insideAuto = false, backAt = 0, sc = 1, iconCd = performance.now() + 9000, hideCd = performance.now() + 20000, hadIcon = false, hadPinned = false, missSince = 0, hotIt = null, sleepIt = null;
+    const getIcon = () => { const it = dock.querySelector('.it[data-app="askming"]'); return it && !it.classList.contains('is-dragging') ? it : null; };
+    const icRect = it => { const r = it.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, r }; };
+    const setIn = on => { const it = dock.querySelector('.it[data-app="askming"]'); if (it) it.classList.toggle('mf-in', on); };
+    const bounceIt = it => { if (!it) return; it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); };
+    // 跳進圖標（auto = 他自己躲；否則是被使用者丟進去，要等使用者點圖標才出來）
+    const startInto = (it, auto) => {
+      const c = icRect(it); goal = '';
+      jmp = { sx: x, sy: y, tx: c.cx - W / 2, ty: c.cy - H / 2, u: 0, dur: .42 + Math.hypot(c.cx - W / 2 - x, c.cy - H / 2 - y) / 2400, free: true, into: true, auto };
+      setMode('jump', 99); if (auto) say('躲一下～', 800);
+    };
+    // 從圖標跳出來，落在 Dock 上
+    const startOut = (msg) => {
+      const it = dock.querySelector('.it[data-app="askming"]'); inside = false; setIn(false); backAt = 0;
+      if (!it || reduced()) { const g = dockLim(); lv = 'dock'; side = 'L'; x = rnd(g.a, g.b); y = g.g; sc = 1; setMode('idle', 1); return; }
+      const c = icRect(it), g = dockLim(); lv = 'dock'; side = 'L'; goal = '';
+      x = c.cx - W / 2; y = c.cy - H / 2; sc = .12; el.style.display = '';
+      jmp = { sx: x, sy: y, tx: clamp(x + rnd(-70, 70), g.a, g.b), ty: g.g, u: 0, dur: .6, free: true, out: true };
+      setMode('jump', 99); bounceIt(it); if (msg) say(msg, 1800);
+    };
+    const popOut = msg => { if (inside) startOut(msg); };
+    dock.addEventListener('click', e => { const it = e.target.closest && e.target.closest('.it[data-app="askming"]'); if (!it) return; if (inside) popOut('我來了！'); else if (canReact() && mode !== 'sleep') { setMode('wave', 1.5); } });
+    // 圖標消失時（被拖出 Dock、或視窗關了）：他在裡面就掉出來；是固定在 Dock 的圖標被拿走就疑惑一下
+    const iconWatch = now => {
+      const it = dock.querySelector('.it[data-app="askming"]');
+      if (it) { hadIcon = true; missSince = 0; if (!it.classList.contains('rc')) hadPinned = true; else if (!it.classList.contains('is-dragging')) hadPinned = false; return; }
+      if (!hadIcon) return; if (!missSince) missSince = now; if (now - missSince < 450) return;
+      hadIcon = false; const pinned = hadPinned; hadPinned = false; missSince = 0;
+      if (inside) { inside = false; const g = dockLim(); away = false; jmp = null; lv = 'dock'; side = 'L'; goal = ''; el.style.display = ''; x = rnd(g.a, g.b); y = g.g - 120; sc = 1; vy = 0; dropH = 0; setMode('fall', 0); if (pinned) say('我的家呢？', 2400); }
+      else if (pinned && canReact()) react('huh', 2.6, '我的家呢？');
+    };
     const rbEnter = () => {
       clearTimeout(enterT); clearTimeout(leaveT);
       enterT = setTimeout(() => {   // 桌面一揭開就出場（開場畫面在這一刻已經直接移除，不用再等）
@@ -2618,7 +2660,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
         say(greeted ? '我回來了！' : '嗨，歡迎來到 MingFly. OS', 3000); greeted = true;   // 網頁刷新後第一次進場是歡迎語，之後滾回開場再下來才說「我回來了」
       }, 60);
     };
-    let wasIntro = root.classList.contains('intro-on');
+    let wasIntro = root.classList.contains('intro-on');   // （rbLeave 在他躲在圖標裡時不動作，見下面 inside 判斷）
     new MutationObserver(() => { const on = root.classList.contains('intro-on'); if (on === wasIntro) return; wasIntro = on; if (on) rbLeave(); else rbEnter(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
     const setMode = (m, d, k) => { mode = m; t = d; kind = k || ''; MODES.forEach(c => el.classList.toggle(c, c === m)); [...el.classList].filter(c => c.startsWith('k-')).forEach(c => el.classList.remove(c)); if (kind) el.classList.add('k-' + kind); };
     const land = () => { el.classList.add('land'); setTimeout(() => el.classList.remove('land'), 280); };
@@ -2663,6 +2705,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (reduced()) return setMode('idle', 999);
       if (mode === 'push') { setMode('tired', 5.6); say('推不動⋯', 2600); return; }
       if (mode === 'tired') { land(); say('休息夠了！', 1600); return setMode('wave', 1.2); }
+      if (lv === 'dock' && !l.none && !reduced() && performance.now() > hideCd && getIcon()) { goal = 'hide'; hideCd = performance.now() + 60000; return setMode('walk', 99); }
       if (!l.none) {   // 偶爾走去邊緣、跳上 Dock 或跳下來
         if (lv === 'floor' && performance.now() > nextPush && (side === 'L' ? roomL() : roomR())) { nextPush = performance.now() + rnd(50000, 100000); goal = 'push'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
         if (lv === 'floor' && r < .28) { goal = 'climb'; dir = side === 'L' ? 1 : -1; return setMode('walk', 99); }
@@ -2675,21 +2718,36 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const wake = txt => { setMode('wave', 1.3); if (txt) say(txt, 1800); };
     function loop(now) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      const hide = isPhone() || !dock.offsetWidth || away || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
+      if (!isPhone() && dock.offsetWidth && !away) { iconWatch(now); if (inside && backAt && now > backAt) startOut('躲貓貓～'); }
+      const hide = isPhone() || !dock.offsetWidth || away || inside || (S() && S().get && S().get('helper') === false); el.style.display = hide ? 'none' : '';
       if (hide) { bub.classList.remove('on'); requestAnimationFrame(loop); return; }
       if (mode === 'fall' && !leaving) [lv, side] = lvAt();   // 落下時依水平位置決定落在 Dock 上還是兩側地板
       l = lim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (mode === 'held') { /* 位置由指標決定 */ }
       else if (mode === 'jump') {
-        const g = limFor(jmp.lv, jmp.side), tx = clamp(jmp.tx, g.a, g.b), ty = g.g;
+        const free = jmp.free, g = free ? null : limFor(jmp.lv, jmp.side), tx = free ? jmp.tx : clamp(jmp.tx, g.a, g.b), ty = free ? jmp.ty : g.g;
         jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
-        if (u >= 1) { lv = jmp.lv; side = jmp.side; x = tx; y = ty; jmp = null; land(); setMode('idle', .7); }
+        if (free) sc = jmp.into ? 1 - .88 * u * u : Math.min(1, .12 + .88 * Math.min(1, u * 1.5));
+        if (u >= 1) {
+          if (jmp.into) { const a = jmp.auto; jmp = null; inside = true; insideAuto = a; backAt = a ? performance.now() + rnd(4200, 7500) : 0; sc = 1; bub.classList.remove('on'); setIn(true); bounceIt(dock.querySelector('.it[data-app="askming"]')); setMode('idle', 1); el.style.display = 'none'; requestAnimationFrame(loop); return; }
+          lv = free ? 'dock' : jmp.lv; side = free ? 'L' : jmp.side; x = tx; y = ty; jmp = null; sc = 1; land(); setMode('idle', .7);
+        }
       } else if (mode === 'fall') {
         vy += 2400 * dt; y += vy * dt; x += (clamp(x, l.a, l.b) - x) * Math.min(1, dt * 10);
         if (leaving && y > innerHeight + 40) { leaving = false; away = true; el.style.display = 'none'; requestAnimationFrame(loop); return; }
         if (y >= l.g && vy > 0) { y = l.g; vy = 0; land(); if (dropH > 230 && !reduced()) { setMode('dizzy', 1.9); say('頭好暈⋯', 1800); } else setMode('idle', rnd(.6, 1.4)); dropH = 0; }
       } else {
         y += (l.g - y) * Math.min(1, dt * 12);
+        if (lv === 'dock' && !l.none && (mode === 'walk' || mode === 'idle')) {
+          const ic = getIcon();
+          if (ic) {
+            const c = icRect(ic), dx = c.cx - (x + W / 2);
+            if (goal === 'hide') {
+              if (mode === 'walk') dir = dx >= 0 ? 1 : -1;
+              if (Math.abs(dx) < 10 || ((x <= l.a + 1 || x >= l.b - 1) && Math.abs(dx) < 48)) { hideCd = performance.now() + rnd(45000, 90000); goal = ''; startInto(ic, true); requestAnimationFrame(loop); return; }
+            } else if (mode === 'walk' && Math.abs(dx) < 12 && performance.now() > iconCd) { iconCd = performance.now() + rnd(22000, 40000); dir = dx >= 0 ? 1 : -1; setMode('wave', 1.5); bounceIt(ic); }
+          } else if (goal === 'hide') goal = '';
+        }
         if (mode === 'walk') { x += dir * SPEED * (goal ? 1.7 : 1) * dt; if (x <= l.a) { x = l.a; if (!edge('a')) dir = 1; } else if (x >= l.b) { x = l.b; if (!edge('b')) dir = -1; } }
         else x = clamp(x, l.a, l.b);
         if ((t -= dt) <= 0) next();
@@ -2702,12 +2760,13 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
           if (now > nextYawn && (hh >= 23 || hh < 5)) { nextYawn = now + rnd(80000, 120000); react('yawn', 2.4, '好睏⋯'); }
         }
       }
+      { const ic = mode === 'sleep' ? dock.querySelector('.it[data-app="askming"]') : null; if (ic !== sleepIt) { if (sleepIt) sleepIt.classList.remove('mf-sleep'); sleepIt = ic; if (ic) ic.classList.add('mf-sleep'); } }
       // 眼睛：看游標；走路時偏向前進方向
       const near = cur.v && Math.hypot(cur.x - (x + 23), cur.y - (y + 20)) < 520;
       let ex = near ? clamp((cur.x - (x + 23)) / 70, -1, 1) * 2.4 : 0, ey = near ? clamp((cur.y - (y + 20)) / 70, -1, 1) * 1.5 : 0;
       if (mode === 'walk') ex = clamp(dir * 2.4 + ex * .5, -2.4, 2.4);
       el.style.setProperty('--ex', ex.toFixed(2) + 'px'); el.style.setProperty('--ey', ey.toFixed(2) + 'px'); el.style.setProperty('--dir', mode === 'walk' ? dir : 0);
-      el.style.transform = `translate(${x}px, ${y}px)`;
+      el.style.transform = sc === 1 ? `translate(${x}px, ${y}px)` : `translate(${x}px, ${y}px) scale(${sc.toFixed(3)})`;
       if (bub.classList.contains('on')) {
         const bw = bub.offsetWidth, bh = bub.offsetHeight, below = y < 60, bx = clamp(x + W / 2 - bw / 2, 8, innerWidth - bw - 8);
         bub.classList.toggle('below', below); bubShape(bw, bh, Math.round(x + W / 2 - bx), below); bub.style.transform = `translate(${bx}px, ${below ? y + H + 8 : y - bh - 8}px)`;
@@ -2715,12 +2774,13 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       requestAnimationFrame(loop);
     }
     const openBot = () => { setMode('wave', 1.2); if (!isPhone()) openWin('askming'); };
-    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { vy = 0; [lv, side] = lvAt(); goal = ''; const g = lim(); if (lv === 'dock' && y > g.g + 6) y = g.g - 24; dropH = Math.max(0, g.g - y); setMode('fall', 0); } else openBot(); };
+    const overIcon = () => { const it = getIcon(); if (!it) return null; const c = icRect(it), pad = 14, cx = x + W / 2, cy = y + H / 2; return (cx > c.r.left - pad && cx < c.r.right + pad && cy > c.r.top - pad - 10 && cy < c.r.bottom + pad) ? it : null; };
+    const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (hotIt) { hotIt.classList.remove('mf-hot'); hotIt = null; } if (d.moved) { const ic = overIcon(); if (ic && !reduced()) { startInto(ic, false); return; } vy = 0; [lv, side] = lvAt(); goal = ''; const g = lim(); if (lv === 'dock' && y > g.g + 6) y = g.g - 24; dropH = Math.max(0, g.g - y); setMode('fall', 0); } else openBot(); };
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (_) {} drag = { sx: e.clientX, sy: e.clientY, ox: e.clientX - x, oy: e.clientY - y, moved: false }; });
     el.addEventListener('pointermove', e => {
       if (!drag) return; if (!e.buttons) return endDrag();
       if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; jmp = null; goal = ''; bub.classList.remove('on'); setMode('held', 999); }
-      if (drag.moved) { x = clamp(e.clientX - drag.ox, 0, innerWidth - W); y = clamp(e.clientY - drag.oy, 34, innerHeight - H); }
+      if (drag.moved) { x = clamp(e.clientX - drag.ox, 0, innerWidth - W); y = clamp(e.clientY - drag.oy, 34, innerHeight - H); const ic = overIcon(); if (ic !== hotIt) { if (hotIt) hotIt.classList.remove('mf-hot'); hotIt = ic; if (ic) ic.classList.add('mf-hot'); } }
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, endDrag));
     el.addEventListener('dblclick', e => e.stopPropagation());
