@@ -520,8 +520,40 @@ function crCollect(root,fy,cx,cz,d0){
     const dx=c.x-cx,dz=c.z-cz,dl=Math.hypot(dx,dz)||1,R=Math.random;
     CR.pieces.push({m,d:d0+R()*.7,bx:m.position.x,by:m.position.y,bz:m.position.z,vx:dx/dl*(.2+R()*.7)+(R()-.5)*.6,vy:.8+R()*1.8,vz:dz/dl*(.2+R()*.7)+(R()-.5)*.6,wx:(R()-.5)*9,wy:(R()-.5)*9,wz:(R()-.5)*9,fy,r:Math.max(.03,ex[1]*.4),go:false,rest:false,bn:0})})
 }
+
+// ── 偷頭：小銘在視線外取下櫃內某隻公仔的頭，抱著走進畫面；等他與那隻公仔都離開視線，頭才歸位（與其他事件不互斥）──
+const TF={next:90,w:null,it:null,hp:null,saved:null,carry:null,shown:false,t:0,c:0,react:false,lift:0};
+function thiefSteal(force){
+  const busy=i=>(FX.eye&&FX.eye.it===i)||(FX.mirror&&FX.mirror.it===i)||(FX.drop&&FX.drop.it===i)||(FX.vanish&&FX.vanish.it===i);
+  const ws=WK.list.filter(w=>w.mode==='walk'&&(force||!wSeen(w).seen));
+  const its=items.filter(i=>i.hp&&!i.headOff&&i.holder.visible&&!busy(i)&&(force||!i.seen));
+  if(!ws.length||!its.length)return false;
+  const w=ws[(Math.random()*ws.length)|0],it=its[(Math.random()*its.length)|0],hp=it.hp;
+  const saved={parent:hp.parent,pos:hp.position.clone(),rot:hp.rotation.clone(),scale:hp.scale.clone()};
+  const carry=new T.Group();carry.position.set(0,1.6,1.3);w.root.add(carry);
+  carry.add(hp);hp.position.set(0,0,0);hp.rotation.set(0,0,0);hp.scale.setScalar(1);
+  w.holder.updateMatrixWorld(true);
+  let b=new T.Box3().setFromObject(hp),sz=b.getSize(new T.Vector3()),m=Math.max(sz.x,sz.y,sz.z)||1;
+  hp.scale.setScalar(.85/m);w.holder.updateMatrixWorld(true);
+  b=new T.Box3().setFromObject(hp);const c=carry.worldToLocal(b.getCenter(new T.Vector3()));hp.position.sub(c);   // 以頭的中心為準抱在胸前
+  it.headOff=true;Object.assign(TF,{w,it,hp,saved,carry,shown:false,t:0,c:0,react:false,lift:0});return true}
+function thiefReturn(){
+  if(!TF.w)return;const {it,hp,saved,carry}=TF;
+  saved.parent.add(hp);hp.position.copy(saved.pos);hp.rotation.copy(saved.rot);hp.scale.copy(saved.scale);
+  it.headOff=false;if(carry.parent)carry.parent.remove(carry);TF.w=null;TF.it=null;TF.next=70+Math.random()*80}
+function thiefUpdate(dt){
+  if(CR.on)return;
+  if(!TF.w){TF.next-=dt;if(TF.next<=0){if(!thiefSteal())TF.next=6}return}
+  const w=TF.w,it=TF.it,s=wSeen(w);TF.t+=dt;
+  if(s.seen)TF.shown=true;else TF.react=false;
+  // 被盯著看（鏡頭正對他一陣子）：停下、轉向觀眾，把頭舉高讓你看清楚
+  if(s.center){TF.c+=dt;if(TF.c>1.1&&!TF.react&&w.mode==='walk'){TF.react=true;w.mode='stare';w.t=3.6;w.push=false;w.faceCab=false;w.bad=0;wSetFace(w,'')}}else TF.c=0;
+  TF.lift+=(((w.mode==='stare'&&TF.react)?.3:0)-TF.lift)*Math.min(1,dt*4);
+  TF.carry.position.y=1.6+TF.lift+Math.sin(performance.now()/420)*.015;
+  if(!s.seen&&!it.seen&&(TF.shown||TF.t>150))thiefReturn()}
+window.__thief=f=>f===0?thiefReturn():thiefSteal(true);window.__TF=TF;window.__thiefInfo=()=>({on:!!TF.w,shown:TF.shown,t:TF.t,next:TF.next});
 function startCollapse(){
-  if(CR.on)return;CR.on=true;CR.t=0;
+  if(CR.on)return;CR.on=true;CR.t=0;thiefReturn();
   Object.keys(FX).forEach(k=>{if(/^next/.test(k))FX[k]=1e9});
   items.forEach(it=>{if(it.headOff)return;const v=new T.Vector3();it.holder.getWorldPosition(v);crCollect(it.spin,v.y+.02,v.x,v.z,Math.random()*2.3)});
   if(WK&&WK.list){WK.ready=false;WK.list.forEach(w=>{const v=new T.Vector3();w.holder.getWorldPosition(v);crCollect(w.root,0,v.x,v.z,Math.random()*2.3);if(w.glow)w.glow.visible=false});if(WK.seventh)WK.seventh.holder.visible=false;if(WK.lamp)WK.lamp.intensity=0;const b=WK.bub;if(b)b.style.display='none'}
@@ -564,6 +596,7 @@ addEventListener('message',e=>{if(e.data&&e.data.mf==='exh-collapse')startCollap
  ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}))}
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
   if(WK.ready&&!window.__pause)wUpdate(dt);
+  if(WK.ready&&!window.__pause)thiefUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
   if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>2)ctl.autoRotate=true}
   if(hover&&hover.face!==facing()){hover=null;tip.style.opacity=0;renderer.domElement.style.cursor='grab'}
