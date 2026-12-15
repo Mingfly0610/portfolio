@@ -2714,7 +2714,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const bounceIt = it => { if (!it) return; it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); };
     // ---- 坐在小銘 App 視窗的上緣：視窗打開就跳過去，視窗被拖就跟著走，關掉／縮小就跳回 Dock；並對聊天內容做表情反應 ----
     let inWin = false, seatOff = 0, seatBlocked = false, seatAt = 0, wasSw = false;
-    const seatable = () => { const w = wins.askming; return !!(w && !w.min && w.el && w.el.isConnected && !isPhone() && !reduced()); };
+    const seatOpen = () => { const w = wins.askming; return !!(w && !w.min && w.el && w.el.isConnected && !isPhone() && !reduced()); };
+    // 視窗上緣上方要有足夠的空間（不能頂到選單列）小銘才站得上去；剛跳上去時留 8px 餘裕，避免在臨界點來回彈跳
+    const seatRoom = () => { const mb = document.querySelector('.menubar'), top = mb ? mb.getBoundingClientRect().bottom : 30, r = wins.askming.el.getBoundingClientRect(); return r.top - H + 5 >= top + (inWin ? -2 : 8); };
+    const seatable = () => seatOpen() && seatRoom();
+    // 視窗被推到頂、上面沒有位置了：把他往下丟回 Dock，除非視窗往下移出空間，否則不會再跳上來
+    const throwDown = () => {
+      inWin = false; el.style.zIndex = ''; goal = ''; jmp = null; const g = dockLim();
+      lv = 'dock'; side = 'L'; x = clamp(x + rnd(-60, 60), g.a, g.b); vy = -520; dropH = 0; sc = 1; setMode('fall', 0); say('哎呀，被擠下來了！', 2200);
+    };
     const seatPos = () => { const r = wins.askming.el.getBoundingClientRect(); return { x: clamp(r.left + seatOff, r.left + 24, Math.max(r.left + 24, r.right - 24 - W)), y: Math.max(34, r.top - H + 5), r }; };
     const seatInit = fromX => { const r = wins.askming.el.getBoundingClientRect(); seatOff = clamp(fromX - r.left + rnd(-30, 30), 44, Math.max(44, r.width - 44 - W)); };
     const startSeat = () => {
@@ -2835,14 +2843,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       {   // 小銘視窗：開了就坐上去，關了／縮小就回 Dock
         const sw = seatable(); if (sw && !wasSw) seatAt = now + 650; wasSw = sw;
         if (!sw) seatBlocked = false;
-        if (inWin && !sw) leaveSeat();
+        if (inWin && !sw) { if (seatOpen()) throwDown(); else leaveSeat(); }
         else if (!inWin && sw && !seatBlocked && !inside && !drag && !leaving && !away && now > seatAt && ['idle', 'walk', 'wave', 'sleep', 'sit'].includes(mode)) startSeat();
       }
       if (mode === 'fall' && !leaving) [lv, side] = lvAt();   // 落下時依水平位置決定落在 Dock 上還是兩側地板
       l = lim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (mode === 'held') { /* 位置由指標決定 */ }
       else if (mode === 'jump') {
-        if (jmp.seat) { if (seatable()) { const sp = seatPos(); jmp.tx = sp.x; jmp.ty = sp.y; } else { jmp = null; setMode('idle', .5); requestAnimationFrame(loop); return; } }   // 視窗在途中被關掉：取消
+        if (jmp.seat) { if (seatable()) { const sp = seatPos(); jmp.tx = sp.x; jmp.ty = sp.y; } else { if (seatOpen()) throwDown(); else { jmp = null; setMode('idle', .5); } requestAnimationFrame(loop); return; } }   // 視窗在途中被關掉：取消；視窗被推到頂沒位置：丟回 Dock
         const free = jmp.free, g = free ? null : limFor(jmp.lv, jmp.side), tx = free ? jmp.tx : clamp(jmp.tx, g.a, g.b), ty = free ? jmp.ty : g.g;
         jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
         if (jmp.into) sc = 1 - .88 * u * u; else if (jmp.out) sc = Math.min(1, .12 + .88 * Math.min(1, u * 1.5));
