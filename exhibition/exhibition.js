@@ -256,7 +256,7 @@ renderer.domElement.addEventListener('pointermove',e=>{hover=pick(e);renderer.do
 let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=e.button===0?[e.clientX,e.clientY]:null;stopAuto()});
 renderer.domElement.addEventListener('dblclick',e=>{if(e.button===0&&!pick(e)){focus=null;window.__all();ctl.autoRotate=false}});
 renderer.domElement.addEventListener('wheel',stopAuto,{passive:true});
-renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const it=pick(e);
+renderer.domElement.addEventListener('pointerup',e=>{if(e.__wk)return;if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const it=pick(e);
   if(it&&it!==focus){focus=it;flyTo(it)}else if(!it&&focus){focus=null;faceView(it?it.face:curFace)}});
 window.__dropInfo=()=>FX.drop?{ph:FX.drop.phase,t:+FX.drop.t.toFixed(2),p:FX.drop.hd.position.toArray().map(v=>+v.toFixed(2)),R:+FX.drop.R.toFixed(2)}:null;
 window.__peekOn=()=>!!FX.peek;
@@ -496,7 +496,7 @@ function wInit(src){
   const hitW=e=>{const r=renderer.domElement.getBoundingClientRect();m2.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(m2,cam);
     const hs=ray.intersectObjects(WK.list.map(w=>w.holder),true);if(!hs.length)return null;let o=hs[0].object;while(o&&!WK.list.some(w=>w.holder===o))o=o.parent;return WK.list.find(w=>w.holder===o)||null};
   renderer.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]},true);
-  renderer.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const w=hitW(e);if(w){wReact(w);e.stopImmediatePropagation()}},true);
+  renderer.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const w=hitW(e);if(w){wReact(w);e.__wk=true}},true);   // 只做標記，不能中斷事件：OrbitControls 的 pointerup 掛在 document，被擋掉會一直停在拖曳狀態
   renderer.domElement.addEventListener('pointermove',e=>{if(hitW(e))renderer.domElement.style.cursor='pointer'},true);
   WK.ready=true;WK.setFace=wSetFace;WK.start=wEerieStart;WK.upd=wUpdate;WK.cam=cam;window.__walkers=WK;
 }
