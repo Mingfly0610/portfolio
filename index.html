@@ -215,6 +215,16 @@ body.win-resizing iframe { pointer-events: none; }
 /* 關於 MingFly. OS（像「關於這台 Mac」的小視窗） */
 .win.is-about .tl i:nth-child(3) { background: #d6d6d6 !important; pointer-events: none; }
 .sysinfo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #111; padding: 10px 28px 26px; }
+/* 展覽廳當機彩蛋：置中的液態玻璃提示視窗（玻璃質感由 .win.is-glass 沿用） */
+.win.mf-crash { z-index: 960; display: flex; align-items: center; justify-content: center; text-align: center; color: #111; animation: mfcIn .38s cubic-bezier(.2,.9,.25,1) both; }
+.win.mf-crash.out { animation: mfcOut .22s ease-in both; }
+@keyframes mfcIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes mfcOut { to { opacity: 0; transform: scale(.96); } }
+.mfc { padding: 26px 30px 24px; display: flex; flex-direction: column; align-items: center; }
+.mfc img { width: 76px; height: 76px; filter: drop-shadow(0 6px 12px rgba(17,24,39,.2)); }
+.mfc h3 { margin: 14px 0 6px; font: 700 18px/1.35 -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif; letter-spacing: .01em; }
+.mfc p { margin: 0 0 18px; font: 400 13px/1.55 -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif; color: #5b6070; }
+.mfc-b { display: flex; gap: 10px; }
 .sysinfo img { width: 112px; height: 112px; filter: drop-shadow(0 8px 16px rgba(17,24,39,.16)); }
 .sysinfo h3 { margin: 18px 0 2px; font: 800 26px/1 'Syne', sans-serif; letter-spacing: -.03em; }
 .sysinfo .ver { font-size: 12px; color: #8a8f98; letter-spacing: .02em; }
@@ -1593,6 +1603,46 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     });
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) el.querySelector('[data-a="zoom"]').click(); });
   }
+
+  // =================== 展覽廳當機彩蛋 ===================
+  // 展覽廳開啟滿 3 分鐘（看得到的時間才算），之後連續 30 秒沒有任何操作（滑鼠、觸控、鍵盤、滾輪；展覽廳裡面的操作也算）→
+  // 通知展覽廳演出「公仔瓦解、畫面故障、螢幕熄滅」→ 視窗被強制關掉 → 畫面正中間出現液態玻璃的「意外結束」提示。每次載入網頁只會發生一次。
+  (function () {
+    const OPEN_SEC = 180, IDLE_MS = 30000;
+    let openSec = 0, last = performance.now(), fired = false, failT = 0;
+    const act = () => { last = performance.now(); };
+    ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, act, { passive: true, capture: true }));
+    function crashDialog() {
+      document.querySelectorAll('.win.mf-crash').forEach(x => x.remove());
+      const W = Math.min(400, innerWidth - 40), H = 262, el = document.createElement('div'); el.className = 'win is-glass mf-crash';
+      el.style.cssText = `left:${(innerWidth - W) / 2}px;top:${(innerHeight - H) / 2}px;width:${W}px;height:${H}px`;
+      el.innerHTML = `<div class="mfc"><img src="${APPS.exhibit.icon}" alt="" draggable="false"><h3>MingFly. 展覽廳 意外結束</h3><p>展覽廳已經停止運作。你可以重新開啟它。</p><div class="mfc-b"><button class="pd-btn ghost" data-a="x">關閉</button><button class="pd-btn" data-a="re">重新開啟</button></div></div>`;
+      document.body.appendChild(el);
+      const done = fn => { document.removeEventListener('keydown', esc); el.classList.add('out'); setTimeout(() => { el.remove(); if (fn) fn(); }, 220); };
+      const esc = e => { if (e.key === 'Escape') done(); };
+      document.addEventListener('keydown', esc);
+      el.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 're') done(() => openWin('exhibit')); else done(); });
+    }
+    function finish() {
+      if (failT) { clearTimeout(failT); failT = 0; }
+      const w = wins.exhibit; if (w) { w.el.style.display = 'none'; const c = w.el.querySelector('[data-a="close"]'); if (c) c.click(); }
+      setTimeout(crashDialog, 250);
+    }
+    function fire() {
+      const w = wins.exhibit, f = w && w.el.querySelector('iframe'); if (!f || fired) return; fired = true;
+      try { f.contentWindow.postMessage({ mf: 'exh-collapse' }, '*'); } catch (e) { finish(); return; }
+      failT = setTimeout(finish, 16000);   // 萬一展覽廳沒回應也要收場
+    }
+    addEventListener('message', e => { if (!e.data) return; if (e.data.mf === 'exh-act') act(); else if (e.data.mf === 'exh-crashed' && fired) finish(); });
+    setInterval(() => {
+      const w = wins.exhibit, now = performance.now();
+      if (fired || !w || w.min || document.hidden) { if (!w) openSec = 0; last = now; return; }   // 沒開、縮小、切到別的分頁：不計時，回來後閒置從頭算
+      openSec++;
+      if (openSec >= OPEN_SEC && now - last >= IDLE_MS) fire();
+    }, 1000);
+    window.__exhCrash = { fire, finish, dialog: crashDialog, set: (o, i) => { openSec = o; last = performance.now() - i; }, state: () => ({ openSec, idle: performance.now() - last, fired }) };
+  })();
+
   // 縮小的作品／試玩／預覽視窗：比照 macOS 放到 Dock 最右邊（分隔線後面），點一下還原
   // 縮小的影片視窗：Dock 圖示用影片的畫面截圖（優先用桌面檔案縮圖那一格，和桌面上看到的一樣），抓不到才用資料夾圖示
   function vidSrc(v) { const src = (v.currentSrc || v.src || '').split('#')[0]; const d = [...document.querySelectorAll('#desk-files video')].find(x => (x.currentSrc || x.src || '').split('#')[0] === src); return ((d && (d.currentSrc || d.src)) || src).split('#')[0]; }

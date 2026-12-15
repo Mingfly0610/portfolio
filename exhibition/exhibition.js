@@ -505,6 +505,59 @@ if(!/walkers=0/.test(location.search)){
   else loader.load('models/robot.glb',cb,undefined,e=>console.error('walkers',e));
 }
 
+
+/* ---------- 當機彩蛋：公仔瓦解 → 畫面故障 → 螢幕熄滅（只在 MingFly. OS 裡，由外層閒置時通知；不影響單獨開啟）---------- */
+const CR={on:false,t:0,pieces:[],fx:null,nextG:0,sent:false,ph:0};
+function crCollect(root,fy,cx,cz,d0){
+  root.updateWorldMatrix(true,true);const ms=[];root.traverse(o=>{if(o.isMesh&&o.visible)ms.push(o)});
+  ms.forEach(m0=>{let m=m0;
+    if(m0.isSkinnedMesh){   // 有骨架的模型：站姿＝原始姿勢，直接用靜態網格代替（骨架模型移動後畫面不會跟著動）
+      m=new T.Mesh(m0.geometry,m0.material);m0.matrixWorld.decompose(m.position,m.quaternion,m.scale);scene.add(m);m0.visible=false;m.castShadow=true}
+    const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),z=bb.getSize(new T.Vector3());
+    if(m.parent!==scene)scene.attach(m);const dx=c.x-cx,dz=c.z-cz,dl=Math.hypot(dx,dz)||1,R=Math.random;
+    CR.pieces.push({m,d:d0+R()*.7,bx:m.position.x,by:m.position.y,bz:m.position.z,vx:dx/dl*(.2+R()*.7)+(R()-.5)*.6,vy:.8+R()*1.8,vz:dz/dl*(.2+R()*.7)+(R()-.5)*.6,wx:(R()-.5)*9,wy:(R()-.5)*9,wz:(R()-.5)*9,fy,r:Math.max(.03,Math.min(z.x,z.y,z.z)*.5),go:false,rest:false,bn:0})})
+}
+function startCollapse(){
+  if(CR.on)return;CR.on=true;CR.t=0;
+  Object.keys(FX).forEach(k=>{if(/^next/.test(k))FX[k]=1e9});
+  items.forEach(it=>{if(it.headOff)return;const v=new T.Vector3();it.holder.getWorldPosition(v);crCollect(it.spin,v.y+.02,v.x,v.z,Math.random()*2.3)});
+  if(WK&&WK.list){WK.ready=false;WK.list.forEach(w=>{const v=new T.Vector3();w.holder.getWorldPosition(v);crCollect(w.root,0,v.x,v.z,Math.random()*2.3);if(w.glow)w.glow.visible=false});if(WK.seventh)WK.seventh.holder.visible=false;if(WK.lamp)WK.lamp.intensity=0;const b=WK.bub;if(b)b.style.display='none'}
+  const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;opacity:0';
+  f.innerHTML='<div class="crs" style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply"></div><div class="crb"></div>';
+  document.body.appendChild(f);CR.fx=f;
+}
+function crUpdate(dt){
+  CR.t+=dt;const t=CR.t,cv=renderer.domElement;let dk=1;
+  // 零件：先抖一下，再掉落、彈跳、停住
+  CR.pieces.forEach(p=>{
+    if(p.rest)return;const m=p.m;
+    if(!p.go){if(t<p.d-.45)return;if(t<p.d){m.position.set(p.bx+(Math.random()-.5)*.03,p.by+(Math.random()-.5)*.03,p.bz+(Math.random()-.5)*.03);return}p.go=true}
+    p.vy-=14*dt;m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;m.rotation.x+=p.wx*dt;m.rotation.y+=p.wy*dt;m.rotation.z+=p.wz*dt;
+    if(m.position.y<=p.fy+p.r){m.position.y=p.fy+p.r;p.vy=-p.vy*.32;p.vx*=.55;p.vz*=.55;p.wx*=.5;p.wy*=.5;p.wz*=.5;p.bn++;if(p.bn>3||Math.abs(p.vy)<.5){p.rest=true}}
+  });
+  // 畫面故障：由輕到重
+  const fx=CR.fx,bars=fx&&fx.querySelector('.crb');
+  const glitch=(lv)=>{
+    const R=Math.random;cv.style.transform='translate('+((R()-.5)*30*lv).toFixed(1)+'px,'+((R()-.5)*10*lv).toFixed(1)+'px) skewX('+((R()-.5)*8*lv).toFixed(1)+'deg)';
+    const a=(4+R()*14)*lv;cv.style.filter='drop-shadow('+a.toFixed(1)+'px 0 rgba(255,0,60,.85)) drop-shadow('+(-a).toFixed(1)+'px 0 rgba(0,220,255,.85))'+(R()<.18*lv?' invert(1)':'')+(R()<.25*lv?' hue-rotate('+((R()*360)|0)+'deg) contrast(1.6)':'');
+    if(bars){let h='';const n=(2+R()*5*lv)|0;for(let i=0;i<n;i++){const c=['#ff2d55','#00e5ff','#fff','#111','#7cff00'][(R()*5)|0];h+='<i style="position:absolute;left:'+((R()*40-10)|0)+'%;width:'+((40+R()*70)|0)+'%;top:'+((R()*100)|0)+'%;height:'+((2+R()*22*lv)|0)+'px;background:'+c+';opacity:'+(.25+R()*.55).toFixed(2)+'"></i>'}bars.innerHTML=h}
+  };
+  if(t>1.2&&t<3.4){if(fx)fx.style.opacity=Math.min(1,(t-1.2)/1.2)*.6;if(t>CR.nextG){CR.nextG=t+.35+Math.random()*.7;glitch(.4);dk=Math.random()<.4?.25:1;window.__crackle&&window.__crackle()}else if(t>CR.nextG-.25&&t<CR.nextG){cv.style.transform='';cv.style.filter='';if(bars)bars.innerHTML=''}}
+  else if(t>=3.4&&t<6.3){if(fx)fx.style.opacity=1;glitch(1);dk=Math.random()<.5?.04:Math.random()<.5?1:.4;if(t>CR.nextG){CR.nextG=t+.3+Math.random()*.3;window.__crackle&&window.__crackle();if(Math.random()<.5)window.__sfx&&window.__sfx('brown')}}
+  else if(t>=6.3){   // 像舊電視關機：縮成一條線，再縮成一個點，最後全黑
+    if(bars)bars.innerHTML='';cv.style.filter='brightness(2.2)';wrap.style.background='#000';
+    const k=Math.min(1,(t-6.3)/.55);
+    if(k<.55){const q=k/.55;cv.style.transform='scale(1,'+(1-.985*q*q).toFixed(4)+')'}
+    else{const q=(k-.55)/.45;cv.style.transform='scale('+(1-q).toFixed(3)+',.015)';cv.style.filter='brightness(3)'}
+    dk=1;if(k>=1&&!CR.blk){CR.blk=1;cv.style.visibility='hidden';if(fx)fx.remove();CR.fx=null;const k2=document.createElement('div');k2.style.cssText='position:fixed;inset:0;z-index:60;background:#000';document.body.appendChild(k2)}
+    if(t>7.5&&!CR.sent){CR.sent=true;try{parent!==window&&parent.postMessage({mf:'exh-crashed'},'*')}catch(e){}}
+  }
+  return dk;
+}
+window.__collapse=startCollapse;window.__crStep=(n,dt)=>{for(let i=0;i<n;i++)crUpdate(dt)};
+addEventListener('message',e=>{if(e.data&&e.data.mf==='exh-collapse')startCollapse()});
+{let lastA=0;const act=()=>{const n=performance.now();if(n-lastA<800)return;lastA=n;try{parent!==window&&parent.postMessage({mf:'exh-act'},'*')}catch(e){}};
+ ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}))}
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
   if(WK.ready&&!window.__pause)wUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
@@ -519,7 +572,7 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
       if(it.headOff){}else if(it.hp){const tg=-Math.max(-.6,Math.min(.6,pt*1.0));it.hp.rotation.x+=(tg-it.hp.rotation.x)*Math.min(1,dt*3)}
       else{const tg=-Math.max(-.14,Math.min(.14,pt*.35));it.spin.rotation.x+=(tg-it.spin.rotation.x)*Math.min(1,dt*3)}}
     it.ring.material.color.setHex(it.accent).multiplyScalar(on?1.5:.85)});
-  const dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));WK.dk=dk;
+  let dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));if(CR.on)dk=Math.min(dk,crUpdate(dt));WK.dk=dk;
   clk+=dt;if(clk>.12){clk=0;if(Math.random()<.12){const p=panels[(Math.random()*panels.length)|0];p.t=.3+Math.random()*.9}if(Math.random()<.03){dip=.5;window.__crackle&&window.__crackle()}}
   panels.forEach(p=>{if(dk<.6)p.m.color.setHex(0x0b0b0a);else if(p.dead)p.m.color.setHex(0x0b0b0a);else if(p.t>0){p.t-=dt;p.m.color.setHex(Math.random()<.5?0x8c8c80:0xfffff0)}else p.m.color.setHex(0xfffff0)});plights.forEach(p=>p.intensity=.45*dk);leds.forEach(l=>l.material.color.setHex(dk<.6?0x111111:0xfff6e0));sun.intensity=.6*dk;{const bc=.03+.97*dk;scene.background.setRGB(.969*bc,.965*bc,.925*bc);scene.fog.color.copy(scene.background)}
   sunA+=dt*.04;sun.position.set(Math.cos(sunA)*14,20+Math.sin(sunA*.7)*2.5,Math.sin(sunA)*14);
