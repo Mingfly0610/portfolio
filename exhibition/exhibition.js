@@ -6,7 +6,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(wrap.clie
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.VSMShadowMap; wrap.appendChild(renderer.domElement);
 const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,16,78);
 const cam=new T.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,150);
-const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
+const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN}; window.__ctl=ctl;
 ctl.minDistance=7; ctl.maxDistance=44; ctl.minPolarAngle=55*D; ctl.maxPolarAngle=92*D; ctl.autoRotate=true; ctl.autoRotateSpeed=1.2;
 
 const std=(c,r=.6,m=0,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
@@ -418,6 +418,7 @@ function wUpdate(dt,now){
     if(w.mode==='look'){aL=aR=0;lL=lR=0}
     if(w.mode==='stare'){aL=aR=0;lL=lR=0;azL=azR=0;lean=0}
     if(w.pose&&w.mode==='frozen'){aL=w.pose.aL;aR=w.pose.aR;lL=w.pose.lL;lR=w.pose.lR;azL=w.pose.azL||0;azR=w.pose.azR||0;lean=w.pose.lean||0}
+    if(TF.w===w){aL=aR=TF.ax;azL=TF.azL;azR=TF.azR;lean=0}   // 捧著頭時手臂固定，不受揮手、推櫃、走路擺動等任何動作影響
     w.armL.rotation.x=aL;w.armR.rotation.x=aR;w.armL.rotation.z=azL;w.armR.rotation.z=azR;w.legL.rotation.x=lL;w.legR.rotation.x=lR;
     w.lean+=(lean-w.lean)*Math.min(1,dt*6);
     w.hop=Math.max(0,w.hop-dt*2.2);
@@ -523,24 +524,34 @@ function crCollect(root,fy,cx,cz,d0){
 
 // ── 偷頭：小銘在視線外取下櫃內某隻公仔的頭，抱著走進畫面；等他與那隻公仔都離開視線，頭才歸位（與其他事件不互斥）──
 const TF={next:90,w:null,it:null,hp:null,saved:null,carry:null,shown:false,t:0,c:0,react:false,lift:0};
+function thiefTip(w,arm){   // 這條手臂最遠那個頂點（＝手掌）在機器人本體座標的位置
+  w.holder.updateMatrixWorld(true);const inv=new T.Matrix4().copy(w.root.matrixWorld).invert(),sh=new T.Vector3();arm.updateMatrixWorld(true);arm.getWorldPosition(sh);sh.applyMatrix4(inv);
+  let best=new T.Vector3(),bd=-1;const v=new T.Vector3();
+  arm.traverse(o=>{if(o.isMesh){const pa=o.geometry.attributes.position;for(let n=0;n<pa.count;n++){v.fromBufferAttribute(pa,n).applyMatrix4(o.matrixWorld).applyMatrix4(inv);const d=v.distanceTo(sh);if(d>bd){bd=d;best.copy(v)}}}});
+  return best}
 function thiefSteal(force){
   const busy=i=>(FX.eye&&FX.eye.it===i)||(FX.mirror&&FX.mirror.it===i)||(FX.drop&&FX.drop.it===i)||(FX.vanish&&FX.vanish.it===i);
   const ws=WK.list.filter(w=>w.mode==='walk'&&(force||!wSeen(w).seen));
   const its=items.filter(i=>i.hp&&!i.headOff&&i.holder.visible&&!busy(i)&&(force||!i.seen));
   if(!ws.length||!its.length)return false;
   const w=ws[(Math.random()*ws.length)|0],it=its[(Math.random()*its.length)|0],hp=it.hp;
+  hp.updateMatrixWorld(true);const wsc=hp.getWorldScale(new T.Vector3());   // 頭維持原本大小，不縮小
   const saved={parent:hp.parent,pos:hp.position.clone(),rot:hp.rotation.clone(),scale:hp.scale.clone()};
-  const carry=new T.Group();carry.position.set(0,1.6,1.3);w.root.add(carry);
-  carry.add(hp);hp.position.set(0,0,0);hp.rotation.set(0,0,0);hp.scale.setScalar(1);
+  const carry=new T.Group();w.root.add(carry);carry.add(hp);hp.position.set(0,0,0);hp.rotation.set(0,0,0);hp.scale.copy(wsc).divideScalar(WSC);
   w.holder.updateMatrixWorld(true);
-  let b=new T.Box3().setFromObject(hp),sz=b.getSize(new T.Vector3()),m=Math.max(sz.x,sz.y,sz.z)||1;
-  hp.scale.setScalar(.85/m);w.holder.updateMatrixWorld(true);
-  b=new T.Box3().setFromObject(hp);const c=carry.worldToLocal(b.getCenter(new T.Vector3()));hp.position.sub(c);   // 以頭的中心為準抱在胸前
-  it.headOff=true;Object.assign(TF,{w,it,hp,saved,carry,shown:false,t:0,c:0,react:false,lift:0});return true}
+  let b=new T.Box3().setFromObject(hp);const sz=b.getSize(new T.Vector3()),hw=sz.x/2/WSC,dep=sz.z/WSC;
+  hp.position.sub(carry.worldToLocal(b.getCenter(new T.Vector3())));   // 先把頭的中心放到 carry 原點
+  // 雙手向前、手掌從左右兩側托住頭：手臂略為加長，並依這顆頭的寬度挑選向內收的角度
+  const AX=-1.3,SY=1.7;w.armL.scale.set(1,SY,1);w.armR.scale.set(1,SY,1);
+  let az=0,tip=null;
+  for(let a=0;a>=-1.6;a-=.04){w.armR.rotation.set(AX,0,a);tip=thiefTip(w,w.armR);az=a;if(tip.x<=Math.max(.35,hw*.88))break}
+  w.armR.rotation.set(AX,0,az);tip=thiefTip(w,w.armR);
+  carry.position.set(0,tip.y+.18,tip.z+dep*.02);
+  it.headOff=true;Object.assign(TF,{w,it,hp,saved,carry,shown:false,t:0,c:0,react:false,ax:AX,azR:az,azL:-az});return true}
 function thiefReturn(){
   if(!TF.w)return;const {it,hp,saved,carry}=TF;
   saved.parent.add(hp);hp.position.copy(saved.pos);hp.rotation.copy(saved.rot);hp.scale.copy(saved.scale);
-  it.headOff=false;if(carry.parent)carry.parent.remove(carry);TF.w=null;TF.it=null;TF.next=70+Math.random()*80}
+  it.headOff=false;if(carry.parent)carry.parent.remove(carry);TF.w.armL.scale.set(1,1,1);TF.w.armR.scale.set(1,1,1);TF.w=null;TF.it=null;TF.next=70+Math.random()*80}
 function thiefUpdate(dt){
   if(CR.on)return;
   if(!TF.w){TF.next-=dt;if(TF.next<=0){if(!thiefSteal())TF.next=6}return}
@@ -548,9 +559,7 @@ function thiefUpdate(dt){
   if(s.seen)TF.shown=true;else TF.react=false;
   // 被盯著看（鏡頭正對他一陣子）：停下、轉向觀眾，把頭舉高讓你看清楚
   if(s.center){TF.c+=dt;if(TF.c>1.1&&!TF.react&&w.mode==='walk'){TF.react=true;w.mode='stare';w.t=3.6;w.push=false;w.faceCab=false;w.bad=0;wSetFace(w,'')}}else TF.c=0;
-  TF.lift+=(((w.mode==='stare'&&TF.react)?.3:0)-TF.lift)*Math.min(1,dt*4);
-  TF.carry.position.y=1.6+TF.lift+Math.sin(performance.now()/420)*.015;
-  if(!s.seen&&!it.seen&&(TF.shown||TF.t>150))thiefReturn()}
+  if(!window.__thiefHold&&!s.seen&&!it.seen&&(TF.shown||TF.t>150))thiefReturn()}
 window.__thief=f=>f===0?thiefReturn():thiefSteal(true);window.__TF=TF;window.__thiefInfo=()=>({on:!!TF.w,shown:TF.shown,t:TF.t,next:TF.next});
 function startCollapse(){
   if(CR.on)return;CR.on=true;CR.t=0;thiefReturn();
