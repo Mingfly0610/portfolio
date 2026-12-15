@@ -1608,7 +1608,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // 展覽廳開啟滿 3 分鐘（看得到的時間才算），之後連續 30 秒沒有任何操作（滑鼠、觸控、鍵盤、滾輪；展覽廳裡面的操作也算）→
   // 通知展覽廳演出「公仔瓦解、畫面故障、螢幕熄滅」→ 視窗被強制關掉 → 畫面正中間出現液態玻璃的「意外結束」提示。每次載入網頁只會發生一次。
   (function () {
-    const OPEN_SEC = 180, IDLE_MS = 30000;
+    const OPEN_SEC = 240, IDLE_MS = 30000;
     let openSec = 0, last = performance.now(), fired = false, failT = 0;
     const act = () => { last = performance.now(); };
     ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, act, { passive: true, capture: true }));
