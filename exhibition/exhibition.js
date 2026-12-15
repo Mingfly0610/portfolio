@@ -508,7 +508,7 @@ if(!/walkers=0/.test(location.search)){
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
   if(WK.ready&&!window.__pause)wUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
-  if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>14)ctl.autoRotate=true}
+  if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>2)ctl.autoRotate=true}
   if(hover&&hover.face!==facing()){hover=null;tip.style.opacity=0;renderer.domElement.style.cursor='grab'}
   items.forEach(it=>{const on=it===hover||it===focus;it.speed+=((on?1.4:0)-it.speed)*Math.min(1,dt*6);it.spin.rotation.y+=it.speed*dt*1.6;
     const sv=seenInfo(it);it.seen=sv.seen;if(on)it.rec=true;
