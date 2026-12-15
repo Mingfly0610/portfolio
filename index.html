@@ -2592,8 +2592,16 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       });
       return true;
     };
+    const closeBot = () => {   // 關閉小銘：電腦版按視窗的紅色關閉鈕，手機版回主畫面
+      if (isPhone()) { if (window.__phoneHome) window.__phoneHome(); return; }
+      const w = wrap.closest('.win'), b = w && w.querySelector('[data-a="close"]'); if (b) b.click();
+    };
+    const EXIT = /退出|關閉|關掉|關了|離開|結束|掰掰|拜拜|再見|bye|exit|quit|close/i;
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
+      if (EXIT.test(text) && norm(text).length <= 14 && !/深色|淺色|模式|音樂|音效|dock|液態|透明/i.test(text)) {   // 說要退出、關閉：道別後關掉小銘
+        sayRaw('祝你有個好的體驗！', () => {}); setTimeout(closeBot, 1700); return;
+      }
       if (S && S.route && askRoute(text)) return;   // 先看有沒有「接續上一輪」或特定意圖（比較、客戶、負責內容、試玩、篩選…）；沒有才走原本的流程
       const r = S ? S.answer(text) : { kind: null };
       if ((r.kind === 'one' || r.kind === 'many') && !r.strong) {   // 只是內文碰巧提到：如果這句其實是在問小銘本人或網站（優勢、公司、聯絡方式…），優先用一般問答
@@ -2706,7 +2714,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const bounceIt = it => { if (!it) return; it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); };
     // ---- 坐在小銘 App 視窗的上緣：視窗打開就跳過去，視窗被拖就跟著走，關掉／縮小就跳回 Dock；並對聊天內容做表情反應 ----
     let inWin = false, seatOff = 0, seatBlocked = false, seatAt = 0, wasSw = false;
-    const seatable = () => { const w = wins.askming; return !!(w && !w.min && w.el && w.el.isConnected && !isPhone() && !reduced()); };
+    const seatOpen = () => { const w = wins.askming; return !!(w && !w.min && w.el && w.el.isConnected && !isPhone() && !reduced()); };
+    // 視窗上緣上方要有足夠的空間（不能頂到選單列）小銘才站得上去；剛跳上去時留 8px 餘裕，避免在臨界點來回彈跳
+    const seatRoom = () => { const mb = document.querySelector('.menubar'), top = mb ? mb.getBoundingClientRect().bottom : 30, r = wins.askming.el.getBoundingClientRect(); return r.top - H + 5 >= top + (inWin ? -2 : 8); };
+    const seatable = () => seatOpen() && seatRoom();
+    // 視窗被推到頂、上面沒有位置了：把他往下丟回 Dock，除非視窗往下移出空間，否則不會再跳上來
+    const throwDown = () => {
+      inWin = false; el.style.zIndex = ''; goal = ''; jmp = null; const g = dockLim();
+      lv = 'dock'; side = 'L'; x = clamp(x + rnd(-60, 60), g.a, g.b); vy = -520; dropH = 0; sc = 1; setMode('fall', 0); say('哎呀，被擠下來了！', 2200);
+    };
     const seatPos = () => { const r = wins.askming.el.getBoundingClientRect(); return { x: clamp(r.left + seatOff, r.left + 24, Math.max(r.left + 24, r.right - 24 - W)), y: Math.max(34, r.top - H + 5), r }; };
     const seatInit = fromX => { const r = wins.askming.el.getBoundingClientRect(); seatOff = clamp(fromX - r.left + rnd(-30, 30), 44, Math.max(44, r.width - 44 - W)); };
     const startSeat = () => {
@@ -2827,14 +2843,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       {   // 小銘視窗：開了就坐上去，關了／縮小就回 Dock
         const sw = seatable(); if (sw && !wasSw) seatAt = now + 650; wasSw = sw;
         if (!sw) seatBlocked = false;
-        if (inWin && !sw) leaveSeat();
+        if (inWin && !sw) { if (seatOpen()) throwDown(); else leaveSeat(); }
         else if (!inWin && sw && !seatBlocked && !inside && !drag && !leaving && !away && now > seatAt && ['idle', 'walk', 'wave', 'sleep', 'sit'].includes(mode)) startSeat();
       }
       if (mode === 'fall' && !leaving) [lv, side] = lvAt();   // 落下時依水平位置決定落在 Dock 上還是兩側地板
       l = lim(); if (leaving) l = { a: l.a, b: l.b, g: 1e6 };   // 離場時沒有地板，一路掉出畫面
       if (mode === 'held') { /* 位置由指標決定 */ }
       else if (mode === 'jump') {
-        if (jmp.seat) { if (seatable()) { const sp = seatPos(); jmp.tx = sp.x; jmp.ty = sp.y; } else { jmp = null; setMode('idle', .5); requestAnimationFrame(loop); return; } }   // 視窗在途中被關掉：取消
+        if (jmp.seat) { if (seatable()) { const sp = seatPos(); jmp.tx = sp.x; jmp.ty = sp.y; } else { if (seatOpen()) throwDown(); else { jmp = null; setMode('idle', .5); } requestAnimationFrame(loop); return; } }   // 視窗在途中被關掉：取消；視窗被推到頂沒位置：丟回 Dock
         const free = jmp.free, g = free ? null : limFor(jmp.lv, jmp.side), tx = free ? jmp.tx : clamp(jmp.tx, g.a, g.b), ty = free ? jmp.ty : g.g;
         jmp.u += dt / jmp.dur; const u = Math.min(1, jmp.u), e = u * u * (3 - 2 * u); x = jmp.sx + (tx - jmp.sx) * e; y = jmp.sy + (ty - jmp.sy) * u - Math.max(50, .25 * Math.abs(ty - jmp.sy) + 40) * Math.sin(Math.PI * u);
         if (jmp.into) sc = 1 - .88 * u * u; else if (jmp.out) sc = Math.min(1, .12 + .88 * Math.min(1, u * 1.5));
@@ -2927,7 +2943,9 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // Launchpad
   const lp = document.getElementById('launchpad'), lpGrid = lp.querySelector('.lp-grid'), lpSearch = lp.querySelector('.lp-search');
   const mfLast = (a, b) => (a === 'mingfly') - (b === 'mingfly');   // 「MingFly.」App 永遠排在最後
-  const ALL = Object.keys(APPS).filter(k => !APPS[k].launcher).sort(mfLast);
+  const LP_ORDER = ['gallery', 'works', 'visual', 'motion', 'code', 'play', 'exhibit', 'about', 'resume', 'contact', 'settings', 'terminal', 'music', 'camera', 'mine', 'askming', 'mingfly'];   // 所有 App（電腦版）的固定排序；沒列到的排在小銘前面，MingFly. 永遠最後
+  const lpRank = k => { const i = LP_ORDER.indexOf(k); return k === 'mingfly' ? 999 : k === 'askming' ? 998 : i < 0 ? 900 : i; };
+  const ALL = Object.keys(APPS).filter(k => !APPS[k].launcher).sort((x, y) => lpRank(x) - lpRank(y));
   ALL.forEach(id => lpGrid.insertAdjacentHTML('beforeend', `<div class="lp-app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`));
   function launchpad(on) {
     lp.classList.toggle('is-on', on); dock.querySelector('[data-app="apps"]').classList.toggle('run', on);
@@ -3169,6 +3187,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     host = document.createElement('div'); host.className = 'pna pna-' + k; host.dataset.k = k; sc.appendChild(host);
     if (k === 'bot') naBot(host); else if (k === 'gal') naGallery(host); else if (k === 'mus') naMusic(host); else if (k === 'cam') naCamera(host, document.createElement('div')); else if (k === 'pho') naPhotos(host);
   }
+  window.__phoneHome = () => closeApp();   // 小銘說完再見後回主畫面
   window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1) };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
