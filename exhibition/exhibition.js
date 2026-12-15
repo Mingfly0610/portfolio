@@ -505,6 +505,63 @@ if(!/walkers=0/.test(location.search)){
   else loader.load('models/robot.glb',cb,undefined,e=>console.error('walkers',e));
 }
 
+
+/* ---------- 當機彩蛋：公仔瓦解 → 畫面故障 → 螢幕熄滅（只在 MingFly. OS 裡，由外層閒置時通知；不影響單獨開啟）---------- */
+const CR={on:false,t:0,pieces:[],fx:null,nextG:0,sent:false,ph:0};
+function crCollect(root,fy,cx,cz,d0){
+  root.updateWorldMatrix(true,true);const ms=[];root.traverse(o=>{if(o.isMesh&&o.visible)ms.push(o)});
+  ms.forEach(m0=>{let m=m0;
+    if(m0.isSkinnedMesh){   // 有骨架的模型：站姿＝原始姿勢，直接用靜態網格代替（骨架模型移動後畫面不會跟著動）
+      m=new T.Mesh(m0.geometry,m0.material);m0.matrixWorld.decompose(m.position,m.quaternion,m.scale);scene.add(m);m0.visible=false;m.castShadow=true}
+    const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),z=bb.getSize(new T.Vector3());
+    // 很多零件的原點在腳底、形狀卻在上方：另外包一個放在零件正中心的轉軸，讓它以「身體中心」下落、翻滾、著地，才不會懸在半空
+    const pv=new T.Group();pv.position.copy(c);scene.add(pv);pv.attach(m);m=pv;
+    const ex=[z.x,z.y,z.z].sort((a,b)=>a-b);
+    const dx=c.x-cx,dz=c.z-cz,dl=Math.hypot(dx,dz)||1,R=Math.random;
+    CR.pieces.push({m,d:d0+R()*.7,bx:m.position.x,by:m.position.y,bz:m.position.z,vx:dx/dl*(.2+R()*.7)+(R()-.5)*.6,vy:.8+R()*1.8,vz:dz/dl*(.2+R()*.7)+(R()-.5)*.6,wx:(R()-.5)*9,wy:(R()-.5)*9,wz:(R()-.5)*9,fy,r:Math.max(.03,ex[1]*.4),go:false,rest:false,bn:0})})
+}
+function startCollapse(){
+  if(CR.on)return;CR.on=true;CR.t=0;
+  Object.keys(FX).forEach(k=>{if(/^next/.test(k))FX[k]=1e9});
+  items.forEach(it=>{if(it.headOff)return;const v=new T.Vector3();it.holder.getWorldPosition(v);crCollect(it.spin,v.y+.02,v.x,v.z,Math.random()*2.3)});
+  if(WK&&WK.list){WK.ready=false;WK.list.forEach(w=>{const v=new T.Vector3();w.holder.getWorldPosition(v);crCollect(w.root,0,v.x,v.z,Math.random()*2.3);if(w.glow)w.glow.visible=false});if(WK.seventh)WK.seventh.holder.visible=false;if(WK.lamp)WK.lamp.intensity=0;const b=WK.bub;if(b)b.style.display='none'}
+  const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;opacity:0';
+  f.innerHTML='<div class="crs" style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply"></div><div class="crb"></div>';
+  document.body.appendChild(f);CR.fx=f;
+}
+function crUpdate(dt){
+  CR.t+=dt;CR.th=(CR.th||0)-dt;const t=CR.t,cv=renderer.domElement;let dk=1;
+  // 零件：先抖一下，再掉落、彈跳、停住
+  CR.pieces.forEach(p=>{
+    if(p.rest)return;const m=p.m;
+    if(!p.go){if(t<p.d-.45)return;if(t<p.d){m.position.set(p.bx+(Math.random()-.5)*.03,p.by+(Math.random()-.5)*.03,p.bz+(Math.random()-.5)*.03);return}p.go=true}
+    p.vy-=14*dt;m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;m.rotation.x+=p.wx*dt;m.rotation.y+=p.wy*dt;m.rotation.z+=p.wz*dt;
+    if(m.position.y<=p.fy+p.r){m.position.y=p.fy+p.r;p.vy=-p.vy*.32;p.vx*=.55;p.vz*=.55;p.wx*=.5;p.wy*=.5;p.wz*=.5;if(Math.abs(p.vy)>.7&&CR.th<=0){CR.th=.07;window.__sfx&&window.__sfx("thud",Math.min(.5,Math.abs(p.vy)/5))}p.bn++;if(p.bn>3||Math.abs(p.vy)<.5){p.rest=true}}
+  });
+  // 畫面故障：由輕到重
+  const fx=CR.fx,bars=fx&&fx.querySelector('.crb');
+  const glitch=(lv)=>{
+    const R=Math.random;cv.style.transform='translate('+((R()-.5)*30*lv).toFixed(1)+'px,'+((R()-.5)*10*lv).toFixed(1)+'px) skewX('+((R()-.5)*8*lv).toFixed(1)+'deg)';
+    const a=(4+R()*14)*lv;cv.style.filter='drop-shadow('+a.toFixed(1)+'px 0 rgba(255,0,60,.85)) drop-shadow('+(-a).toFixed(1)+'px 0 rgba(0,220,255,.85))'+(R()<.18*lv?' invert(1)':'')+(R()<.25*lv?' hue-rotate('+((R()*360)|0)+'deg) contrast(1.6)':'');
+    if(bars){let h='';const n=(2+R()*5*lv)|0;for(let i=0;i<n;i++){const c=['#ff2d55','#00e5ff','#fff','#111','#7cff00'][(R()*5)|0];h+='<i style="position:absolute;left:'+((R()*40-10)|0)+'%;width:'+((40+R()*70)|0)+'%;top:'+((R()*100)|0)+'%;height:'+((2+R()*22*lv)|0)+'px;background:'+c+';opacity:'+(.25+R()*.55).toFixed(2)+'"></i>'}bars.innerHTML=h}
+  };
+  if(t>1.2&&t<3.4){if(fx)fx.style.opacity=Math.min(1,(t-1.2)/1.2)*.6;if(t>CR.nextG){CR.nextG=t+.35+Math.random()*.7;glitch(.4);dk=Math.random()<.4?.25:1;window.__crackle&&window.__crackle()}else if(t>CR.nextG-.25&&t<CR.nextG){cv.style.transform='';cv.style.filter='';if(bars)bars.innerHTML=''}}
+  else if(t>=3.4&&t<6.3){if(t>5.2&&!CR.dis){CR.dis=1;window.__dissolve&&window.__dissolve(6)}if(fx)fx.style.opacity=1;glitch(1);dk=Math.random()<.5?.04:Math.random()<.5?1:.4;if(t>CR.nextG){CR.nextG=t+.3+Math.random()*.3;window.__crackle&&window.__crackle();if(Math.random()<.5)window.__sfx&&window.__sfx('brown')}}
+  else if(t>=6.3){   // 像舊電視關機：縮成一條線，再縮成一個點，最後全黑
+    if(!CR.po){CR.po=1;window.__sfx&&window.__sfx('poweroff');if(!CR.dis){CR.dis=1;window.__dissolve&&window.__dissolve(5)}}
+    if(bars)bars.innerHTML='';cv.style.filter='brightness(2.2)';wrap.style.background='#000';
+    const k=Math.min(1,(t-6.3)/.55);
+    if(k<.55){const q=k/.55;cv.style.transform='scale(1,'+(1-.985*q*q).toFixed(4)+')'}
+    else{const q=(k-.55)/.45;cv.style.transform='scale('+(1-q).toFixed(3)+',.015)';cv.style.filter='brightness(3)'}
+    dk=1;if(k>=1&&!CR.blk){CR.blk=1;cv.style.visibility='hidden';if(fx)fx.remove();CR.fx=null;const k2=document.createElement('div');k2.style.cssText='position:fixed;inset:0;z-index:60;background:#000';document.body.appendChild(k2)}
+    if(t>11.4&&!CR.sent){CR.sent=true;try{parent!==window&&parent.postMessage({mf:'exh-crashed'},'*')}catch(e){}}
+  }
+  return dk;
+}
+window.__collapse=startCollapse;window.__crStep=(n,dt)=>{for(let i=0;i<n;i++)crUpdate(dt)};window.__crInfo=()=>{const P=CR.pieces;return {n:P.length,rest:P.filter(p=>p.rest).length,hover:P.filter(p=>p.go&&p.m.position.y>p.fy+p.r+.5).length,maxAbove:Math.max(...P.map(p=>p.m.position.y-p.fy-p.r))}};
+addEventListener('message',e=>{if(e.data&&e.data.mf==='exh-collapse')startCollapse()});
+{let lastA=0;const act=()=>{const n=performance.now();if(n-lastA<800)return;lastA=n;try{parent!==window&&parent.postMessage({mf:'exh-act'},'*')}catch(e){}};
+ ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}))}
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
   if(WK.ready&&!window.__pause)wUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
@@ -519,7 +576,7 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
       if(it.headOff){}else if(it.hp){const tg=-Math.max(-.6,Math.min(.6,pt*1.0));it.hp.rotation.x+=(tg-it.hp.rotation.x)*Math.min(1,dt*3)}
       else{const tg=-Math.max(-.14,Math.min(.14,pt*.35));it.spin.rotation.x+=(tg-it.spin.rotation.x)*Math.min(1,dt*3)}}
     it.ring.material.color.setHex(it.accent).multiplyScalar(on?1.5:.85)});
-  const dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));WK.dk=dk;
+  let dk=fxUpdate(dt,performance.now()/1000+(ONCE?(window.__tt=(window.__tt||0)+dt):0));if(CR.on)dk=Math.min(dk,crUpdate(dt));WK.dk=dk;
   clk+=dt;if(clk>.12){clk=0;if(Math.random()<.12){const p=panels[(Math.random()*panels.length)|0];p.t=.3+Math.random()*.9}if(Math.random()<.03){dip=.5;window.__crackle&&window.__crackle()}}
   panels.forEach(p=>{if(dk<.6)p.m.color.setHex(0x0b0b0a);else if(p.dead)p.m.color.setHex(0x0b0b0a);else if(p.t>0){p.t-=dt;p.m.color.setHex(Math.random()<.5?0x8c8c80:0xfffff0)}else p.m.color.setHex(0xfffff0)});plights.forEach(p=>p.intensity=.45*dk);leds.forEach(l=>l.material.color.setHex(dk<.6?0x111111:0xfff6e0));sun.intensity=.6*dk;{const bc=.03+.97*dk;scene.background.setRGB(.969*bc,.965*bc,.925*bc);scene.fog.color.copy(scene.background)}
   sunA+=dt*.04;sun.position.set(Math.cos(sunA)*14,20+Math.sin(sunA*.7)*2.5,Math.sin(sunA)*14);
@@ -533,7 +590,7 @@ window.__items=items;window.__ready=true;
 })();
 
 ;(function(){
-let ctx=null,master,rev,send,dryBus,hum,started=false,on=true,ana;
+let ctx=null,master,rev,send,dryBus,hum,started=false,on=true,ana;const oscs=[];
 const btn=document.getElementById('snd');
 const setLab=()=>{if(btn){const o=started&&on;btn.classList.toggle('off',!o);btn.setAttribute('aria-label',o?'聲音開':'聲音關')}};
 function nb(sec){const n=ctx.sampleRate*sec,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
@@ -543,6 +600,7 @@ function pan(v){if(!ctx.createStereoPanner)return null;const p=ctx.createStereoP
 function start(){
   if(started)return;started=true;
   ctx=new (window.AudioContext||window.webkitAudioContext)();
+  {const co=ctx.createOscillator.bind(ctx);ctx.createOscillator=()=>{const o=co();oscs.push(o);return o}}   // 記下常駐的持續音，當機時讓它們一起往下掉
   master=ctx.createGain();master.gain.value=0;ana=ctx.createAnalyser();master.connect(ana);ana.connect(ctx.destination);
   const comp=ctx.createDynamicsCompressor();comp.connect(master);
   dryBus=ctx.createGain();dryBus.gain.value=.5;dryBus.connect(comp);
@@ -560,6 +618,7 @@ function start(){
   hum=ctx.createGain();hum.gain.value=.016;out(hum,.12);
   [120,240,360,480].forEach((f,i)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;const g=ctx.createGain();g.gain.value=1/(i+1);o.connect(g);g.connect(hum);o.start()});
   const hs=ctx.createBufferSource();hs.buffer=nb(2);hs.loop=true;const hb=ctx.createBiquadFilter();hb.type='bandpass';hb.frequency.value=7000;hb.Q.value=.7;const hsg=ctx.createGain();hsg.gain.value=.005;hs.connect(hb);hb.connect(hsg);out(hsg,.3);hs.start();
+  ctx.createOscillator=ctx.__proto__.createOscillator;   // 之後的音效不再記錄
   master.gain.linearRampToValueAtTime(on?.5:0,ctx.currentTime+5);
   setLab();setTimeout(ev,5000);
 }
@@ -631,9 +690,27 @@ window.__sfx=function(name,vv){if(!ctx||!on)return;const t=ctx.currentTime+.02;
   }else if(name==='brown'){ // 電流不穩的啪啪聲
     for(let k=0;k<7;k++){const tt=t+k*.3+Math.random()*.12;const s=ctx.createBufferSource();s.buffer=nb(.12);const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;const g=ctx.createGain();g.gain.setValueAtTime(.14,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.1);s.connect(hp);hp.connect(g);out(g,.3);s.start(tt);s.stop(tt+.12)}
     const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(100,t);o.frequency.linearRampToValueAtTime(60,t+2.2);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.3);g.gain.linearRampToValueAtTime(0,t+2.4);o.connect(lp);lp.connect(g);out(g,.6);o.start(t);o.stop(t+2.5)
+  }else if(name==='poweroff'){ // 螢幕關機：高頻細鳴往下滑、一聲沉下去的低音，都帶很長的殘響
+    const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(5200,t);o.frequency.exponentialRampToValueAtTime(140,t+.55);const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);out(g,1.6);o.start(t);o.stop(t+.8);
+    const b=ctx.createOscillator();b.type='sine';b.frequency.setValueAtTime(90,t);b.frequency.exponentialRampToValueAtTime(24,t+1.6);const bg=ctx.createGain();bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.55,t+.04);bg.gain.exponentialRampToValueAtTime(.001,t+2.4);b.connect(bg);out(bg,1.8);b.start(t);b.stop(t+2.5)
   }else if(name==='plate'){ // 低低的一聲敲擊
     const o=ctx.createOscillator();o.type='triangle';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(60,t+.4);const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);out(g,1);o.start(t);o.stop(t+1)
   }};
+
+// 當機收尾：聲音不要硬切，而是「散開」——持續音往下掉並彼此失諧、乾聲退掉只剩越來越大的殘響、一股寬廣的氣流掃過左右，最後才緩緩收成靜音
+window.__dissolve=function(sec){
+  if(!ctx||!on)return;const t=ctx.currentTime+.02;
+  oscs.forEach((o,i)=>{try{const f=o.frequency.value;if(f<20)return;o.frequency.cancelScheduledValues(t);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(i%2?.38:.6)*(.9+Math.random()*.2),t+sec)}catch(e){}});
+  dryBus.gain.cancelScheduledValues(t);dryBus.gain.setValueAtTime(dryBus.gain.value,t);dryBus.gain.linearRampToValueAtTime(0,t+sec*.55);
+  send.gain.cancelScheduledValues(t);send.gain.setValueAtTime(send.gain.value,t);send.gain.linearRampToValueAtTime(3,t+sec*.5);
+  master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value,t+sec*.5);master.gain.linearRampToValueAtTime(0,t+sec);
+  // 往下滑的寬廣和聲（只走殘響，沒有乾聲）
+  [[880,.045],[659,.04],[523,.035]].forEach(([f,v],i)=>{const o=ctx.createOscillator();o.type=i?'sine':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.07,t+sec);const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.8);g.gain.linearRampToValueAtTime(0,t+sec*.9);const P=pan(i-1);o.connect(g);let nd=g;if(P){g.connect(P);nd=P}nd.connect(send);o.start(t);o.stop(t+sec+.1)});
+  // 氣流：頻率由亮到暗，聲像緩慢由一側掃到另一側（空間往兩邊散開）
+  const s=ctx.createBufferSource();s.buffer=nb(sec+.5);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(4200,t);bp.frequency.exponentialRampToValueAtTime(220,t+sec);
+  const ng=ctx.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.16,t+1.2);ng.gain.linearRampToValueAtTime(0,t+sec*.95);const Pn=pan(-1);if(Pn){Pn.pan.setValueAtTime(-1,t);Pn.pan.linearRampToValueAtTime(1,t+sec*.8)}
+  s.connect(bp);bp.connect(ng);let nd=ng;if(Pn){ng.connect(Pn);nd=Pn}nd.connect(send);s.start(t);s.stop(t+sec+.4);
+};
 window.__audioStart=start;window.__audioVis=v=>{if(!ctx)return;v?ctx.resume():ctx.suspend()};
 window.__level=()=>{if(!ana)return -1;const d=new Float32Array(ana.fftSize);ana.getFloatTimeDomainData(d);let s=0;for(const v of d)s+=v*v;return Math.sqrt(s/d.length)};
 window.__audioState=()=>ctx&&ctx.state;
