@@ -2943,7 +2943,9 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // Launchpad
   const lp = document.getElementById('launchpad'), lpGrid = lp.querySelector('.lp-grid'), lpSearch = lp.querySelector('.lp-search');
   const mfLast = (a, b) => (a === 'mingfly') - (b === 'mingfly');   // 「MingFly.」App 永遠排在最後
-  const ALL = Object.keys(APPS).filter(k => !APPS[k].launcher).sort(mfLast);
+  const LP_ORDER = ['gallery', 'works', 'visual', 'motion', 'code', 'play', 'exhibit', 'about', 'resume', 'contact', 'settings', 'terminal', 'music', 'camera', 'mine', 'askming', 'mingfly'];   // 所有 App（電腦版）的固定排序；沒列到的排在小銘前面，MingFly. 永遠最後
+  const lpRank = k => { const i = LP_ORDER.indexOf(k); return k === 'mingfly' ? 999 : k === 'askming' ? 998 : i < 0 ? 900 : i; };
+  const ALL = Object.keys(APPS).filter(k => !APPS[k].launcher).sort((x, y) => lpRank(x) - lpRank(y));
   ALL.forEach(id => lpGrid.insertAdjacentHTML('beforeend', `<div class="lp-app" data-app="${id}"><img src="${APPS[id].icon}" alt="">${APPS[id].name}</div>`));
   function launchpad(on) {
     lp.classList.toggle('is-on', on); dock.querySelector('[data-app="apps"]').classList.toggle('run', on);
