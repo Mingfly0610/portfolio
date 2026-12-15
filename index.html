@@ -2592,8 +2592,16 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       });
       return true;
     };
+    const closeBot = () => {   // 關閉小銘：電腦版按視窗的紅色關閉鈕，手機版回主畫面
+      if (isPhone()) { if (window.__phoneHome) window.__phoneHome(); return; }
+      const w = wrap.closest('.win'), b = w && w.querySelector('[data-a="close"]'); if (b) b.click();
+    };
+    const EXIT = /退出|關閉|關掉|關了|離開|結束|掰掰|拜拜|再見|bye|exit|quit|close/i;
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
+      if (EXIT.test(text) && norm(text).length <= 14 && !/深色|淺色|模式|音樂|音效|dock|液態|透明/i.test(text)) {   // 說要退出、關閉：道別後關掉小銘
+        sayRaw('祝你有個好的體驗！', () => {}); setTimeout(closeBot, 1700); return;
+      }
       if (S && S.route && askRoute(text)) return;   // 先看有沒有「接續上一輪」或特定意圖（比較、客戶、負責內容、試玩、篩選…）；沒有才走原本的流程
       const r = S ? S.answer(text) : { kind: null };
       if ((r.kind === 'one' || r.kind === 'many') && !r.strong) {   // 只是內文碰巧提到：如果這句其實是在問小銘本人或網站（優勢、公司、聯絡方式…），優先用一般問答
@@ -3169,6 +3177,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     host = document.createElement('div'); host.className = 'pna pna-' + k; host.dataset.k = k; sc.appendChild(host);
     if (k === 'bot') naBot(host); else if (k === 'gal') naGallery(host); else if (k === 'mus') naMusic(host); else if (k === 'cam') naCamera(host, document.createElement('div')); else if (k === 'pho') naPhotos(host);
   }
+  window.__phoneHome = () => closeApp();   // 小銘說完再見後回主畫面
   window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1) };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
