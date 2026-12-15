@@ -2538,7 +2538,9 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       setTimeout(() => { t.className = 'nb-m b'; t.textContent = text; build(t); down(); busy = false; window.dispatchEvent(new CustomEvent('mf-bot', { detail: 'answer' })); }, 380 + Math.random() * 260);
     };
     // ---- 作品搜尋：小銘讀得懂 data/projects.js 裡每一件作品（名稱、客戶、內容全文） ----
-    let S = null, lastI = null;
+    let S = null;
+    const CX = { cur: null, list: [], cmp: [], filter: null, topic: null };   // 對話脈絡：目前作品、最近列出的作品、比較對象、篩選條件、話題
+    const setCX = o => Object.assign(CX, o);
     const shortT = p => { const t = S.cleanTitle(p.title).replace(/^\d{4}年\s*/, ''); return p.year + '・' + (t.length > 20 ? t.slice(0, 20) + '…' : t); };
     const pChip = (c, i, label, kind, extra) => { const b = chip(kind || '', label, ['data-pi', i]); if (extra) Object.keys(extra).forEach(k => b.setAttribute(k, extra[k])); c.appendChild(b); return b; };
     const projChips = (t, i, skipSec) => {
@@ -2549,15 +2551,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       t.appendChild(c);
     };
     const showCat = (cat, label) => {
-      const all = S.byCat(cat), shown = all.slice(0, 8); lastI = null;
+      const all = S.byCat(cat), shown = all.slice(0, 8); setCX({ cur: null, cmp: [], list: all, filter: null, topic: 'list' });
       sayRaw('「' + label + '」共有 ' + all.length + ' 件' + (all.length > shown.length ? '，先列出最近的 8 件' : '') + '，點下面可以直接了解或開啟：', t => {
         const c = document.createElement('div'); c.className = 'nb-chips'; shown.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); });
         if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c);
       });
     };
     const askProject = (text, r) => {
-      if (r.kind === 'one') { lastI = r.i; sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
-      lastI = null;
+      if (r.kind === 'one') { setCX({ cur: r.i, cmp: [], list: [r.i], filter: null, topic: 'bg' }); sayRaw(S.describe(r.i), t => projChips(t, r.i, 0)); return; }
+      setCX({ cur: null, cmp: [], list: r.items || [], filter: null });
       if (r.kind === 'clients') { const cl = r.clients; sayRaw('作品裡出現過的客戶與單位有 ' + cl.length + ' 個：' + cl.slice(0, 14).join('、') + (cl.length > 14 ? ' 等' : '') + '。輸入其中一個名稱，就能列出相關作品。', t => { const c = document.createElement('div'); c.className = 'nb-chips'; if (APPS.works) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works'])); t.appendChild(c); }); return; }
       if (r.kind === 'catlist') { const cc = S.cats().find(x => x.cat === r.cat); showCat(r.cat, cc ? cc.label : text.trim()); return; }
       if (r.kind === 'cats') {
@@ -2577,16 +2579,30 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       }
       sayRaw('不太確定你問的是哪一件，你是不是想找這些？', t => { const c = document.createElement('div'); c.className = 'nb-chips'; r.items.forEach(i => { const b = pChip(c, i, shortT(P[i])); b.title = S.cleanTitle(P[i].title); }); t.appendChild(c); });
     };
+    const askRoute = text => {
+      const r = S.route(text, CX, () => { match(text); return lastScore; });
+      if (!r) return false;
+      if (r.set) setCX(r.set);
+      sayRaw(r.text, t => {
+        if (!r.chips || !r.chips.length) return;
+        const c = document.createElement('div'); c.className = 'nb-chips';
+        r.chips.forEach(ch => { const ex = {}; if (ch.trial) ex['data-trial'] = 1; if (ch.sec != null) ex['data-sec'] = ch.sec; const b = pChip(c, ch.i, ch.label, ch.kind || '', ex); b.title = S.cleanTitle(P[ch.i].title); });
+        if (r.chips.length > 3 && APPS.works && !r.chips.some(x => x.trial)) c.appendChild(chip('app', '全部作品', ['data-open-app', 'works']));
+        t.appendChild(c);
+      });
+      return true;
+    };
     const ask = text => {
       text = text.trim(); if (!text || busy || !D) return; add('u', text);
+      if (S && S.route && askRoute(text)) return;   // 先看有沒有「接續上一輪」或特定意圖（比較、客戶、負責內容、試玩、篩選…）；沒有才走原本的流程
       const r = S ? S.answer(text) : { kind: null };
       if ((r.kind === 'one' || r.kind === 'many') && !r.strong) {   // 只是內文碰巧提到：如果這句其實是在問小銘本人或網站（優勢、公司、聯絡方式…），優先用一般問答
         const q0 = match(text); if (q0 && lastScore >= 3) return say(q0);
       }
       if (r.kind === 'one' || r.kind === 'many' || r.kind === 'cats' || r.kind === 'catlist' || r.kind === 'clients') return askProject(text, r);
-      if (S && lastI != null && norm(text).length <= 10) {   // 追問上一件作品：「設計想法」「用什麼軟體」
-        const k = S.followup(text, lastI);
-        if (k >= 0) { const i = lastI; return sayRaw(S.section(i, k), t => projChips(t, i, k)); }
+      if (S && CX.cur != null && norm(text).length <= 10) {   // 追問上一件作品：「設計想法」「用什麼軟體」
+        const k = S.followup(text, CX.cur);
+        if (k >= 0) { const i = CX.cur; return sayRaw(S.section(i, k), t => projChips(t, i, k)); }
       }
       const qa = match(text);
       if (!qa && r.kind === 'maybe') return askProject(text, r);
@@ -2604,8 +2620,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       if (pb && D && S) {
         const i = +pb.dataset.pi, p = P[i]; if (!p) return;
         if (pb.dataset.trial) { openTri(p); return; }
-        if (pb.dataset.sec != null) { if (busy) return; add('u', pb.textContent); lastI = i; const k = +pb.dataset.sec; sayRaw(S.section(i, k), t => projChips(t, i, k)); return; }
-        if (!pb.classList.contains('app')) { if (busy) return; add('u', S.cleanTitle(p.title)); lastI = i; sayRaw(S.describe(i), t => projChips(t, i, 0)); return; }
+        if (pb.dataset.sec != null) { if (busy) return; add('u', pb.textContent); setCX({ cur: i, cmp: [] }); const k = +pb.dataset.sec; sayRaw(S.section(i, k), t => projChips(t, i, k)); return; }
+        if (!pb.classList.contains('app')) { if (busy) return; add('u', S.cleanTitle(p.title)); setCX({ cur: i, cmp: [], list: [i] }); sayRaw(S.describe(i), t => projChips(t, i, 0)); return; }
         openProj(p); return;
       }
       const b = e.target.closest('[data-q]'); if (!b || busy || !D) return;
