@@ -514,8 +514,11 @@ function crCollect(root,fy,cx,cz,d0){
     if(m0.isSkinnedMesh){   // 有骨架的模型：站姿＝原始姿勢，直接用靜態網格代替（骨架模型移動後畫面不會跟著動）
       m=new T.Mesh(m0.geometry,m0.material);m0.matrixWorld.decompose(m.position,m.quaternion,m.scale);scene.add(m);m0.visible=false;m.castShadow=true}
     const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),z=bb.getSize(new T.Vector3());
-    if(m.parent!==scene)scene.attach(m);const dx=c.x-cx,dz=c.z-cz,dl=Math.hypot(dx,dz)||1,R=Math.random;
-    CR.pieces.push({m,d:d0+R()*.7,bx:m.position.x,by:m.position.y,bz:m.position.z,vx:dx/dl*(.2+R()*.7)+(R()-.5)*.6,vy:.8+R()*1.8,vz:dz/dl*(.2+R()*.7)+(R()-.5)*.6,wx:(R()-.5)*9,wy:(R()-.5)*9,wz:(R()-.5)*9,fy,r:Math.max(.03,Math.min(z.x,z.y,z.z)*.5),go:false,rest:false,bn:0})})
+    // 很多零件的原點在腳底、形狀卻在上方：另外包一個放在零件正中心的轉軸，讓它以「身體中心」下落、翻滾、著地，才不會懸在半空
+    const pv=new T.Group();pv.position.copy(c);scene.add(pv);pv.attach(m);m=pv;
+    const ex=[z.x,z.y,z.z].sort((a,b)=>a-b);
+    const dx=c.x-cx,dz=c.z-cz,dl=Math.hypot(dx,dz)||1,R=Math.random;
+    CR.pieces.push({m,d:d0+R()*.7,bx:m.position.x,by:m.position.y,bz:m.position.z,vx:dx/dl*(.2+R()*.7)+(R()-.5)*.6,vy:.8+R()*1.8,vz:dz/dl*(.2+R()*.7)+(R()-.5)*.6,wx:(R()-.5)*9,wy:(R()-.5)*9,wz:(R()-.5)*9,fy,r:Math.max(.03,ex[1]*.4),go:false,rest:false,bn:0})})
 }
 function startCollapse(){
   if(CR.on)return;CR.on=true;CR.t=0;
@@ -554,7 +557,7 @@ function crUpdate(dt){
   }
   return dk;
 }
-window.__collapse=startCollapse;window.__crStep=(n,dt)=>{for(let i=0;i<n;i++)crUpdate(dt)};
+window.__collapse=startCollapse;window.__crStep=(n,dt)=>{for(let i=0;i<n;i++)crUpdate(dt)};window.__crInfo=()=>{const P=CR.pieces;return {n:P.length,rest:P.filter(p=>p.rest).length,hover:P.filter(p=>p.go&&p.m.position.y>p.fy+p.r+.5).length,maxAbove:Math.max(...P.map(p=>p.m.position.y-p.fy-p.r))}};
 addEventListener('message',e=>{if(e.data&&e.data.mf==='exh-collapse')startCollapse()});
 {let lastA=0;const act=()=>{const n=performance.now();if(n-lastA<800)return;lastA=n;try{parent!==window&&parent.postMessage({mf:'exh-act'},'*')}catch(e){}};
  ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}))}
