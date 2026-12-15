@@ -303,18 +303,22 @@ function wMake(src,i,pal){
   const eyes=[root.getObjectByName('body_7'),root.getObjectByName('body_8')];
   const plane=new T.Mesh(new T.PlaneGeometry(1.2,.76),wFaceMat('happy'));plane.position.set(0,2.34,.74);plane.visible=false;root.add(plane);
   const glow=new T.Sprite(new T.SpriteMaterial({map:WK.gtex||(WK.gtex=wGlowTex()),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}));glow.scale.set(3.4,2.6,1);glow.position.set(0,2.34,1.05);root.add(glow);
-  const w={glow,i,holder,root,plane,eyes,armL:root.getObjectByName('arm_L_side'),armR:root.getObjectByName('arm_R_side'),legL:root.getObjectByName('leg_L_side'),legR:root.getObjectByName('leg_R_side'),
+  // 手臂的轉軸原本在模型原點（偏內側），揮手時圓球與手臂會分離；改成繞肩膀圓球中心轉
+  const mkPiv=(n,sx)=>{const arm=root.getObjectByName(n),pv=new T.Group();pv.position.set(sx*.73,1.32,0);root.add(pv);arm.position.set(arm.position.x-pv.position.x,arm.position.y-pv.position.y,0);pv.add(arm);return pv};
+  const armL=mkPiv('arm_L_side',-1),armR=mkPiv('arm_R_side',1);
+  const w={glow,i,holder,root,plane,eyes,armL,armR,legL:root.getObjectByName('leg_L_side'),legR:root.getObjectByName('leg_R_side'),
     x:0,z:0,yaw:0,tx:0,tz:0,mode:'walk',t:0,ph:Math.random()*6,speed:wRnd(1.15,1.55),face:'',faceT:wRnd(2,5),talk:0,cool:wRnd(4,10),lean:0,hop:0,buddy:null,say:0};
   return w;
 }
 function wSetFace(w,f){const dark=!!WK.dark&&f!=='blank';if(f===w.face&&w.gOn===dark)return;w.face=f;w.gOn=dark;const ff=f||(dark?'happy':'');if(!ff){w.plane.visible=false;w.eyes.forEach(m=>m.visible=true)}else{w.plane.material=wFaceMat(ff);w.plane.visible=true;w.eyes.forEach(m=>m.visible=false)}}
 function wGlowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,238,150,.95)');r.addColorStop(.35,'rgba(255,214,90,.38)');r.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)}
 function wSegHits(ax,az,bx,bz,m){for(let k=1;k<=14;k++){const u=k/15;if(wInBox(ax+(bx-ax)*u,az+(bz-az)*u,m))return true}return false}
-function wRoute(w){   // 目標被展示櫃擋住時，先繞去最近的角落
-  if(!wSegHits(w.x,w.z,w.tx,w.tz,.3))return [w.tx,w.tz];
+function wRoute(w){   // 目標被展示櫃擋住時，先繞去最近的角落（選定後不反覆切換）
+  if(!wSegHits(w.x,w.z,w.tx,w.tz,0)){w.wp=null;return [w.tx,w.tz]}
+  if(w.wp&&Math.hypot(w.wp[0]-w.x,w.wp[1]-w.z)>.5)return w.wp;
   const C=WAR+.7,cs=[[C,C],[C,-C],[-C,C],[-C,-C]];let best=null,bd=1e9;
-  cs.forEach(c=>{const d=Math.hypot(c[0]-w.x,c[1]-w.z)+(wSegHits(c[0],c[1],w.tx,w.tz,.3)?1000:0)+Math.hypot(c[0]-w.tx,c[1]-w.tz)*.5;if(d<bd){bd=d;best=c}});
-  return best;
+  cs.forEach(c=>{const d=Math.hypot(c[0]-w.x,c[1]-w.z)+(wSegHits(c[0],c[1],w.tx,w.tz,0)?1000:0)+Math.hypot(c[0]-w.tx,c[1]-w.tz)*.5;if(d<bd){bd=d;best=c}});
+  return w.wp=best;
 }
 const wInBox=(x,z,m=0)=>Math.abs(x)<WAR+m&&Math.abs(z)<WAR+m;
 function wPickGoal(w){   // 在可走範圍挑一個點（禁區外）
@@ -325,7 +329,7 @@ function wGoalCabinet(w){   // 走到某一面櫃子前面
   const f=(Math.random()*4)|0,a=wRnd(-HW*.7,HW*.7),d=WAR+.15;
   const p=[[a,d],[d,a],[a,-d],[-d,a]][f];w.tx=p[0];w.tz=p[1];w.faceCab=true;
 }
-function wStart(w,mode,t,face){w.stk=0;w.mode=mode;w.t=t;if(face!==undefined)wSetFace(w,face)}
+function wStart(w,mode,t,face){w.stk=0;w.wp=null;w.mode=mode;w.t=t;if(face!==undefined)wSetFace(w,face)}
 function wNext(w){
   const r=Math.random();w.faceCab=false;
   if(r<.22){wGoalCabinet(w);wStart(w,'walk',30,'')}
@@ -337,7 +341,7 @@ function wNext(w){
 }
 function wReact(w){   // 被點到：跳一下、驚訝、然後開心揮手、說一句話
   w.hop=1;wStart(w,'wave',2.2,'shock');w.faceT=.5;w.after='happy';
-  const el=WK.bub;if(el){w.say=2.6;const L=WK.eerieOn&&Math.random()<.65?W_SAY2:W_SAY;el.textContent=L[(Math.random()*L.length)|0];WK.bubW=w}
+  
 }
 function wUpdate(dt,now){
   const cx=cam.position.x,cz=cam.position.z;
@@ -367,6 +371,10 @@ function wUpdate(dt,now){
         // 避開別隻小銘
         WK.list.forEach(o=>{if(o===w)return;const ox=w.x-o.x,oz=w.z-o.z,od=Math.hypot(ox,oz);if(od<1.5&&od>.001){sx+=ox/od*(1.5-od)*1.2;sz+=oz/od*(1.5-od)*1.2}});
         const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;
+        // 方向平滑：避免和別隻互相推開、或繞角時方向一幀反轉造成抖動
+        if(w.dx===undefined){w.dx=sx;w.dz=sz}
+        else{w.dx+=(sx-w.dx)*Math.min(1,dt*5);w.dz+=(sz-w.dz)*Math.min(1,dt*5);let ml=Math.hypot(w.dx,w.dz);if(ml<.3){const px=-w.dz||1,pz=w.dx;w.dx=px;w.dz=pz;ml=Math.hypot(w.dx,w.dz)||1}w.dx/=ml;w.dz/=ml}
+        sx=w.dx;sz=w.dz;
         let nx=w.x+sx*w.speed*dt,nz=w.z+sz*w.speed*dt;
         if(wInBox(nx,nz)){   // 撞到展示櫃禁區：沿著邊滑過去
           const px=wClamp(nx,-WAR,WAR),pz=wClamp(nz,-WAR,WAR);
@@ -403,7 +411,7 @@ function wUpdate(dt,now){
     const k=moving?1:0;w.sw=(w.sw||0)+(k-(w.sw||0))*Math.min(1,dt*8);
     const sp=Math.sin(w.ph*w.speed*5.2),a=sp*.75*w.sw;
     let aL=a,aR=-a,lL=-a*.8,lR=a*.8,azL=0,azR=0,lean=0;
-    if(w.mode==='wave'||w.mode==='meet'){aR=0;azR=1.85+Math.sin(w.ph*11)*.3;aL=0}
+    if(w.mode==='wave'||w.mode==='meet'){aR=0;azR=2.05+Math.sin(w.ph*11)*.32;aL=0}
     if(w.mode==='push'){aL=aR=-1.45;lean=.16+Math.sin(w.ph*14)*.04;lL=lR=0}
     if(w.mode==='tired'){aL=aR=.15;lean=.3;lL=lR=0}
     if(w.mode==='sleep'){aL=aR=.1;lean=.2+Math.sin(w.ph*2)*.03;lL=lR=0}
