@@ -1616,7 +1616,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       document.querySelectorAll('.win.mf-crash').forEach(x => x.remove());
       const W = Math.min(400, innerWidth - 40), H = 262, el = document.createElement('div'); el.className = 'win is-glass mf-crash';
       el.style.cssText = `left:${(innerWidth - W) / 2}px;top:${(innerHeight - H) / 2}px;width:${W}px;height:${H}px`;
-      el.innerHTML = `<div class="mfc"><img src="${APPS.exhibit.icon}" alt="" draggable="false"><h3>MingFly. 展覽廳 意外結束</h3><p>展覽廳已經停止運作。你可以重新開啟它。</p><div class="mfc-b"><button class="pd-btn ghost" data-a="x">關閉</button><button class="pd-btn" data-a="re">重新開啟</button></div></div>`;
+      el.innerHTML = `<div class="mfc"><img src="${APPS.exhibit.icon}" alt="" draggable="false"><h3>展覽廳 意外結束</h3><p>展覽廳已經停止運作。你可以重新開啟它。</p><div class="mfc-b"><button class="pd-btn ghost" data-a="x">關閉</button><button class="pd-btn" data-a="re">重新開啟</button></div></div>`;
       document.body.appendChild(el);
       const done = fn => { document.removeEventListener('keydown', esc); el.classList.add('out'); setTimeout(() => { el.remove(); if (fn) fn(); }, 220); };
       const esc = e => { if (e.key === 'Escape') done(); };
