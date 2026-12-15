@@ -523,7 +523,7 @@ function crCollect(root,fy,cx,cz,d0){
 }
 
 // ── 偷頭：小銘在視線外取下櫃內某隻公仔的頭，抱著走進畫面；等他與那隻公仔都離開視線，頭才歸位（與其他事件不互斥）──
-const TF={next:90,w:null,it:null,hp:null,saved:null,carry:null,shown:false,t:0,c:0,react:false,lift:0};
+const TF={next:40,w:null,it:null,hp:null,saved:null,carry:null,shown:false,t:0,c:0,react:false,lift:0};
 function thiefTip(w,arm){   // 這條手臂最遠那個頂點（＝手掌）在機器人本體座標的位置
   w.holder.updateMatrixWorld(true);const inv=new T.Matrix4().copy(w.root.matrixWorld).invert(),sh=new T.Vector3();arm.updateMatrixWorld(true);arm.getWorldPosition(sh);sh.applyMatrix4(inv);
   let best=new T.Vector3(),bd=-1;const v=new T.Vector3();
@@ -547,16 +547,21 @@ function thiefSteal(force){
   for(let a=0;a>=-1.6;a-=.04){w.armR.rotation.set(AX,0,a);tip=thiefTip(w,w.armR);az=a;if(tip.x<=Math.max(.35,hw*.88))break}
   w.armR.rotation.set(AX,0,az);tip=thiefTip(w,w.armR);
   carry.position.set(0,tip.y+.18,tip.z+dep*.02);
-  it.headOff=true;Object.assign(TF,{w,it,hp,saved,carry,shown:false,t:0,c:0,react:false,ax:AX,azR:az,azL:-az});return true}
+  it.headOff=true;Object.assign(TF,{nt:0,w,it,hp,saved,carry,shown:false,t:0,c:0,react:false,ax:AX,azR:az,azL:-az});return true}
 function thiefReturn(){
   if(!TF.w)return;const {it,hp,saved,carry}=TF;
   saved.parent.add(hp);hp.position.copy(saved.pos);hp.rotation.copy(saved.rot);hp.scale.copy(saved.scale);
-  it.headOff=false;if(carry.parent)carry.parent.remove(carry);TF.w.armL.scale.set(1,1,1);TF.w.armR.scale.set(1,1,1);TF.w=null;TF.it=null;TF.next=70+Math.random()*80}
+  it.headOff=false;if(carry.parent)carry.parent.remove(carry);TF.w.armL.scale.set(1,1,1);TF.w.armR.scale.set(1,1,1);TF.w=null;TF.it=null;TF.next=30+Math.random()*40}
 function thiefUpdate(dt){
   if(CR.on)return;
   if(!TF.w){TF.next-=dt;if(TF.next<=0){if(!thiefSteal())TF.next=6}return}
   const w=TF.w,it=TF.it,s=wSeen(w);TF.t+=dt;
   if(s.seen)TF.shown=true;else TF.react=false;
+  // 還沒被觀眾看到之前，每 18 秒把他的目的地設在鏡頭前方可見的地板上，提高被看到的機率
+  if(!TF.shown&&w.mode==='walk'&&TF.t>=(TF.nt||0)){TF.nt=TF.t+18;const dx=ctl.target.x-cam.position.x,dz=ctl.target.z-cam.position.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,L=(Math.random()-.5)*5,f=Math.min(d*.7,d-1);
+    let x=cam.position.x+ux*f-uz*L,z=cam.position.z+uz*f+ux*L;x=wClamp(x,-WLIM,WLIM);z=wClamp(z,-WLIM,WLIM);
+    if(Math.abs(x)<WAR+.8&&Math.abs(z)<WAR+.8){if(Math.abs(x)>Math.abs(z))x=Math.sign(x||1)*(WAR+.8);else z=Math.sign(z||1)*(WAR+.8)}
+    w.tx=x;w.tz=z;w.push=false;w.faceCab=false;w.stk=0}
   // 被盯著看（鏡頭正對他一陣子）：停下、轉向觀眾，把頭舉高讓你看清楚
   if(s.center){TF.c+=dt;if(TF.c>1.1&&!TF.react&&w.mode==='walk'){TF.react=true;w.mode='stare';w.t=3.6;w.push=false;w.faceCab=false;w.bad=0;wSetFace(w,'')}}else TF.c=0;
   if(!window.__thiefHold&&!s.seen&&!it.seen&&(TF.shown||TF.t>150))thiefReturn()}
