@@ -7,7 +7,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.VSMShadowMap; wrap.ap
 const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,16,78);
 const cam=new T.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,150);
 const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
-ctl.minDistance=7; ctl.maxDistance=44; ctl.minPolarAngle=55*D; ctl.maxPolarAngle=92*D; ctl.autoRotate=true; ctl.autoRotateSpeed=.7;
+ctl.minDistance=7; ctl.maxDistance=44; ctl.minPolarAngle=55*D; ctl.maxPolarAngle=92*D; ctl.autoRotate=true; ctl.autoRotateSpeed=1.2;
 
 const std=(c,r=.6,m=0,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
 const box=(w,h,d,mat,x,y,z,p,shadow=true)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;(p||scene).add(m);return m};
@@ -126,7 +126,7 @@ const sx8=i=>(i-3.5)*1.12, sx4=i=>(i-1.5)*1.95;
 
 
 /* ---------- 怪事（低頻率，不看它才會發生）---------- */
-const FX={nextMirror:8,nextDark:50,nextEye:55,nextPlate:35,nextVanish:60,nextBrown:22,peek:null,nextDrop:70,drop:null,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
+const FX={nextMirror:6,nextDark:35,nextEye:38,nextPlate:25,nextVanish:42,nextBrown:15,peek:null,nextDrop:49,drop:null,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
 const PLATE_TXT=['別回頭','它在看你','你不是第一個','不要一直看','還在嗎'];
 const wv=new T.Vector3();
 function seenInfo(it){it.holder.getWorldPosition(wv);wv.y+=1.0;const a=it.face*Math.PI/2,dot=Math.sin(a)*cam.position.x+Math.cos(a)*cam.position.z;
@@ -211,31 +211,31 @@ function peekUpdate(dt){const e=FX.peek;if(!e)return;e.t+=dt;const T_IN=.18,HOLD
 function fxUpdate(dt,now){
   fxNow=now;
   // 鏡中異象
-  FX.nextMirror-=dt;if(FX.nextMirror<=0&&!FX.mirror){if(startMirror(Math.random()<.55?'ghost':'turn')!==false)FX.nextMirror=9+Math.random()*14;else FX.nextMirror=2}
+  FX.nextMirror-=dt;if(FX.nextMirror<=0&&!FX.mirror){if(startMirror(Math.random()<.55?'ghost':'turn')!==false)FX.nextMirror=6+Math.random()*10;else FX.nextMirror=2}
   if(FX.mirror&&now>FX.mirror.until+1&&!faceObservable(FX.mirror.it.face)){if(FX.mirror.type==='ghost'&&FX.ghost&&FX.ghost.parent)FX.ghost.parent.remove(FX.ghost);FX.mirror=null;FX.ghost=null}
   // 熄燈換位
-  FX.nextDark-=dt;if(FX.nextDark<=0&&FX.darkT<0){startDark();FX.nextDark=70+Math.random()*50}
+  FX.nextDark-=dt;if(FX.nextDark<=0&&FX.darkT<0&&!WK.ev){startDark();FX.nextDark=49+Math.random()*35}
   let dk=1;
   if(FX.darkT>=0){FX.darkT+=dt;const T0=FX.darkT,D=3;
     if(T0<.15)dk=1-T0/.15*.97;else if(T0<D-.5)dk=.03;else if(T0<D)dk=.03+(Math.random()<.5?.5:0);else {dk=1;FX.darkT=-1;window.__sfx&&window.__sfx('lights')}
     if(!FX.darkSwap&&T0>1.3){FX.darkSwap=true;doSwap()}}
   // 眼睛變黑（持續約 5 秒，中間短暫恢復又變黑）
-  FX.nextEye-=dt;if(FX.nextEye<=0&&!FX.eye){const it=pickSeenVillager();if(it&&faceMat(it)){FX.eye={it,t:0};window.__sfx&&window.__sfx('eye');FX.nextEye=60+Math.random()*60}else FX.nextEye=6}
+  FX.nextEye-=dt;if(FX.nextEye<=0&&!FX.eye&&!WK.ev&&FX.darkT<0){const it=pickSeenVillager();if(it&&faceMat(it)){FX.eye={it,t:0};window.__sfx&&window.__sfx('eye');FX.nextEye=42+Math.random()*42}else FX.nextEye=6}
   if(FX.eye){const e=FX.eye;e.t+=dt;const blk=e.t<5.2&&!((e.t>.5&&e.t<.64)||(e.t>2.3&&e.t<2.42)||(e.t>3.6&&e.t<3.7));const fm=e.it.fm;if(fm){fm.map=blk?FX.blackTex:fm.userData.orig}if(e.t>5.4){if(fm)fm.map=fm.userData.orig;FX.eye=null}}
   // 銘牌文字變異
-  FX.nextPlate-=dt;if(FX.nextPlate<=0&&!FX.plate){const c=items.filter(i=>i.seen);if(c.length){const it=c[(Math.random()*c.length)|0];FX.plate={it,t:0,tex:mkPlateTex(PLATE_TXT[(Math.random()*PLATE_TXT.length)|0])};window.__sfx&&window.__sfx('plate')}FX.nextPlate=40+Math.random()*50}
+  FX.nextPlate-=dt;if(FX.nextPlate<=0&&!FX.plate){const c=items.filter(i=>i.seen);if(c.length){const it=c[(Math.random()*c.length)|0];FX.plate={it,t:0,tex:mkPlateTex(PLATE_TXT[(Math.random()*PLATE_TXT.length)|0])};window.__sfx&&window.__sfx('plate')}FX.nextPlate=28+Math.random()*35}
   if(FX.plate){const e=FX.plate;e.t+=dt;const bad=e.t<3.2&&!((e.t>.8&&e.t<.9)||(e.t>1.7&&e.t<1.78));e.it.pm.material.map=bad?e.tex:e.it.plate;if(e.t>3.3){e.it.pm.material.map=e.it.plate;e.tex.dispose();FX.plate=null}}
   // 公仔不見了：趁你沒看的時候消失一陣子，再悄悄回來
-  FX.nextVanish-=dt;if(FX.nextVanish<=0&&!FX.vanish){const c=items.filter(i=>!i.seen&&i.holder.visible);if(c.length){const it=c[(Math.random()*c.length)|0];it.holder.visible=false;FX.vanish={it,t:0,peekAt:it.hp&&Math.random()<.4?10+Math.random()*16:-1}}FX.nextVanish=60+Math.random()*70}
+  FX.nextVanish-=dt;if(FX.nextVanish<=0&&!FX.vanish){const c=items.filter(i=>!i.seen&&i.holder.visible);if(c.length){const it=c[(Math.random()*c.length)|0];it.holder.visible=false;FX.vanish={it,t:0,peekAt:it.hp&&Math.random()<.4?10+Math.random()*16:-1}}FX.nextVanish=42+Math.random()*49}
   if(FX.vanish){const e=FX.vanish;e.t+=dt;if(e.peekAt>0&&e.t>e.peekAt&&!FX.peek&&!FX.eye&&FX.darkT<0&&FX.brownT<0&&!FX.drop&&Math.hypot(cam.position.x,cam.position.z)<32){e.peekAt=-1;startPeek(e.it)}
   if(e.t>22&&!e.it.seen&&!FX.peek&&e.peekAt<0||e.t>22&&!e.it.seen&&e.peekAt>0&&e.t>e.peekAt+40){e.it.holder.visible=true;FX.vanish=null}}
   // 燈光忽明忽暗（局部變暗＋抖動）
-  FX.nextBrown-=dt;if(FX.nextBrown<=0&&FX.brownT<0&&FX.darkT<0){FX.brownT=0;window.__sfx&&window.__sfx('brown');FX.nextBrown=26+Math.random()*34}
+  FX.nextBrown-=dt;if(FX.nextBrown<=0&&FX.brownT<0&&FX.darkT<0&&!WK.ev){FX.brownT=0;window.__sfx&&window.__sfx('brown');FX.nextBrown=18+Math.random()*24}
   FX.shake=0;
   if(FX.brownT>=0){FX.brownT+=dt;const b=FX.brownT,D=2.4;if(b<D){const base=.42+(Math.random()<.5?.35:0)*(b<1.6?1:0);dk=Math.min(dk,b<.2?1-b/.2*.58:base);FX.shake=1}else FX.brownT=-1}
   if(FX.eye)FX.shake=Math.max(FX.shake,.5);
   // 頭掉下來
-  FX.nextDrop-=dt;if(FX.nextDrop<=0&&!FX.drop){const c=items.filter(i=>i.hp&&!i.headOff&&i.seen&&!(FX.eye&&FX.eye.it===i)&&!(FX.mirror&&FX.mirror.it===i)&&!(FX.vanish&&FX.vanish.it===i));if(c.length)startDrop(c[(Math.random()*c.length)|0]);FX.nextDrop=75+Math.random()*90}
+  FX.nextDrop-=dt;if(FX.nextDrop<=0&&!FX.drop&&!WK.ev){const c=items.filter(i=>i.hp&&!i.headOff&&i.seen&&!(FX.eye&&FX.eye.it===i)&&!(FX.mirror&&FX.mirror.it===i)&&!(FX.vanish&&FX.vanish.it===i));if(c.length)startDrop(c[(Math.random()*c.length)|0]);FX.nextDrop=52+Math.random()*63}
   dropUpdate(dt);peekUpdate(dt);
   FX.elapsed+=dt;  return dk}
 window.__fx=(n)=>{if(n==='ghost')startMirror('ghost',1);if(n==='turn')startMirror('turn',1);if(n==='dark')startDark();if(n==='drop'){const it=items.find(i=>i.hp&&i.seen&&!i.headOff);if(it&&!FX.drop)startDrop(it)}if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen&&i.hp);if(it){it.holder.visible=false;FX.vanish={it,t:0,peekAt:-1}}}if(n.indexOf('peek')===0){const it=items.find(i=>i.hp&&!i.headOff);if(it&&!FX.peek)startPeek(it,n.split(':')[1])}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
@@ -433,7 +433,7 @@ function wUpdate(dt,now){
 /* ---------- 詭譎事件（低頻；停留一段時間後才開始，一次只發生一種）---------- */
 const wNdc=(w,y)=>new T.Vector3(w.x,y||1.2,w.z).project(cam);
 const wSeen=w=>{const v=wNdc(w);const seen=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02;return {seen,center:seen&&Math.abs(v.x)<.3&&Math.abs(v.y)<.42}};
-WK.gl=0;WK.dark=false;WK.el=0;WK.next=105;WK.ev=null;WK.last='';WK.eerieOn=false;WK.cabHide=null;
+WK.gl=0;WK.dark=false;WK.el=0;WK.next=60;WK.ev=null;WK.last='';WK.eerieOn=false;WK.cabHide=null;
 function wEerieStart(force){
   const kinds=['freeze','turn','seventh','badface'].filter(k=>k!==WK.last);const k=force||kinds[(Math.random()*kinds.length)|0];WK.last=k;
   const ws=WK.list;
@@ -445,7 +445,7 @@ function wEerieStart(force){
 function wEerie(dt,cx,cz){
   WK.el+=dt;
   if(WK.cabHide&&!(WK.ev&&WK.ev.k==='seventh'&&WK.seventh&&WK.seventh.on)){const c=WK.cabHide;c.t+=dt;if(c.t>2&&!c.it.seen||c.t>25){c.it.holder.visible=true;WK.cabHide=null}}
-  if(!WK.ev){if(WK.el>=WK.next){WK.eerieOn=true;wEerieStart()}return}
+  if(!WK.ev){if(WK.el>=WK.next&&FX.darkT<0&&FX.brownT<0&&!FX.eye&&!FX.drop&&!FX.peek){WK.eerieOn=true;wEerieStart()}return}
   const E=WK.ev;E.t-=dt;
   if(E.k==='freeze'){
     if(!E.w){   // 先等有一隻走進視野正中央，被盯著一下
@@ -482,7 +482,7 @@ function wEerie(dt,cx,cz){
   if(E.t<=0){
     if(E.k==='freeze'&&E.w&&E.w.mode==='frozen'){E.w.pose=null;wNext(E.w)}
     if(E.k==='seventh'&&WK.seventh){WK.seventh.on=false;WK.seventh.holder.visible=false}
-    WK.ev=null;WK.next=WK.el+wRnd(55,110);
+    WK.ev=null;WK.next=WK.el+wRnd(35,70);
   }
 }
 function wInit(src){
@@ -508,7 +508,7 @@ if(!/walkers=0/.test(location.search)){
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
   if(WK.ready&&!window.__pause)wUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
-  if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>14)ctl.autoRotate=true}
+  if(!ctl.autoRotate&&!focus&&!tween){idleT+=dt;if(idleT>2)ctl.autoRotate=true}
   if(hover&&hover.face!==facing()){hover=null;tip.style.opacity=0;renderer.domElement.style.cursor='grab'}
   items.forEach(it=>{const on=it===hover||it===focus;it.speed+=((on?1.4:0)-it.speed)*Math.min(1,dt*6);it.spin.rotation.y+=it.speed*dt*1.6;
     const sv=seenInfo(it);it.seen=sv.seen;if(on)it.rec=true;
