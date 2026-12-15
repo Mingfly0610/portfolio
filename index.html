@@ -216,7 +216,7 @@ body.win-resizing iframe { pointer-events: none; }
 .win.is-about .tl i:nth-child(3) { background: #d6d6d6 !important; pointer-events: none; }
 .sysinfo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #111; padding: 10px 28px 26px; }
 /* 展覽廳當機彩蛋：置中的液態玻璃提示視窗（玻璃質感由 .win.is-glass 沿用） */
-.win.mf-crash { z-index: 960; display: flex; align-items: center; justify-content: center; text-align: center; color: #111; animation: mfcIn .38s cubic-bezier(.2,.9,.25,1) both; }
+.win.mf-crash { z-index: 960; display: flex; align-items: center; justify-content: center; text-align: center; color: #111; animation: mfcIn .38s cubic-bezier(.2,.9,.25,1) .14s both; }
 .win.mf-crash.out { animation: mfcOut .22s ease-in both; }
 @keyframes mfcIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes mfcOut { to { opacity: 0; transform: scale(.96); } }
@@ -1614,7 +1614,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, act, { passive: true, capture: true }));
     function crashDialog() {
       document.querySelectorAll('.win.mf-crash').forEach(x => x.remove());
-      const W = Math.min(400, innerWidth - 40), H = 262, el = document.createElement('div'); el.className = 'win is-glass mf-crash';
+      const W = Math.min(400, innerWidth - 40), H = 262, el = document.createElement('div'); el.className = 'win is-glass g2 mf-crash';
       el.style.cssText = `left:${(innerWidth - W) / 2}px;top:${(innerHeight - H) / 2}px;width:${W}px;height:${H}px`;
       el.innerHTML = `<div class="mfc"><img src="${APPS.exhibit.icon}" alt="" draggable="false"><h3>展覽廳 意外結束</h3><p>展覽廳已經停止運作。你可以重新開啟它。</p><div class="mfc-b"><button class="pd-btn ghost" data-a="x">關閉</button><button class="pd-btn" data-a="re">重新開啟</button></div></div>`;
       document.body.appendChild(el);
