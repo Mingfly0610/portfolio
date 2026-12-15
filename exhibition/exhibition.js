@@ -433,7 +433,7 @@ function wUpdate(dt,now){
 /* ---------- 詭譎事件（低頻；停留一段時間後才開始，一次只發生一種）---------- */
 const wNdc=(w,y)=>new T.Vector3(w.x,y||1.2,w.z).project(cam);
 const wSeen=w=>{const v=wNdc(w);const seen=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02;return {seen,center:seen&&Math.abs(v.x)<.3&&Math.abs(v.y)<.42}};
-WK.gl=0;WK.dark=false;WK.el=0;WK.next=105;WK.ev=null;WK.last='';WK.eerieOn=false;WK.cabHide=null;
+WK.gl=0;WK.dark=false;WK.el=0;WK.next=60;WK.ev=null;WK.last='';WK.eerieOn=false;WK.cabHide=null;
 function wEerieStart(force){
   const kinds=['freeze','turn','seventh','badface'].filter(k=>k!==WK.last);const k=force||kinds[(Math.random()*kinds.length)|0];WK.last=k;
   const ws=WK.list;
