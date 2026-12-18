@@ -904,14 +904,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const P = window.MF_PROJECTS || [];
   const PHONE_Q = '(max-width: 700px), (hover: none) and (pointer: coarse)', isPhone = () => matchMedia(PHONE_Q).matches;   // 手機版的判斷（CSS 用同一組條件）
   const root = p => p ? (p.startsWith('http') ? p : p) : '';
-  const CAT = { event: '活動視覺', animation: '動態設計', programming: '程式設計' };
+  const CAT = { event: '平面視覺設計', animation: '動態設計', programming: '程式設計' };
   // App 清單：三個分類＋全部作品，其餘為之後要做的 App
   const APPS = {
     apps:    { name: '所有 App', icon: 'icons/apps.svg',    launcher: true, light: true },
     works:   { name: '作品集',   icon: 'icons/works.svg',   cat: 'all' },
     code:    { name: '程式設計', icon: 'icons/code.svg',    cat: 'programming' },
     motion:  { name: '動態設計', icon: 'icons/motion.svg',  cat: 'animation' },
-    visual:  { name: '活動視覺', icon: 'icons/visual.svg',  cat: 'event' },
+    visual:  { name: '平面視覺設計', icon: 'icons/visual.svg',  cat: 'event' },
     play:    { name: '立即試玩', icon: 'icons/play.svg', play: true, light: true, glass: true },
     mingfly: { name: 'MingFly.', icon: 'icons/mingfly.svg', about: true, light: true },
     about:   { name: '關於我',   icon: 'icons/about.svg', aboutMe: true, light: true },
@@ -942,7 +942,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     return pool.find(q => norm(q.title) === name) || pool.find(q => norm(q.title).includes(name) || name.includes(norm(q.title)));
   }
   // ---------- 作品內容：比照正式版的專案頁 ----------
-  const CATF = { event: '活動視覺設計', animation: '動態設計', programming: '程式設計' };
+  const CATF = { event: '平面視覺設計', animation: '動態設計', programming: '程式設計' };
   const PSB = .15, PRAD = .15, PSBI = 34 / 300;   // 手機外框：狀態列高度、螢幕圓角、時間圖示列（比例同正式版）
   function sbSvg(ink) {
     const d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -959,7 +959,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const CHV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const isVidPath = s => /\.(mp4|webm|mov)$/i.test(s || '');
   const isPhoneWork = p => p.category === 'programming' && (p.ar || 1.6) < .8;     // 手機版程式：影片套手機外框
-  const isPortraitWork = p => p.category === 'event' || (p.ar || 1.5) < .95;       // 活動視覺與直式作品：左右排
+  const isPortraitWork = p => p.category === 'event' || (p.ar || 1.5) < .95;       // 平面視覺設計與直式作品：左右排
   function buildProject(p, host, o) {
     o = o || {};
     const list = (o.list && o.list.includes(p)) ? o.list : listFor(p.category);
@@ -1147,7 +1147,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
     host.insertAdjacentHTML('beforeend', `<div class="sysinfo"><img src="${APPS.mingfly.icon}" alt=""><h3>MingFly. OS</h3><div class="ver">版本 2026</div>
-      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件（活動視覺 ${n('event')}・動態設計 ${n('animation')}・程式設計 ${n('programming')}）</dd>
+      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件（平面視覺設計 ${n('event')}・動態設計 ${n('animation')}・程式設計 ${n('programming')}）</dd>
       <dt>製作</dt><dd>運用 AI 協作完成</dd><dt>字體</dt><dd>Syne</dd></dl>
       <div class="cp">© 2026 MingFly. All rights reserved.</div></div>`);
     if (window.__egg) window.__egg(host);
@@ -1173,7 +1173,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       <div class="ab-right"><h2>About Me</h2>
         <div class="ab-txt"><p>對我而言，設計不只是美感的體現，更是為了解決問題，把想說的故事好好傳達出去。</p>
         <p>我的創作範圍很廣，從平面的活動主視覺、生動的動態影像，到具備互動與可玩性的網頁，我都很有興趣。也擅長透過 AI 協作工具來輔助創作，為每一個專案找出最適合的呈現方式。</p>
-        <p>過去，我任職於高雄的桔子公關顧問有限公司，在這三年內我負責過不少展示活動、公部門的活動視覺設計、啟動儀式動畫，除此之外，我也運用 AI 協作開發互動網頁，完成「線上測驗」和「抽獎系統」諸如此類的互動專案。從一開始的腦力激盪，到作品實際上線，把想像變成現實的過程，是我做設計最大的成就感！</p></div>
+        <p>過去，我任職於高雄的桔子公關顧問有限公司，在這三年內我負責過不少展示活動、公部門的平面視覺設計、啟動儀式動畫，除此之外，我也運用 AI 協作開發互動網頁，完成「線上測驗」和「抽獎系統」諸如此類的互動專案。從一開始的腦力激盪，到作品實際上線，把想像變成現實的過程，是我做設計最大的成就感！</p></div>
         <div class="ab-pt"><h3>Partners 合作單位</h3><p>${PARTNERS.map((t, i) => `<span>${t}${i < PARTNERS.length - 1 ? '、' : ''}</span>`).join('')}</p></div>
         <div class="ab-sk"><h3>Core Skills</h3><div class="ab-sk-list">${SKILLS.map(s => `<div class="sk"><span class="sk-tag">#${s[0]}</span><span class="sk-tip">${s[1]}</span></div>`).join('')}</div></div>
       </div>`;
@@ -2160,7 +2160,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const openProj = (p, list) => { if (isPhone()) { if (window.__phoneProj) window.__phoneProj(p, list); } else openProject(p, list); };
   const openTri = p => { if (isPhone()) { if (window.__phoneTrial) window.__phoneTrial(p); } else openTrial(p); };
   function naGallery(body) {
-    const CATS = [['all', '全部作品'], ['programming', '程式設計'], ['animation', '動態設計'], ['event', '活動視覺']];
+    const CATS = [['all', '全部作品'], ['programming', '程式設計'], ['animation', '動態設計'], ['event', '平面視覺設計']];
     const gr = document.createElement('div'); gr.className = 'ng'; gr.tabIndex = 0;
     gr.innerHTML = `<div class="ng-nav"><b>資料庫</b><div class="ng-seg">${CATS.map((c, i) => `<button class="${i ? '' : 'on'}" data-c="${c[0]}">${c[1]}</button>`).join('')}</div></div><div class="ng-main"></div>
       <div class="ng-lb"><button class="nv ng-x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="nv ng-p" aria-label="上一件"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ng-big"></div><div class="ng-cap"></div><button class="ng-go">開啟作品頁</button><button class="nv ng-n" aria-label="下一件"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
