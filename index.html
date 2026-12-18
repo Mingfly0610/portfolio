@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <script>(function(){try{if(matchMedia("(max-width: 700px), (hover: none) and (pointer: coarse)").matches)return;var s=JSON.parse(localStorage.getItem("mingfly-settings-v1")||"{}"),m=s.mode||"light",d=m==="dark";if(m==="auto"){if(s.autoM==="sys")d=matchMedia("(prefers-color-scheme:dark)").matches;else{var h=new Date().getHours();d=h>=18||h<6}}var r=document.documentElement;r.dataset.theme=d?"dark":"light";if(s.wall)r.dataset.wall=s.wall}catch(e){}})()</script>
     <!-- 開場 3D（筆電／iPhone）：沿用正式版首頁的前導，螢幕裡換成 MingFly. OS -->
-    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+    <script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+    <link rel="modulepreload" href="./lib/three/three.module.min.js">
     <style id="mf-live-style">
         /* 筆電開場：螢幕裡顯示真正的首頁（網頁本身用 3D 變形貼到螢幕上） */
         html.intro-on, html.intro-on body { overflow: hidden !important; }
