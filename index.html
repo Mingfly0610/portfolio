@@ -1785,7 +1785,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const FILES = P.map((p, k) => ({ p, k, vid: isVid(p), name: cleanTitle(p.title) + (isVid(p) ? '.mp4' : '.jpg'), pos: null }));
   FILES.forEach(f => {
     const el = document.createElement('div'); el.className = 'df'; el.title = f.name; f.el = el;
-    el.innerHTML = `<div class="df-th">${f.vid ? `<video muted playsinline preload="metadata" data-src="${root(f.p.thumb)}#t=1"></video>` : `<img data-src="${root(f.p.thumb)}" alt="" draggable="false">`}</div><span class="df-nm">${f.name.replace(/(\.(?:mp4|webm|jpg))$/i, '<span class="df-ext">$1</span>')}</span>`;
+    el.innerHTML = `<div class="df-th">${f.vid ? `<video muted playsinline preload="metadata" data-src="${root(f.p.thumb)}#t=${f.p.thumbAt || 1}"></video>` : `<img data-src="${root(f.p.thumb)}" alt="" draggable="false">`}</div><span class="df-nm">${f.name.replace(/(\.(?:mp4|webm|jpg))$/i, '<span class="df-ext">$1</span>')}</span>`;
     deskFiles.appendChild(el);
   });
   function layoutFiles() {   // 和 macOS 一樣：從右上角開始，一欄一欄往左排
