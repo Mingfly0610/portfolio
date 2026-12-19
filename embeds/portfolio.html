@@ -41,7 +41,14 @@ function fit(){const solo=innerWidth<innerHeight;st.classList.toggle('solo',solo
 fit();addEventListener('resize',fit);
 // 電腦與手機畫面同步輪播
 const D=[...document.querySelectorAll('.view img')],P=[...document.querySelectorAll('.screen img')],N=[...document.querySelectorAll('.dotsnav i')];let i=0;
-setInterval(()=>{i=(i+1)%D.length;[D,P,N].forEach(a=>a.forEach((e,j)=>e.classList.toggle('on',j===i)))},3200);
+function go(n){i=(n+D.length)%D.length;[D,P,N].forEach(a=>a.forEach((e,j)=>e.classList.toggle('on',j===i)))}
+let tm=setInterval(()=>go(i+1),3200);
+// 點一下畫面任何地方就換下一張（觀眾可依自己的節奏瀏覽），並重新計時；點下方圓點可跳到指定張
+function next(n){go(n);clearInterval(tm);tm=setInterval(()=>go(i+1),5200)}
+document.body.style.cursor='pointer';
+N.forEach((d,j)=>{d.style.cursor='pointer'});
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.dotsnav i');next(d?N.indexOf(d):i+1)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')next(i+1);else if(e.key==='ArrowLeft')next(i-1)});
 })();
 </script>
 </body></html>
