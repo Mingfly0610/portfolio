@@ -368,6 +368,7 @@ window.MF_PROJECTS = [
   "role": "啟動儀式動畫",
   "ar": 1.7778,
   "thumb": "videos/2025-animation-kaohsiung-forum-thumb.mp4",
+  "thumbAt": 2,
   "thumbType": "video",
   "videos": [
    "videos/2025-animation-kaohsiung-forum.mp4",
@@ -424,6 +425,7 @@ window.MF_PROJECTS = [
   "role": "活動懶人包動畫",
   "ar": 1.7778,
   "thumb": "videos/2025-animation-taiwan-jobs-info-thumb.mp4",
+  "thumbAt": 4,
   "thumbType": "video",
   "videos": [
    "videos/2025-animation-taiwan-jobs-info.mp4"
@@ -442,6 +444,7 @@ window.MF_PROJECTS = [
   "role": "啟動儀式動畫",
   "ar": 1.7778,
   "thumb": "videos/2026-animation-taiwan-jobs-thumb.mp4",
+  "thumbAt": 6,
   "thumbType": "video",
   "videos": [
    "videos/2026-animation-taiwan-jobs.mp4",
@@ -461,6 +464,7 @@ window.MF_PROJECTS = [
   "role": "活動懶人包動畫",
   "ar": 1.7778,
   "thumb": "videos/2026-animation-taiwan-jobs-info-thumb.mp4",
+  "thumbAt": 3,
   "thumbType": "video",
   "videos": [
    "videos/2026-animation-taiwan-jobs-info.mp4"
@@ -479,6 +483,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 0.5625,
   "thumb": "videos/prog-hakka-soul-thumb.mp4",
+  "thumbY": 20,
   "thumbType": "video",
   "videos": [
    "videos/prog-hakka-soul-full.mp4"
@@ -497,6 +502,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 0.5625,
   "thumb": "videos/prog-road-animal-thumb.mp4",
+  "thumbY": 10,
   "thumbType": "video",
   "videos": [
    "videos/prog-road-animal-full.mp4"
@@ -515,6 +521,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 0.5625,
   "thumb": "videos/prog-animal-thumb.mp4",
+  "thumbY": 20,
   "thumbType": "video",
   "videos": [
    "videos/prog-animal-full.mp4"
@@ -551,6 +558,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 1.58,
   "thumb": "videos/prog-lottery-thumb.mp4",
+  "thumbAt": 5,
   "thumbType": "video",
   "videos": [
    "videos/prog-lottery-full.mp4"
@@ -587,6 +595,7 @@ window.MF_PROJECTS = [
   "role": "介面設計、AI 協作開發",
   "ar": 1.6,
   "thumb": "videos/prog-3d-builder-thumb.mp4",
+  "thumbAt": 5,
   "thumbType": "video",
   "videos": [
    "videos/prog-3d-builder-full.mp4"
@@ -623,6 +632,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 1.8045,
   "thumb": "videos/prog-tsrc-racing-thumb.mp4",
+  "thumbAt": 6,
   "thumbType": "video",
   "videos": [
    "videos/prog-tsrc-racing-full.mp4"
@@ -641,6 +651,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 1.7778,
   "thumb": "videos/prog-ox-survival-thumb.mp4",
+  "thumbAt": 10.5,
   "thumbType": "video",
   "videos": [
    "videos/prog-ox-survival-full.mp4"
