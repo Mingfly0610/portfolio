@@ -427,6 +427,8 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 .pl-info { appearance: none; border: 0; background: none; padding: 0; margin-top: 2px; font-size: 12px; color: #3B82F6; cursor: pointer; }
 /* 履歷 */
 .rsm { position: absolute; inset: 0; overflow-y: auto; padding: 38px 56px 52px; box-sizing: border-box; color: #111; }
+.rsm-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.rsm-ph { flex: 0 0 auto; width: 128px; aspect-ratio: 800 / 981; object-fit: cover; border-radius: 10px; display: block; box-shadow: 0 0 0 1px rgba(17,24,39,.08), 0 10px 24px -12px rgba(17,24,39,.3); -webkit-user-drag: none; user-select: none; }
 .rsm-h h2 { margin: 0; font: 800 44px/1.1 'Syne', system-ui, -apple-system, sans-serif; letter-spacing: -.015em; }
 .rsm-sub { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; } .rsm-sub b { font: 800 19px/1.2 'Syne', system-ui, sans-serif; letter-spacing: -.01em; color: #3B82F6; } .rsm-sub span { font-size: 14px; color: #6b7280; }
 .rsm-s { margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(17,24,39,.1); }
@@ -436,7 +438,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 .rsm-d { margin-left: 12px; font-size: 13px; color: #9ca3af; }
 .rsm-st { display: flex; gap: 40px; } .rsm-st div { display: flex; flex-direction: column; } .rsm-st b { font: 800 34px/1.1 'Syne', system-ui, sans-serif; } .rsm-st span { margin-top: 4px; font-size: 13px; color: #6b7280; }
 .rsm-sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 24px; } .rsm-sk div { display: flex; flex-direction: column; } .rsm-sk b { font-size: 14.5px; } .rsm-sk span { margin-top: 2px; font-size: 13px; color: #6b7280; }
-@media (max-width: 700px) { .rsm { position: static; padding: calc(var(--sbh, 50px) + 14px) 24px 60px; } .rsm-h h2 { font-size: 36px; } .rsm-st { gap: 26px; } }
+@media (max-width: 700px) { .rsm-h { flex-direction: column-reverse; gap: 18px; } .rsm-ph { width: 104px; } .rsm { position: static; padding: calc(var(--sbh, 50px) + 14px) 24px 60px; } .rsm-h h2 { font-size: 36px; } .rsm-st { gap: 26px; } }
 /* 試玩視窗、履歷 */
 .app-frame.trial { background: #fff; }
 .rs { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 30px; color: #111; }
@@ -1163,7 +1165,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     const list = a => `<ul class="rsm-l">${a.map(r => `<li><b>${esc(r[0])}</b>${r[2] ? `<span class="rsm-d">${esc(r[2])}</span>` : ''}${r[1] ? `<p>${esc(r[1])}</p>` : ''}</li>`).join('')}</ul>`;
     const X = RESUME_EXTRA;
     host.insertAdjacentHTML('beforeend', `<div class="rsm">
-      <header class="rsm-h"><h2>Resume</h2><div class="rsm-sub"><b>MingFly.</b><span>平面視覺設計 · 動態設計 · 互動網頁</span></div></header>
+      <header class="rsm-h"><div class="rsm-ht"><h2>Resume</h2><div class="rsm-sub"><b>MingFly.</b><span>平面視覺設計 · 動態設計 · 互動網頁</span></div></div><img class="rsm-ph" src="${IMG('profile.jpg?v=1')}" alt="MingFly. 個人照片" draggable="false"></header>
       ${sec('Profile 簡介', '<p class="rsm-p">設計不只是美感的體現，更是為了解決問題，把想說的故事好好傳達出去。創作範圍涵蓋平面的活動主視覺、生動的動態影像，到具備互動與可玩性的網頁，並善用 AI 協作工具輔助創作，為每一個專案找出最適合的呈現方式。</p>')}
       ${sec('Experience 工作經歷', `<ul class="rsm-l"><li><b>桔子公關顧問有限公司</b><span class="rsm-d">高雄 · 約三年</span>
         <p>負責展示活動、公部門專案的平面視覺設計與啟動儀式動畫；運用 AI 協作開發互動網頁，完成「線上測驗」與「抽獎系統」等互動專案。從腦力激盪到作品實際上線，完整參與每個專案的呈現。</p></li></ul>`)}
