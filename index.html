@@ -262,7 +262,7 @@ body.win-resizing iframe { pointer-events: none; }
 .win.is-file.is-vid { background: #F2F2F4; } .win.is-file.is-vid .bar { background: rgba(255,255,255,.97); color: #111; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
 .win.is-file.is-vid .body { background: #000; }
 /* ===== 液態玻璃影片播放器（桌面開啟影片檔用，取代瀏覽器內建控制列）===== */
-.vp{position:relative;width:100%;height:100%;background:#000;overflow:hidden;outline:none;-webkit-user-select:none;user-select:none}
+.vp{position:relative;width:100%;height:100%;background:#000;overflow:hidden;outline:none;-webkit-user-select:none;user-select:none;container-type:inline-size}
 .vp video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .vp.idle{cursor:none}
 .vp-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));height:54px;border-radius:27px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#fff;font-size:12.5px;font-variant-numeric:tabular-nums;
@@ -286,6 +286,9 @@ body.win-resizing iframe { pointer-events: none; }
 .vp.paused .vp-big{opacity:1;transform:none;pointer-events:auto}.vp-big:active{transform:scale(.94)}
 .vp.paused.idle .vp-bar{opacity:1;transform:translateX(-50%);pointer-events:auto}.vp.paused.idle{cursor:default}
 html[data-prf=off] .vp-bar,.vp-bar[data-nrf],html[data-prf=off] .nm-bar,.nm-bar[data-nrf]{--g-rf:blur(0px)}
+/* 窄視窗（直式影片、手機）：收起音量滑桿、縮小間距，按鈕才不會被擠出控制列 */
+@container (max-width: 460px){.vp-bar .vp-sl.vol{display:none}.vp-bar{gap:6px;padding:0 8px}}
+@container (max-width: 340px){.vp-bar .vp-dur{display:none}}
 
 .win.is-file .body > img, .win.is-file .body > video { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* ---------- 關於我（原生寫在 OS 裡，不再嵌入正式版） ---------- */
