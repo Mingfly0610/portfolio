@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>個人作品集網站 試玩</title>
+<title>個人作品集網站 展示</title>
 <style>
 /* 作品集「立即試玩」用：左邊電腦、右邊手機（個人作品集網站；兩邊都從開場開始：左邊筆電、右邊 iPhone）。同一個網址，手機寬度會自動切換成手機版版面 */
 html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:-apple-system,"Helvetica Neue",Arial,"Noto Sans TC",sans-serif}
@@ -10,23 +10,45 @@ html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-famil
 .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#d4d4d8;display:block}
 .url{flex:1;height:22px;border-radius:11px;background:#fff;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#52525b}
 .view{position:relative;width:866px;height:487px;overflow:hidden;background:#FCFCFC}
-.view iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform:scale(.54125);transform-origin:0 0}
+.view img,.screen img{position:absolute;left:0;opacity:0;transition:opacity .7s ease;display:block;user-select:none;-webkit-user-drag:none}
+.view img{top:0;width:866px;height:487px}
+.view img.on,.screen img.on{opacity:1}
+.dotsnav{position:absolute;left:36px;top:652px;width:866px;display:flex;justify-content:center;gap:8px}
+.dotsnav i{width:7px;height:7px;border-radius:50%;background:#d4d4d8;transition:background .3s,transform .3s}
+.dotsnav i.on{background:#3b82f6;transform:scale(1.25)}
+#stage.solo .browser,#stage.solo .dotsnav{display:none}
 .phone{position:absolute;left:938px;top:20px;transform:scale(.88);transform-origin:50% 50%;width:311px;height:680px;border-radius:50px;background:#0b0b0c;box-shadow:inset 0 0 0 2px #2a2a2e,0 24px 48px -18px rgba(17,24,39,.35),0 10px 20px -10px rgba(17,24,39,.2)}
 .phone .btn{position:absolute;background:#1c1c1f;border-radius:2px}
 .screen{position:absolute;left:11px;top:11px;width:289px;height:658px;border-radius:40px;overflow:hidden;background:#fff}
 .sb{position:absolute;left:0;top:0;width:289px;height:34px;background:#000;z-index:2}
 .sb .island{position:absolute;left:50%;top:8px;width:84px;height:24px;margin-left:-42px;background:#000;border-radius:14px}
-.screen iframe{position:absolute;left:0;top:34px;width:390px;height:842px;border:0;transform:scale(.741);transform-origin:0 0}
+.screen img{top:34px;width:289px;height:624px}
 </style></head><body>
 <div id="stage">
   <div class="browser"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">mingfly0610.github.io/portfolio</div></div>
-    <div class="view"><iframe title="個人作品集網站 電腦版" src="https://mingfly0610.github.io/portfolio/?embed=1" allow="autoplay"></iframe></div></div>
+    <div class="view"><img src="../images/portfolio-os/d1.jpg" alt="個人作品集網站 電腦版 1" draggable="false" class="on"><img src="../images/portfolio-os/d2.jpg" alt="個人作品集網站 電腦版 2" draggable="false"><img src="../images/portfolio-os/d3.jpg" alt="個人作品集網站 電腦版 3" draggable="false"><img src="../images/portfolio-os/d4.jpg" alt="個人作品集網站 電腦版 4" draggable="false"><img src="../images/portfolio-os/d5.jpg" alt="個人作品集網站 電腦版 5" draggable="false"><img src="../images/portfolio-os/d6.jpg" alt="個人作品集網站 電腦版 6" draggable="false"></div></div>
+  <div class="dotsnav"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="phone"><div class="btn" style="left:-2px;top:116px;width:3px;height:25px"></div><div class="btn" style="left:-2px;top:162px;width:3px;height:48px"></div><div class="btn" style="left:-2px;top:220px;width:3px;height:48px"></div><div class="btn" style="right:-2px;top:178px;width:3px;height:74px"></div>
     <div class="screen"><div class="sb"><div class="island"></div></div>
-      <iframe title="個人作品集網站 手機版" src="https://mingfly0610.github.io/portfolio/?embed=1" allow="autoplay"></iframe></div></div>
+      <img src="../images/portfolio-os/p1.jpg" alt="個人作品集網站 手機版 1" draggable="false" class="on"><img src="../images/portfolio-os/p2.jpg" alt="個人作品集網站 手機版 2" draggable="false"><img src="../images/portfolio-os/p3.jpg" alt="個人作品集網站 手機版 3" draggable="false"><img src="../images/portfolio-os/p4.jpg" alt="個人作品集網站 手機版 4" draggable="false"><img src="../images/portfolio-os/p5.jpg" alt="個人作品集網站 手機版 5" draggable="false"><img src="../images/portfolio-os/p6.jpg" alt="個人作品集網站 手機版 6" draggable="false"></div></div>
 </div>
 <script>
-// 依視窗大小等比例縮放整個舞台（設計尺寸 1280×720）
-(function(){const st=document.getElementById('stage');function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(${-640*k}px,${-360*k}px) scale(${k})`}fit();addEventListener('resize',fit)})();
+// 依視窗大小等比例縮放整個舞台（設計尺寸 1280×720）；直向的小螢幕（手機）只顯示手機畫面
+(function(){const st=document.getElementById('stage'),ph=document.querySelector('.phone');
+function fit(){const solo=innerWidth<innerHeight;st.classList.toggle('solo',solo);
+ if(solo){st.style.width='311px';st.style.height='680px';ph.style.left='0';ph.style.top='0';ph.style.transform='none';const k=Math.min(innerWidth/311,innerHeight/680);st.style.transform=`translate(${-155.5*k}px,${-340*k}px) scale(${k})`}
+ else{st.style.width='1280px';st.style.height='720px';ph.style.left='';ph.style.top='';ph.style.transform='';const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(${-640*k}px,${-360*k}px) scale(${k})`}}
+fit();addEventListener('resize',fit);
+// 電腦與手機畫面同步輪播
+const D=[...document.querySelectorAll('.view img')],P=[...document.querySelectorAll('.screen img')],N=[...document.querySelectorAll('.dotsnav i')];let i=0;
+function go(n){i=(n+D.length)%D.length;[D,P,N].forEach(a=>a.forEach((e,j)=>e.classList.toggle('on',j===i)))}
+let tm=setInterval(()=>go(i+1),3200);
+// 點一下畫面任何地方就換下一張（觀眾可依自己的節奏瀏覽），並重新計時；點下方圓點可跳到指定張
+function next(n){go(n);clearInterval(tm);tm=setInterval(()=>go(i+1),5200)}
+document.body.style.cursor='pointer';
+N.forEach((d,j)=>{d.style.cursor='pointer'});
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.dotsnav i');next(d?N.indexOf(d):i+1)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')next(i+1);else if(e.key==='ArrowLeft')next(i-1)});
+})();
 </script>
 </body></html>
