@@ -266,16 +266,16 @@ body.win-resizing iframe { pointer-events: none; }
 .vp video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .vp.idle{cursor:none}
 .vp-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));height:54px;border-radius:27px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#fff;font-size:12.5px;font-variant-numeric:tabular-nums;
-  background:rgba(255,255,255,.16);-webkit-backdrop-filter:var(--g-rf,none) blur(10px) var(--gl-fx,saturate(1.35) brightness(1.12));backdrop-filter:var(--g-rf,none) blur(10px) var(--gl-fx,saturate(1.35) brightness(1.12));
+  background:rgba(18,22,32,.30);-webkit-backdrop-filter:var(--g-rf,none) blur(10px) var(--gl-fx,saturate(1.35) brightness(1.12));backdrop-filter:var(--g-rf,none) blur(10px) var(--gl-fx,saturate(1.35) brightness(1.12));
   box-shadow:var(--gl-edge),0 16px 36px -14px rgba(0,0,0,.6);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.25,1)}
 .vp.idle .vp-bar{opacity:0;transform:translateX(-50%) translateY(10px);pointer-events:none}
 .vp-b{all:unset;box-sizing:border-box;flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s}
-.vp-b svg{width:18px;height:18px;fill:#fff;display:block}
+.vp-b svg{width:18px;height:18px;fill:#fff;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .vp-b:hover{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 1px 1px 1px -.5px rgba(255,255,255,.9)}.vp-b:active{transform:scale(.9)}
 .vp-b:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:1px}
-.vp-t{flex:0 0 auto;min-width:34px;text-align:center;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.vp-t{flex:0 0 auto;min-width:34px;text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .vp-sl{position:relative;height:36px;cursor:pointer;touch-action:none;flex:1 1 auto;min-width:60px}.vp-sl.vol{flex:0 0 64px;min-width:0}
-.vp-trk{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.vp-trk{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:rgba(255,255,255,.34);box-shadow:0 0 0 .5px rgba(0,0,0,.25);overflow:hidden}
 .vp-buf{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.25)}
 .vp-fill{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px 0 0 3px}
 .vp-th{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.08);pointer-events:none;transition:width .18s,height .18s,margin-top .18s,background .18s,box-shadow .18s}
@@ -4682,10 +4682,20 @@ html.mf-bl .menubar { -webkit-backdrop-filter: blur(var(--mf-blur)) saturate(1.9
 html.mf-op .win.is-glass.g2, html.mf-op #launchpad .lp-panel { background: linear-gradient(165deg, rgba(248,250,254,var(--mf-op)), rgba(236,240,250,var(--mf-op))); }
 html.mf-op[data-theme=dark] .win.is-glass.g2, html.mf-op[data-theme=dark] #launchpad .lp-panel { background: linear-gradient(165deg, rgba(44,47,60,var(--mf-op)), rgba(30,32,44,var(--mf-op))); }
 /* Dock（.lg）也跟著設定的「玻璃濃度／模糊」：預設值（濃度55、模糊30）時與原本的 Dock 完全一樣 */
-html.mf-op .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .2 / .55)); }
-html.mf-op[data-theme=dark] .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .1 / .55)); }
+html.mf-op .menubar { background: linear-gradient(180deg, rgba(255,255,255,calc(var(--mf-op) * .42 / .55)), rgba(245,247,251,calc(var(--mf-op) * .32 / .55))); }
+html.mf-op[data-theme=dark] .menubar { background: linear-gradient(180deg, rgba(34,36,46,calc(var(--mf-op) * .62 / .55)), rgba(22,24,32,calc(var(--mf-op) * .5 / .55))); }
+html.mf-op .dock.lg { background: rgba(255,255,255,max(0, calc(.04 + (var(--mf-op) - .3) * .708))); }   /* 30%≈幾乎全透明、55%≈原本、95%≈半實 */
+html.mf-op[data-theme=dark] .dock.lg { background: rgba(255,255,255,max(0, calc((.04 + (var(--mf-op) - .3) * .708) / 2))); }
 html.mf-bl .dock.lg { -webkit-backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
 html.mf-bl.lg-refract .dock.lg { -webkit-backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
+/* 全站一致：影片播放器、搜尋框、按鈕也跟著「透明度／模糊」；有文字的設下限，拉到最透也看得清楚（預設值55／30時與原本一樣） */
+html.mf-op .vp-bar { background: rgba(18,22,32,max(.18, calc(.18 + (var(--mf-op) - .3) * .48))); }
+html.mf-bl .vp-bar { -webkit-backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) / 3)) var(--gl-fx, saturate(1.35) brightness(1.12)); backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) / 3)) var(--gl-fx, saturate(1.35) brightness(1.12)); }
+html.mf-op #launchpad .lp-search.g2 { background-color: rgba(255,255,255,max(.08, calc(.2 + (var(--mf-op) - .55) * .45))); }
+html.mf-bl #launchpad .lp-search.g2 { -webkit-backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .133)) var(--gl-fx); backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .133)) var(--gl-fx); }
+html.mf-op .pl-go.g2 { background: radial-gradient(60px 40px at var(--g-x) var(--g-y), rgba(255,255,255,calc(.5 * var(--g-o))), rgba(255,255,255,0) 70%), rgba(255,255,255,max(.08, calc(.2 + (var(--mf-op) - .55) * .15))); }
+html.mf-op .pd-btn.ghost.g2, html.mf-op .pd-btn.ghost.g2:hover { background: radial-gradient(70px 40px at var(--g-x) var(--g-y), rgba(255,255,255,calc(.7 * var(--g-o))), rgba(255,255,255,0) 70%), rgba(255,255,255,max(.14, calc(.34 + (var(--mf-op) - .55) * .6))); }
+html.mf-bl .pl-go.g2, html.mf-bl .pd-btn.g2 { -webkit-backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
 html[data-rf=off] { --lg-filter: blur(0px); }
 html[data-rf=off] .lg, html[data-rf=off] .g2 { --lg-filter: blur(0px) !important; --g-rf: blur(0px) !important; }
 /* Dock：大小、自動隱藏 */
@@ -4848,7 +4858,7 @@ input[type=range]{accent-color:var(--acc);width:190px}
     <section class="pane" id="p-glass">
       <h2>液態玻璃</h2>
       <div class="card">
-        <div class="row"><div>透明度<small>視窗與「所有 App」面板的玻璃濃度</small></div><div class="sl"><div class="lgs" id="op" data-min="40" data-max="95" data-val="72"></div><span class="val" id="opv"></span></div></div>
+        <div class="row"><div>透明度<small>全站玻璃（視窗、面板、Dock、選單列、播放器與按鈕）的濃度</small></div><div class="sl"><div class="lgs" id="op" data-min="40" data-max="95" data-val="72"></div><span class="val" id="opv"></span></div></div>
         <div class="row"><div>模糊程度<small>背景被糊開的程度</small></div><div class="sl"><div class="lgs" id="bl" data-min="0" data-max="60" data-val="30"></div><span class="val" id="blv"></span></div></div>
         <div class="row"><div>折射效果<small>邊緣的光學折射（僅 Chrome／Edge）</small></div><div class="sw on" data-sw data-k="rf"></div></div>
       </div>
