@@ -483,7 +483,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 0.5625,
   "thumb": "videos/prog-hakka-soul-thumb.mp4",
-  "thumbY": 85,
+  "thumbY": 20,
   "thumbType": "video",
   "videos": [
    "videos/prog-hakka-soul-full.mp4"
@@ -502,7 +502,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 0.5625,
   "thumb": "videos/prog-road-animal-thumb.mp4",
-  "thumbY": 85,
+  "thumbY": 10,
   "thumbType": "video",
   "videos": [
    "videos/prog-road-animal-full.mp4"
@@ -521,7 +521,7 @@ window.MF_PROJECTS = [
   "role": "視覺與介面設計、AI 協作開發",
   "ar": 0.5625,
   "thumb": "videos/prog-animal-thumb.mp4",
-  "thumbY": 85,
+  "thumbY": 20,
   "thumbType": "video",
   "videos": [
    "videos/prog-animal-full.mp4"
