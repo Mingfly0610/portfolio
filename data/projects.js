@@ -8,7 +8,7 @@ window.MF_PROJECTS = [
   "year": "2026",
   "client": "瑞儀光電股份有限公司",
   "role": "主視覺設計、延伸應用設計",
-  "ar": 1.3333,
+  "ar": 0.7059,
   "thumb": "images/2026-event-radiant-family-day-thumb.jpg",
   "thumbType": "img",
   "videos": [],
