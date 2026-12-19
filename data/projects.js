@@ -666,6 +666,7 @@ window.MF_PROJECTS = [
   "images": [],
   "embed": "embeds/portfolio.html",
   "embedOnly": true,
+  "thumbAt": 4,
   "link": null,
   "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n                                <p class=\"mb-6\">你現在正在瀏覽的這個網站，本身就是一件作品。我把作品集做成一台可以操作的電腦：桌面上有檔案與視窗，Dock 可以開啟各個 App，手機上則是專為手機設計的主畫面。我希望瀏覽的人在「使用」的過程中，直接感受到我同時具備視覺、動態與互動三種能力。版面與互動由我規劃，程式則運用 AI 協作完成。</p>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n                                <p class=\"mb-6\">以電腦桌面與手機的操作習慣為藍本，用品牌藍與液態玻璃質感統一整體視覺。平面、動態、程式作品各自成為一個 App，並加入小銘問答助理、音樂、相機、踩地雷與 3D 展覽廳等彩蛋，讓人逛作品集的同時也能玩。桌面與手機版分開設計，各自符合該裝置的操作方式。</p>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">技術與軟體</h4>\n                                <ul class=\"space-y-2 list-disc list-outside ml-5\">\n                                    <li><strong>視覺與 UI/UX：</strong> 規劃桌面、視窗、Dock、選單列與手機主畫面的整體介面，製作圖標、桌布與液態玻璃等視覺素材。</li>\n                                    <li><strong>程式開發：</strong> 運用 AI 協作，以 HTML、CSS 與原生 JavaScript 開發互動網頁。實作可拖曳與縮放的視窗、Dock 放大效果、桌面檔案整理與垃圾桶、three.js 3D 展覽廳，以及小銘問答助理。</li>\n                                    <li><strong>效能優化：</strong> 圖片與影片依顯示尺寸重新輸出並壓縮，影片進入畫面才載入播放，大圖先以縮圖顯示再換上高解析版本，縮短等待時間。</li>\n                                </ul>"
  }

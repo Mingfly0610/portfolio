@@ -427,8 +427,12 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 .pl-info { appearance: none; border: 0; background: none; padding: 0; margin-top: 2px; font-size: 12px; color: #3B82F6; cursor: pointer; }
 /* 履歷 */
 .rsm { position: absolute; inset: 0; overflow-y: auto; padding: 38px 56px 52px; box-sizing: border-box; color: #111; }
+.rsm-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 66px; }
+.rsm-pw { position: relative; flex: 0 0 auto; }
+.rsm-seal { position: absolute; right: -32px; bottom: -58px; width: 116px; height: 116px; transform: rotate(-14deg); pointer-events: none; overflow: visible; }
+.rsm-ph { flex: 0 0 auto; width: 128px; aspect-ratio: 800 / 981; object-fit: cover; display: block; box-shadow: 0 0 0 1px rgba(17,24,39,.08), 0 10px 24px -12px rgba(17,24,39,.3); -webkit-user-drag: none; user-select: none; }
 .rsm-h h2 { margin: 0; font: 800 44px/1.1 'Syne', system-ui, -apple-system, sans-serif; letter-spacing: -.015em; }
-.rsm-sub { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; } .rsm-sub b { font-size: 17px; color: #3B82F6; } .rsm-sub span { font-size: 14px; color: #6b7280; }
+.rsm-sub { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; } .rsm-sub b { font: 800 19px/1.2 'Syne', system-ui, sans-serif; letter-spacing: -.01em; color: #3B82F6; } .rsm-sub span { font-size: 14px; color: #6b7280; }
 .rsm-s { margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(17,24,39,.1); }
 .rsm-s h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #3B82F6; }
 .rsm-p { margin: 0; font-size: 15px; line-height: 1.8; color: #4b5563; }
@@ -436,7 +440,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 .rsm-d { margin-left: 12px; font-size: 13px; color: #9ca3af; }
 .rsm-st { display: flex; gap: 40px; } .rsm-st div { display: flex; flex-direction: column; } .rsm-st b { font: 800 34px/1.1 'Syne', system-ui, sans-serif; } .rsm-st span { margin-top: 4px; font-size: 13px; color: #6b7280; }
 .rsm-sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 24px; } .rsm-sk div { display: flex; flex-direction: column; } .rsm-sk b { font-size: 14.5px; } .rsm-sk span { margin-top: 2px; font-size: 13px; color: #6b7280; }
-@media (max-width: 700px) { .rsm { position: static; padding: calc(var(--sbh, 50px) + 14px) 24px 60px; } .rsm-h h2 { font-size: 36px; } .rsm-st { gap: 26px; } }
+@media (max-width: 700px) { .rsm-h { flex-direction: column-reverse; gap: 18px; } .rsm-ph { width: 104px; } .rsm-seal { width: 84px; height: 84px; right: -20px; bottom: -40px; } .rsm { position: static; padding: calc(var(--sbh, 50px) + 14px) 24px 60px; } .rsm-h h2 { font-size: 36px; } .rsm-st { gap: 26px; } }
 /* 試玩視窗、履歷 */
 .app-frame.trial { background: #fff; }
 .rs { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 30px; color: #111; }
@@ -1157,13 +1161,35 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // ---------- 履歷 ----------
   // 下面四欄目前是空的：有內容才會顯示該區塊（學歷、證照、獲獎、使用工具），填進來就會自動出現
   const RESUME_EXTRA = { education: [], certs: [], awards: [], tools: [] };   // 每筆格式：['標題', '說明（可省略）', '時間（可省略）']
+  // MingFly. OS 圓形鋼印：像紙張壓出來的凹凸（blind emboss），沒有油墨顏色。
+  // 做法：把圖樣當成「高度圖」模糊成圓潤的隆起，再用左上方的光源算出明暗，只留下高光與陰影兩層（中間調透明），所以疊在照片或白紙上都自然。
+  function sealSVG() {
+    const u = Math.random().toString(36).slice(2, 7), id = 'sl' + u, fl = 'sf' + u;
+    const F = 'font-family="Syne, system-ui, sans-serif" font-weight="800"';
+    return `<svg class="rsm-seal" viewBox="0 0 200 200" aria-hidden="true"><defs>
+        <path id="${id}" d="M100 100m-68 0a68 68 0 1 1 136 0a68 68 0 1 1-136 0"/>
+        <filter id="${fl}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="h"/>
+          <feDiffuseLighting in="h" surfaceScale="2" diffuseConstant="1" lighting-color="#fff" result="lit"><feDistantLight azimuth="225" elevation="30"/></feDiffuseLighting>
+          <feColorMatrix in="lit" type="matrix" values="0 0 0 0 .22  0 0 0 0 .27  0 0 0 0 .38  -1 0 0 0 .5" result="sh"/>
+          <feColorMatrix in="lit" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.3 0 0 0 -.65" result="hi"/>
+          <feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/></feMerge>
+        </filter></defs>
+      <g filter="url(#${fl})" fill="none" stroke="#fff">
+        <circle cx="100" cy="100" r="95" stroke-width="2.6"/><circle cx="100" cy="100" r="87" stroke-width="4"/>
+        <circle cx="100" cy="100" r="50" stroke-width="4"/>
+        <text ${F} font-size="14.5" fill="#fff" stroke="none"><textPath href="#${id}" startOffset="0" textLength="424" lengthAdjust="spacing">MINGFLY. OS ★ PORTFOLIO ★ 2026 ★</textPath></text>
+        <text x="100" y="97" text-anchor="middle" ${F} font-size="17.5" letter-spacing="-.3" fill="#fff" stroke="none">MingFly.</text>
+        <text x="100" y="127" text-anchor="middle" ${F} font-size="12" letter-spacing="4" fill="#fff" stroke="none">OS 2026</text>
+      </g></svg>`;
+  }
   function buildResume(host) {
     const n = k => P.filter(p => p.category === k).length, esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const sec = (t, body) => `<section class="rsm-s"><h3>${t}</h3>${body}</section>`;
     const list = a => `<ul class="rsm-l">${a.map(r => `<li><b>${esc(r[0])}</b>${r[2] ? `<span class="rsm-d">${esc(r[2])}</span>` : ''}${r[1] ? `<p>${esc(r[1])}</p>` : ''}</li>`).join('')}</ul>`;
     const X = RESUME_EXTRA;
     host.insertAdjacentHTML('beforeend', `<div class="rsm">
-      <header class="rsm-h"><h2>Resume</h2><div class="rsm-sub"><b>MingFly.</b><span>平面視覺設計 · 動態設計 · 互動網頁</span></div></header>
+      <header class="rsm-h"><div class="rsm-ht"><h2>Resume</h2><div class="rsm-sub"><b>MingFly.</b><span>平面視覺設計 · 動態設計 · 互動網頁</span></div></div><div class="rsm-pw"><img class="rsm-ph" src="${IMG('profile.jpg?v=1')}" alt="MingFly. 個人照片" draggable="false">${sealSVG()}</div></header>
       ${sec('Profile 簡介', '<p class="rsm-p">設計不只是美感的體現，更是為了解決問題，把想說的故事好好傳達出去。創作範圍涵蓋平面的活動主視覺、生動的動態影像，到具備互動與可玩性的網頁，並善用 AI 協作工具輔助創作，為每一個專案找出最適合的呈現方式。</p>')}
       ${sec('Experience 工作經歷', `<ul class="rsm-l"><li><b>桔子公關顧問有限公司</b><span class="rsm-d">高雄 · 約三年</span>
         <p>負責展示活動、公部門專案的平面視覺設計與啟動儀式動畫；運用 AI 協作開發互動網頁，完成「線上測驗」與「抽獎系統」等互動專案。從腦力激盪到作品實際上線，完整參與每個專案的呈現。</p></li></ul>`)}
@@ -1785,7 +1811,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const FILES = P.map((p, k) => ({ p, k, vid: isVid(p), name: cleanTitle(p.title) + (isVid(p) ? '.mp4' : '.jpg'), pos: null }));
   FILES.forEach(f => {
     const el = document.createElement('div'); el.className = 'df'; el.title = f.name; f.el = el;
-    el.innerHTML = `<div class="df-th">${f.vid ? `<video muted playsinline preload="metadata" data-src="${root(f.p.thumb)}#t=1"></video>` : `<img data-src="${root(f.p.thumb)}" alt="" draggable="false">`}</div><span class="df-nm">${f.name.replace(/(\.(?:mp4|webm|jpg))$/i, '<span class="df-ext">$1</span>')}</span>`;
+    el.innerHTML = `<div class="df-th">${f.vid ? `<video muted playsinline preload="metadata" data-src="${root(f.p.thumb)}#t=${f.p.thumbAt || 1}"></video>` : `<img data-src="${root(f.p.thumb)}" alt="" draggable="false">`}</div><span class="df-nm">${f.name.replace(/(\.(?:mp4|webm|jpg))$/i, '<span class="df-ext">$1</span>')}</span>`;
     deskFiles.appendChild(el);
   });
   function layoutFiles() {   // 和 macOS 一樣：從右上角開始，一欄一欄往左排
