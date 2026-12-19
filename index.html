@@ -425,6 +425,18 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf]{--g-rf:blur(0px)}
 .pl-card:hover .pl-go { opacity: 1; transform: none; }
 .pl-nm { margin-top: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; }
 .pl-info { appearance: none; border: 0; background: none; padding: 0; margin-top: 2px; font-size: 12px; color: #3B82F6; cursor: pointer; }
+/* 履歷 */
+.rsm { position: absolute; inset: 0; overflow-y: auto; padding: 38px 56px 52px; box-sizing: border-box; color: #111; }
+.rsm-h h2 { margin: 0; font: 800 44px/1.1 'Syne', system-ui, -apple-system, sans-serif; letter-spacing: -.015em; }
+.rsm-sub { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; } .rsm-sub b { font-size: 17px; color: #3B82F6; } .rsm-sub span { font-size: 14px; color: #6b7280; }
+.rsm-s { margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(17,24,39,.1); }
+.rsm-s h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #3B82F6; }
+.rsm-p { margin: 0; font-size: 15px; line-height: 1.8; color: #4b5563; }
+.rsm-l { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; } .rsm-l li b { font-size: 16px; } .rsm-l p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.8; color: #4b5563; }
+.rsm-d { margin-left: 12px; font-size: 13px; color: #9ca3af; }
+.rsm-st { display: flex; gap: 40px; } .rsm-st div { display: flex; flex-direction: column; } .rsm-st b { font: 800 34px/1.1 'Syne', system-ui, sans-serif; } .rsm-st span { margin-top: 4px; font-size: 13px; color: #6b7280; }
+.rsm-sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 24px; } .rsm-sk div { display: flex; flex-direction: column; } .rsm-sk b { font-size: 14.5px; } .rsm-sk span { margin-top: 2px; font-size: 13px; color: #6b7280; }
+@media (max-width: 700px) { .rsm { position: static; padding: calc(var(--sbh, 50px) + 14px) 24px 60px; } .rsm-h h2 { font-size: 36px; } .rsm-st { gap: 26px; } }
 /* 試玩視窗、履歷 */
 .app-frame.trial { background: #fff; }
 .rs { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 30px; color: #111; }
@@ -1142,9 +1154,27 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       }).catch(() => { f.src = root(p.embed); });
     } else f.src = root(p.embed);
   }
-  // ---------- 履歷（內容準備中） ----------
+  // ---------- 履歷 ----------
+  // 下面四欄目前是空的：有內容才會顯示該區塊（學歷、證照、獲獎、使用工具），填進來就會自動出現
+  const RESUME_EXTRA = { education: [], certs: [], awards: [], tools: [] };   // 每筆格式：['標題', '說明（可省略）', '時間（可省略）']
   function buildResume(host) {
-    host.insertAdjacentHTML('beforeend', `<div class="rs"><img src="${APPS.resume.icon}" alt=""><h2>履歷整理中</h2><p>完整履歷即將放上來。</p></div>`);
+    const n = k => P.filter(p => p.category === k).length, esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const sec = (t, body) => `<section class="rsm-s"><h3>${t}</h3>${body}</section>`;
+    const list = a => `<ul class="rsm-l">${a.map(r => `<li><b>${esc(r[0])}</b>${r[2] ? `<span class="rsm-d">${esc(r[2])}</span>` : ''}${r[1] ? `<p>${esc(r[1])}</p>` : ''}</li>`).join('')}</ul>`;
+    const X = RESUME_EXTRA;
+    host.insertAdjacentHTML('beforeend', `<div class="rsm">
+      <header class="rsm-h"><h2>Resume</h2><div class="rsm-sub"><b>MingFly.</b><span>平面視覺設計 · 動態設計 · 互動網頁</span></div></header>
+      ${sec('Profile 簡介', '<p class="rsm-p">設計不只是美感的體現，更是為了解決問題，把想說的故事好好傳達出去。創作範圍涵蓋平面的活動主視覺、生動的動態影像，到具備互動與可玩性的網頁，並善用 AI 協作工具輔助創作，為每一個專案找出最適合的呈現方式。</p>')}
+      ${sec('Experience 工作經歷', `<ul class="rsm-l"><li><b>桔子公關顧問有限公司</b><span class="rsm-d">高雄 · 約三年</span>
+        <p>負責展示活動、公部門專案的平面視覺設計與啟動儀式動畫；運用 AI 協作開發互動網頁，完成「線上測驗」與「抽獎系統」等互動專案。從腦力激盪到作品實際上線，完整參與每個專案的呈現。</p></li></ul>`)}
+      ${sec('Works 作品概覽', `<div class="rsm-st"><div><b>${n('event')}</b><span>平面視覺設計</span></div><div><b>${n('animation')}</b><span>動態設計</span></div><div><b>${n('programming')}</b><span>程式設計</span></div></div>`)}
+      ${sec('Core Skills 專長', `<div class="rsm-sk">${SKILLS.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>`)}
+      ${X.tools.length ? sec('Tools 使用工具', `<p class="rsm-p">${X.tools.map(esc).join('、')}</p>`) : ''}
+      ${X.education.length ? sec('Education 學歷', list(X.education)) : ''}
+      ${X.certs.length ? sec('Certificates 證照', list(X.certs)) : ''}
+      ${X.awards.length ? sec('Awards 獲獎', list(X.awards)) : ''}
+      ${sec('Partners 合作單位', `<p class="rsm-p">${PARTNERS.map(esc).join('、')}</p>`)}
+    </div>`);
   }
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
@@ -1566,15 +1596,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     if (wins[id]) { const w = wins[id]; if (w.min) { w.min = false; dockMinRemove(id); genie(w.el, id, false); } front(w); return; }
     if (window.__rbReact) window.__rbReact(id);
     if (it) { it.classList.add('bounce'); setTimeout(() => it.classList.remove('bounce'), 1400); }
-    const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470], mine: [400, 560], bot: [440, 600] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? 520 : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? 420 : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
+    const NAS = { term: [680, 440], gal: [780, 520], mus: [704, 470], cam: [704, 470], mine: [400, 560], bot: [440, 600] }[a.na], W = NAS ? Math.min(NAS[0], innerWidth - 80) : a.settings ? Math.min(860, innerWidth - 80) : a.trash ? 600 : a.about ? 400 : a.resume ? Math.min(900, innerWidth - 160) : a.contact ? Math.min(980, innerWidth - 160) : Math.min(1080, innerWidth - 160), H = NAS ? Math.min(NAS[1], innerHeight - 140) : a.settings ? Math.min(560, innerHeight - 140) : a.trash ? 430 : a.about ? 420 : a.resume ? Math.min(760, innerHeight - 120) : a.aboutMe ? Math.min(760, innerHeight - 120) : Math.min(a.contact ? 620 : 680, innerHeight - 150);
     const el = document.createElement('div'); el.className = 'win';
-    el.style.left = ((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = ((a.about || a.resume || a.trash || a.settings || a.na) ? (innerHeight - H) / 2 - 40 : a.aboutMe ? 38 : 48 + cascade * 24) + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
+    el.style.left = ((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = ((a.about || a.trash || a.settings || a.na) ? (innerHeight - H) / 2 - 40 : (a.aboutMe || a.resume) ? 38 : 48 + cascade * 24) + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px';
     cascade = (cascade + 1) % 5;
     const n = a.cat ? listFor(a.cat).length : 0;
     el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${a.about ? '' : a.name}${a.cat ? `<small>${n} 個專案</small>` : ''}</div></div><div class="body"><canvas class="ascii"></canvas></div>`;
     document.body.appendChild(el);
     const body = el.querySelector('.body');
-    if (a.frame === 'exhibition/index.html') el.classList.add('is-exh'); if (a.light) el.classList.add('is-light'); if (a.dark) el.classList.add('is-dark'); if (a.about) el.classList.add('is-about'); if (a.about || a.resume || a.trash || a.settings || a.glass) el.classList.add('is-glass'); if (a.settings) el.classList.add('is-settings'); if (a.na) el.classList.add('is-na', 'is-na-' + a.na);
+    if (a.frame === 'exhibition/index.html') el.classList.add('is-exh'); if (a.light) el.classList.add('is-light'); if (a.dark) el.classList.add('is-dark'); if (a.about) el.classList.add('is-about'); if (a.about || a.trash || a.settings || a.glass) el.classList.add('is-glass'); if (a.settings) el.classList.add('is-settings'); if (a.na) el.classList.add('is-na', 'is-na-' + a.na);
     if (a.cat) buildIndex(a.cat, body, openProject); else if (a.about) buildAbout(body); else if (a.aboutMe) buildAboutMe(body); else if (a.contact) buildContact(body); else if (a.frame) buildFrame(a, body);
     else if (a.play) buildPlay(body, openTrial, openProject); else if (a.resume) buildResume(body); else if (a.trash) buildTrash(body); else if (a.settings && window.__buildSettings) window.__buildSettings(body); else if (a.na) buildNA(a.na, body, el);
     if (!a.light && !a.dark && !a.own) ascii(el.querySelector('.ascii')); else { const ac = el.querySelector('.ascii'); if (ac) ac.remove(); }
