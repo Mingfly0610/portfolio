@@ -1846,17 +1846,24 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       const mv = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (!moved && Math.hypot(dx, dy) < 4) return;
-        moved = true;
+        moved = true; lx = ev.clientX; ly = ev.clientY;
         const dyc = Math.max(dy, 32 - Math.min(...group.map(q => q.oy)));   // 整批不能拖進選單列
         group.forEach(q => { q.g.el.classList.add('is-drag'); q.g.el.style.left = (q.ox + dx) + 'px'; q.g.el.style.top = (q.oy + dyc) + 'px'; });
         trashGlow(!!trashHit(ev.clientX, ev.clientY, dragRects(group)));
       };
+      let lx = sx, ly = sy, ended = false;
       const up = ev => {
-        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); group.forEach(q => q.g.el.classList.remove('is-drag')); trashGlow(false);
-        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(ev.clientX, ev.clientY, dragRects(group)); if (tr) group.forEach(q => trashFile(q.g, tr)); }
+        if (ended) return; ended = true;
+        if (ev.type === 'pointerup' && ev.clientX != null) { lx = ev.clientX; ly = ev.clientY; }
+        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('lostpointercapture', up);
+        removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        group.forEach(q => q.g.el.classList.remove('is-drag')); trashGlow(false);
+        if (moved) { group.forEach(q => { q.g.pos = true; }); const tr = trashHit(lx, ly, dragRects(group)); if (tr) group.forEach(q => trashFile(q.g, tr)); }
         else if (selSet.size > 1) select(f);   // 沒拖動、只是點一下：和 macOS 一樣變成只選這一個
       };
-      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+      addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);   // 保險：放開時若事件沒送到檔案本身（例如落在 Dock 玻璃上）也要收尾
     });
     el.addEventListener('dblclick', () => openFile(f));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openFile(f); });
