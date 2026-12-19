@@ -1106,6 +1106,8 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
     });
     show(0); layout();
+    // 只有圖片展示的專案（embedOnly）：不要影片頁、也不要「立即試玩／返回影片」，一進來就直接看到輪播
+    if (p.embedOnly && ew) { if (v) { v.preload = 'none'; v.removeAttribute('autoplay'); } if (tryB) tryB.style.display = 'none'; setEmbed(true); }
     return el;
   }
   // 方向鍵：前景的作品視窗（手機是目前打開的作品頁）換張
