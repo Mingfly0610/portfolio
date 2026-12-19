@@ -657,7 +657,7 @@ window.MF_PROJECTS = [
   "year": "2026",
   "client": "個人專案",
   "role": "網站規劃、視覺設計、AI 協作開發",
-  "ar": 1.7778,
+  "ar": 1.5842,
   "thumb": "videos/prog-portfolio-thumb.mp4",
   "thumbType": "video",
   "videos": [
