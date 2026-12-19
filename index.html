@@ -4688,6 +4688,14 @@ html.mf-op .dock.lg { background: rgba(255,255,255,max(0, calc(.04 + (var(--mf-o
 html.mf-op[data-theme=dark] .dock.lg { background: rgba(255,255,255,max(0, calc((.04 + (var(--mf-op) - .3) * .708) / 2))); }
 html.mf-bl .dock.lg { -webkit-backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
 html.mf-bl.lg-refract .dock.lg { -webkit-backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: var(--lg-filter) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
+/* 全站一致：影片播放器、搜尋框、按鈕也跟著「透明度／模糊」；有文字的設下限，拉到最透也看得清楚（預設值55／30時與原本一樣） */
+html.mf-op .vp-bar { background: rgba(18,22,32,max(.18, calc(.18 + (var(--mf-op) - .3) * .48))); }
+html.mf-bl .vp-bar { -webkit-backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) / 3)) var(--gl-fx, saturate(1.35) brightness(1.12)); backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) / 3)) var(--gl-fx, saturate(1.35) brightness(1.12)); }
+html.mf-op #launchpad .lp-search.g2 { background-color: rgba(255,255,255,max(.08, calc(.2 + (var(--mf-op) - .55) * .45))); }
+html.mf-bl #launchpad .lp-search.g2 { -webkit-backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .133)) var(--gl-fx); backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .133)) var(--gl-fx); }
+html.mf-op .pl-go.g2 { background: radial-gradient(60px 40px at var(--g-x) var(--g-y), rgba(255,255,255,calc(.5 * var(--g-o))), rgba(255,255,255,0) 70%), rgba(255,255,255,max(.08, calc(.2 + (var(--mf-op) - .55) * .15))); }
+html.mf-op .pd-btn.ghost.g2, html.mf-op .pd-btn.ghost.g2:hover { background: radial-gradient(70px 40px at var(--g-x) var(--g-y), rgba(255,255,255,calc(.7 * var(--g-o))), rgba(255,255,255,0) 70%), rgba(255,255,255,max(.14, calc(.34 + (var(--mf-op) - .55) * .6))); }
+html.mf-bl .pl-go.g2, html.mf-bl .pd-btn.g2 { -webkit-backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: var(--g-rf, none) blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
 html[data-rf=off] { --lg-filter: blur(0px); }
 html[data-rf=off] .lg, html[data-rf=off] .g2 { --lg-filter: blur(0px) !important; --g-rf: blur(0px) !important; }
 /* Dock：大小、自動隱藏 */
@@ -4850,7 +4858,7 @@ input[type=range]{accent-color:var(--acc);width:190px}
     <section class="pane" id="p-glass">
       <h2>液態玻璃</h2>
       <div class="card">
-        <div class="row"><div>透明度<small>視窗、「所有 App」面板、Dock 與頂端選單列的玻璃濃度</small></div><div class="sl"><div class="lgs" id="op" data-min="40" data-max="95" data-val="72"></div><span class="val" id="opv"></span></div></div>
+        <div class="row"><div>透明度<small>全站玻璃（視窗、面板、Dock、選單列、播放器與按鈕）的濃度</small></div><div class="sl"><div class="lgs" id="op" data-min="40" data-max="95" data-val="72"></div><span class="val" id="opv"></span></div></div>
         <div class="row"><div>模糊程度<small>背景被糊開的程度</small></div><div class="sl"><div class="lgs" id="bl" data-min="0" data-max="60" data-val="30"></div><span class="val" id="blv"></span></div></div>
         <div class="row"><div>折射效果<small>邊緣的光學折射（僅 Chrome／Edge）</small></div><div class="sw on" data-sw data-k="rf"></div></div>
       </div>
