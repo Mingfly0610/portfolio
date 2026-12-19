@@ -36,7 +36,7 @@
         (function () {
             var on = true, dormant = false;
             // 每次載入（含重新整理）都播放開場
-            if (/[?&]open=/.test(location.search)) { on = false; dormant = true; }   // 網址指定直接打開某個 App：不播，但先在背景準備好
+            if (/[?&](open|project)=/.test(location.search)) { on = false; dormant = true; }   // 網址指定直接打開某個 App：不播，但先在背景準備好
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = dormant = false;
             var mode = (window.innerWidth >= 900 && window.innerWidth >= window.innerHeight) ? 'laptop' : 'phone';   // 電腦：筆電；手機、平板直式：iPhone
             try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) on = dormant = false; } catch (e) { on = dormant = false; }
@@ -1200,7 +1200,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       ${sec('Experience 工作經歷', `<ul class="rsm-l"><li><b>桔子公關顧問有限公司</b><span class="rsm-d">高雄 · 2024年6月 – 至今</span>
         <p>負責各類活動、公部門專案的平面視覺設計與啟動儀式動畫，並延伸至活動輸出與印刷發包、會場佈置、影片剪輯，以及活動籌備執行；運用 AI 協作開發互動網頁，完成「電子抽獎程式」、「求職島互動網頁」、「派對多人連線遊戲」、「線上測驗網站」等互動專案。從腦力激盪到作品實際上線，完整參與每個專案的呈現。</p></li></ul>`)}
       ${sec('Works 作品概覽', `<div class="rsm-st"><div><b>${n('event')}</b><span>平面視覺設計</span></div><div><b>${n('animation')}</b><span>動態設計</span></div><div><b>${n('programming')}</b><span>程式設計</span></div></div>`)}
-      ${sec('Projects 專案年表', `<div class="rsm-yr">${yrs.map(y => { const L = byY[y], c = k => L.filter(q => q.category === k).length; return `<details class="rsm-y"><summary><b>${y}</b><span>${['event', 'animation', 'programming'].filter(k => c(k)).map(k => `${CAT[k]} ${c(k)}`).join(' · ')}</span></summary><ul>${L.map(q => `<li><a href="#" data-pi="${P.indexOf(q)}">${esc(cleanTitle(q.title))}</a><span>${CAT[q.category]}</span></li>`).join('')}</ul></details>`; }).join('')}</div>`)}
+      ${sec('Projects 專案年表', `<div class="rsm-yr">${yrs.map(y => { const L = byY[y], c = k => L.filter(q => q.category === k).length; return `<details class="rsm-y"><summary><b>${y}</b><span>${['event', 'animation', 'programming'].filter(k => c(k)).map(k => `${CAT[k]} ${c(k)}`).join(' · ')}</span></summary><ul>${L.map(q => `<li><a href="?project=${encodeURIComponent(q.id)}" data-pi="${P.indexOf(q)}">${esc(cleanTitle(q.title))}</a><span>${CAT[q.category]}</span></li>`).join('')}</ul></details>`; }).join('')}</div>`)}
       ${sec('Core Skills 專長', `<div class="rsm-sk">${SKILLS.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>`)}
       ${X.tools.length ? sec('Tools 使用工具', `<p class="rsm-p">${X.tools.map(esc).join('、')}</p>`) : ''}
       ${X.education.length ? sec('Education 學歷', list(X.education)) : ''}
@@ -1216,7 +1216,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // 儲存為 PDF：把履歷複製成獨立的一頁交給瀏覽器列印（列印視窗選「儲存為 PDF」）
   function printResume(src) {
     const c = document.createElement('div'); c.id = 'rs-print'; c.innerHTML = src.innerHTML;
-    c.querySelectorAll('.rsm-dl').forEach(x => x.remove()); c.querySelectorAll('details').forEach(d => { d.open = true; }); c.querySelectorAll('a').forEach(x => x.removeAttribute('href'));
+    c.querySelectorAll('.rsm-dl').forEach(x => x.remove()); c.querySelectorAll('details').forEach(d => { d.open = true; }); c.querySelectorAll('a').forEach(x => { const h = x.getAttribute('href'); if (h && h.charAt(0) === '?') x.setAttribute('href', location.origin + location.pathname + h); else x.removeAttribute('href'); });
     document.body.appendChild(c); document.documentElement.classList.add('rs-printing');
     const done = () => { document.documentElement.classList.remove('rs-printing'); c.remove(); removeEventListener('afterprint', done); };
     addEventListener('afterprint', done); setTimeout(() => { try { print(); } catch (e) { done(); } }, 60);
@@ -3523,7 +3523,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   clock(); setInterval(clock, 10000);
 
   // 給 demo 截圖用：網址帶 ?open=code 會直接開啟該 App
-  const q = new URLSearchParams(location.search).get('open');
+  const q = new URLSearchParams(location.search).get('open'), qp = new URLSearchParams(location.search).get('project');
+  // 專案獨立網址：?project=專案代號 直接打開該專案（履歷 PDF 的年表連結用）
+  const dp = qp && P.find(z => z.id === qp);
+  if (dp) setTimeout(() => {
+    const list = P.filter(z => z.category === dp.category);
+    if (!isPhone()) openProject(dp, list);
+    else { const aid = Object.keys(APPS).find(k => APPS[k].cat === dp.category), t = ios.querySelector(`[data-app="${aid}"]`); openApp(aid, t.tagName === 'IMG' ? t : t.querySelector('img')); renderProject(dp, aid, false, null, list); }
+  }, 300);
   if (q && APPS[q]) setTimeout(() => {
     if (!isPhone()) openWin(q); else { const t = ios.querySelector(`[data-app="${q}"]`); openApp(q, t.tagName === 'IMG' ? t : t.querySelector('img')); }
   }, 300);
