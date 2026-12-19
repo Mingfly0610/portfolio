@@ -4682,6 +4682,8 @@ html.mf-bl .menubar { -webkit-backdrop-filter: blur(var(--mf-blur)) saturate(1.9
 html.mf-op .win.is-glass.g2, html.mf-op #launchpad .lp-panel { background: linear-gradient(165deg, rgba(248,250,254,var(--mf-op)), rgba(236,240,250,var(--mf-op))); }
 html.mf-op[data-theme=dark] .win.is-glass.g2, html.mf-op[data-theme=dark] #launchpad .lp-panel { background: linear-gradient(165deg, rgba(44,47,60,var(--mf-op)), rgba(30,32,44,var(--mf-op))); }
 /* Dock（.lg）也跟著設定的「玻璃濃度／模糊」：預設值（濃度55、模糊30）時與原本的 Dock 完全一樣 */
+html.mf-op .menubar { background: linear-gradient(180deg, rgba(255,255,255,calc(var(--mf-op) * .42 / .72)), rgba(245,247,251,calc(var(--mf-op) * .32 / .72))); }
+html.mf-op[data-theme=dark] .menubar { background: linear-gradient(180deg, rgba(34,36,46,calc(var(--mf-op) * .62 / .72)), rgba(22,24,32,calc(var(--mf-op) * .5 / .72))); }
 html.mf-op .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .2 / .55)); }
 html.mf-op[data-theme=dark] .dock.lg { background: rgba(255,255,255,calc(var(--mf-op) * .1 / .55)); }
 html.mf-bl .dock.lg { -webkit-backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); backdrop-filter: blur(calc(var(--mf-blur) * .1)) var(--gl-fx); }
@@ -4848,7 +4850,7 @@ input[type=range]{accent-color:var(--acc);width:190px}
     <section class="pane" id="p-glass">
       <h2>液態玻璃</h2>
       <div class="card">
-        <div class="row"><div>透明度<small>視窗與「所有 App」面板的玻璃濃度</small></div><div class="sl"><div class="lgs" id="op" data-min="40" data-max="95" data-val="72"></div><span class="val" id="opv"></span></div></div>
+        <div class="row"><div>透明度<small>視窗、「所有 App」面板、Dock 與頂端選單列的玻璃濃度</small></div><div class="sl"><div class="lgs" id="op" data-min="40" data-max="95" data-val="72"></div><span class="val" id="opv"></span></div></div>
         <div class="row"><div>模糊程度<small>背景被糊開的程度</small></div><div class="sl"><div class="lgs" id="bl" data-min="0" data-max="60" data-val="30"></div><span class="val" id="blv"></span></div></div>
         <div class="row"><div>折射效果<small>邊緣的光學折射（僅 Chrome／Edge）</small></div><div class="sw on" data-sw data-k="rf"></div></div>
       </div>
