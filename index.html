@@ -42,11 +42,13 @@
     <script>
         (function () {
             var on = true, dormant = false;
-            // 每次載入（含重新整理）都播放開場
+            // 電腦：每次載入（含重新整理）都播放開場；手機：同一次瀏覽只播一次（見下方）
             if (/[?&](open|project)=/.test(location.search)) { on = false; dormant = true; }   // 網址指定直接打開某個 App：不播，但先在背景準備好
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = dormant = false;
             var mode = (window.innerWidth >= 900 && window.innerWidth >= window.innerHeight) ? 'laptop' : 'phone';   // 電腦：筆電；手機、平板直式：iPhone
             try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) on = dormant = false; } catch (e) { on = dormant = false; }
+            // 手機、平板直式：同一個分頁看過（或略過）開場後，重新整理直接進主畫面；開場仍在背景準備好，往下拉可以回去
+            try { if (on && mode === 'phone' && matchMedia('(hover: none) and (pointer: coarse)').matches && sessionStorage.getItem('mfIntroSeen')) { on = false; dormant = true; } } catch (e) {}
             if (/[?&]intro=1\b/.test(location.search)) on = true;
             if (/[?&]embed=1\b/.test(location.search)) on = dormant = false;   // 作品集「立即試玩」裡面嵌入自己時：不播開場，直接顯示首頁                                // 測試用：網址加 ?intro=1 一定播放
             if (on) dormant = false;
