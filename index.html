@@ -26,12 +26,14 @@
         #mf-intro .mfi-hint { left: 0; right: 0; bottom: 36px; text-align: center; color: #9aa0ad; pointer-events: none; }
         #mf-intro .mfi-hint span { display: inline-block; animation: mfiBob 1.8s ease-in-out infinite; }
         @keyframes mfiBob { 50% { transform: translateY(5px); } }
-        /* 略過開場（電腦版）：液態玻璃按鈕 */
+        /* 略過開場：液態玻璃按鈕（電腦、手機各自的位置與大小） */
         #mf-intro .mfi-skip { top: 22px; right: 26px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 20px; border: 0; border-radius: 20px; color: #fff; cursor: pointer;
           font: 500 14px "Noto Sans TC", "PingFang TC", sans-serif; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
           box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 1px rgba(255,255,255,.45), 0 6px 20px rgba(0,0,0,.3); text-shadow: 0 1px 4px rgba(0,0,0,.6); transition: opacity .3s, background .2s; }
         #mf-intro .mfi-skip:hover { background: rgba(255,255,255,.2); }
         #mf-intro .mfi-skip:focus-visible { outline: 2px solid #3B82F6; outline-offset: 3px; }
+        html.mf-phone #mf-intro .mfi-skip { top: max(22px, calc(env(safe-area-inset-top) + 10px)); right: 28px; height: 44px; border-radius: 22px; -webkit-tap-highlight-color: transparent; }
+        @media (hover: none) { #mf-intro .mfi-skip:hover { background: rgba(255,255,255,.1); } #mf-intro .mfi-skip:active { background: rgba(255,255,255,.24); } }
         #mf-intro .mfi-skip.is-off { opacity: 0 !important; pointer-events: none; }
         #mf-intro .mfi-bar { left: 0; top: 0; height: 2px; background: #3B82F6; width: 0; }
         html.on-hero { overscroll-behavior-y: none; }   /* 首頁往下拉時不觸發瀏覽器的下拉重新整理（往下拉要回到手機開場） */
@@ -4257,7 +4259,10 @@ function pose(p){
   return {boot,home,zoom};
 }
 
-const hint=box.querySelector('.mfi-hint'), hintText=hint.querySelector('span'), bar=box.querySelector('.mfi-bar'), skip=document.createElement('button')   /* 略過按鈕已移除 */;
+const hint=box.querySelector('.mfi-hint'), hintText=hint.querySelector('span'), bar=box.querySelector('.mfi-bar'), skip=document.createElement('button');
+skip.type='button'; skip.className='mfi-ui mfi-skip'; skip.setAttribute('aria-label','略過開場動畫');
+skip.innerHTML='略過<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg>';
+box.appendChild(skip); let skipT=0;
 hintText.textContent='[ 向下滑動 ]';
 const img=document.createElement('img'); img.id='mf-intro-vid'; img.alt=''; img.style.objectPosition='top'; box.insertBefore(img, r.domElement.nextSibling);
 let cur=0, target=0, raf=0, lastT=0, finished=false, fast=false, doneAt=0;
@@ -4265,6 +4270,7 @@ function draw(p){
   pose(p);
   hint.style.opacity=p<0.03?1:0;
   img.style.opacity=0;   // 不再用截圖蓋在最上層（避免和真正的首頁錯位）
+  skip.classList.toggle('is-off',fast||p>0.74);   // 推進螢幕時淡出，不蓋到主畫面
   bar.style.width=(p*100)+'%';
   if(p>=0.999 && !finished && !draw.pend){ draw.pend=true; setTimeout(()=>{ draw.pend=false; if(cur>=0.999) end(); },250); }
 }
@@ -4292,9 +4298,9 @@ function onResize(){ fitHole(); r.setSize(innerWidth,innerHeight); cam.aspect=in
 addEventListener('resize',onResize);
 const clock=setInterval(()=>{ if(!finished && box.style.display!=='none') draw(cur); },20000);   // 狀態列時間每 20 秒更新
 function cleanup(){ cancelAnimationFrame(raf); raf=0; lastT=0; removeEventListener('resize',onResize); }
-function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); }
+function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); }
   if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
-skip.addEventListener('click',()=>{ fast=true; go(1); setTimeout(end,1600); });
+skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); go(1); clearTimeout(skipT); skipT=setTimeout(end,1600); });
 // 首頁最上方往下拉：回到手機畫面（從螢幕填滿的位置往回倒）
 const onHome=()=>!!(window.__osIdle&&window.__osIdle());   // 桌面／主畫面上沒有打開任何視窗或 App 時，往上滾（往下拉）可以回到開場
 function reenter(){
