@@ -26,8 +26,13 @@
         #mf-intro .mfi-hint { left: 0; right: 0; bottom: 36px; text-align: center; color: #9aa0ad; pointer-events: none; }
         #mf-intro .mfi-hint span { display: inline-block; animation: mfiBob 1.8s ease-in-out infinite; }
         @keyframes mfiBob { 50% { transform: translateY(5px); } }
-        #mf-intro .mfi-skip { top: 20px; right: 22px; background: none; border: 0; color: #9aa0ad; cursor: pointer; padding: 10px 6px; }
-        #mf-intro .mfi-skip:hover, #mf-intro .mfi-skip:focus-visible { color: #fff; outline: none; }
+        /* 略過開場（電腦版）：液態玻璃按鈕 */
+        #mf-intro .mfi-skip { top: 22px; right: 26px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 20px; border: 0; border-radius: 20px; color: #fff; cursor: pointer;
+          font: 500 14px "Noto Sans TC", "PingFang TC", sans-serif; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
+          box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 1px rgba(255,255,255,.45), 0 6px 20px rgba(0,0,0,.3); text-shadow: 0 1px 4px rgba(0,0,0,.6); transition: opacity .3s, background .2s; }
+        #mf-intro .mfi-skip:hover { background: rgba(255,255,255,.2); }
+        #mf-intro .mfi-skip:focus-visible { outline: 2px solid #3B82F6; outline-offset: 3px; }
+        #mf-intro .mfi-skip.is-off { opacity: 0 !important; pointer-events: none; }
         #mf-intro .mfi-bar { left: 0; top: 0; height: 2px; background: #3B82F6; width: 0; }
         html.on-hero { overscroll-behavior-y: none; }   /* 首頁往下拉時不觸發瀏覽器的下拉重新整理（往下拉要回到手機開場） */
         #mf-intro .mfi-loading { inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa0ad; background: #020203; }
@@ -63,6 +68,7 @@
                 window.addEventListener(n, function (e) {
                     var L = window.__mfLive; if (busy || !L || !L.active()) return;
                     var box = document.getElementById('mf-intro'); if (!box || !box.contains(e.target)) return;
+                    if (e.target.closest && e.target.closest('.mfi-skip')) return;   // 略過按鈕自己處理
                     e.stopImmediatePropagation();
                     if (!L.hit(e.clientX, e.clientY)) { if (n === 'pointerdown') L.down(e); else if (n === 'pointermove') L.move(e); return; }
                     if (n === 'mousedown' || n === 'contextmenu') e.preventDefault();
@@ -3904,7 +3910,10 @@ function pose(v,zoom,focus=0){
   comp.render();
 }
 
-const hintText=box.querySelector('.mfi-hint span'), hint=box.querySelector('.mfi-hint'), bar=box.querySelector('.mfi-bar'), skip=document.createElement('button')   /* 略過按鈕已移除 */;
+const hintText=box.querySelector('.mfi-hint span'), hint=box.querySelector('.mfi-hint'), bar=box.querySelector('.mfi-bar'), skip=document.createElement('button');
+skip.type='button'; skip.className='mfi-ui mfi-skip'; skip.setAttribute('aria-label','略過開場動畫');
+skip.innerHTML='略過<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg>';
+box.appendChild(skip); let skipT=0;
 let cur=0, target=0, raf=0, finished=false, fast=false;
 function draw(p){
   const P1=0.5, P2=0.68;   // 0–0.5 開蓋；0.5–0.68 停在全開（可以玩鍵盤）；0.68–1 推進螢幕
@@ -3915,6 +3924,7 @@ function draw(p){
   if(!kbOn&&p>0.5&&typed){ typed=''; paintScreen(); }
 
   bar.style.width=(p*100)+'%';
+  skip.classList.toggle('is-off',fast||p>0.74);   // 推進螢幕時淡出，不蓋到首頁右上角
   if(p>=0.999 && !finished && !draw.pend){ draw.pend=true; setTimeout(()=>{ draw.pend=false; if(cur>=0.999) end(); },250); }
 }
 let lastT=0;
@@ -3932,8 +3942,8 @@ box.addEventListener('touchmove',onTouchMove,{passive:false});
 function onResize(){ fitHole(); r.setSize(innerWidth,innerHeight); comp.setSize(innerWidth,innerHeight); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); draw(cur); }
 r.domElement.addEventListener('pointerenter',()=>{ if(r.domElement.width!==Math.round(innerWidth*r.getPixelRatio())) onResize(); });
 addEventListener('resize',onResize);
-function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); } if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
-skip.addEventListener('click',()=>{ fast=true; go(1); setTimeout(end,1600); });   // 略過：快速推進，最多 1.6 秒後直接揭開首頁
+function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); } if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
+skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); go(1); clearTimeout(skipT); skipT=setTimeout(end,1600); });   // 略過：快速推進，最多 1.6 秒後直接揭開首頁
 
 // ---- 鍵盤互動：點擊／觸控／實體鍵盤 ----
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let state={v:0,zoom:0}, animRaf=0, actx=null;
@@ -3998,6 +4008,7 @@ r.domElement.addEventListener('pointerdown',onPointerDown);
 r.domElement.addEventListener('pointermove',onPointerMove);
 // 開場期間攔下鍵盤：網站本身的快捷鍵（例如 F 全螢幕）不會被觸發
 function onKey(e){ if(finished) return; e.stopImmediatePropagation();
+  if(document.activeElement===skip&&/^(Enter|NumpadEnter|Space)$/.test(e.code)) return;   // 用鍵盤按「略過」
   if(!canType()||((e.metaKey||e.ctrlKey||e.altKey)&&!/^(Meta|Control|Alt)/.test(e.code))) return;
   const k=keyByCode[e.code]; if(k){ e.preventDefault(); press(k); } }
 addEventListener('keydown',onKey,true);
