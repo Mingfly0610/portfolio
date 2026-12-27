@@ -3285,7 +3285,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     if (k === 'bot') naBot(host); else if (k === 'gal') naGallery(host); else if (k === 'mus') naMusic(host); else if (k === 'cam') naCamera(host, document.createElement('div')); else if (k === 'pho') naPhotos(host);
   }
   window.__phoneHome = () => closeApp();   // 小銘說完再見後回主畫面
-  window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1) };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
+  window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1), depth: () => depth };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
   window.__phoneTrial = p => renderTrial(p, curApp);
@@ -3364,6 +3364,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   }
   function openApp(id, img) {
     rootHist(); depth = 0; backs = []; lensAt.length = 1; deeper(null);
+    window.__mfStale = false;   // 這一刻系統會截下最新的桌面，左滑返回不必接手
     fromEl = img; render(id);
     sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.style.borderRadius = ''; sheet.offsetWidth;
     sheet.style.transition = ''; sheet.classList.add('is-open'); sheet.style.transform = 'none'; ios.classList.add('app-open');
@@ -4324,9 +4325,32 @@ draw(0);
   addEventListener('touchstart',e=>{
     if(!Q.matches||!e.touches.length) return; const x=e.touches[0].clientX, W=innerWidth;
     if(x>26&&x<W-26) return;
-    const ios=document.getElementById('ios'); if(ios&&ios.classList.contains('app-open')) return;   // 打開 App 時照舊（左邊緣滑回上一層）
+    const ios=document.getElementById('ios');
+    if(ios&&ios.classList.contains('app-open')){   // 打開 App 時照舊（左邊緣滑回上一層）
+      // 例外：換過桌布或外觀後，系統左滑用的是舊桌面截圖，改由網站自己接手，露出新的桌面
+      if(!window.__mfStale||x>26||e.touches.length>1||!e.cancelable||e.target.closest('button')) return;
+      e.preventDefault(); const t=e.touches[0];
+      back={x0:t.clientX,x:t.clientX,t:performance.now(),v:0,sh:document.getElementById('sheet'),follow:window.__phoneLayer.depth()===1};   // 只有下一層是主畫面時才跟手
+      if(back.follow) back.sh.style.transition='none';
+      return;
+    }
     if(e.cancelable) e.preventDefault();
   },{passive:false,capture:true});
+  let back=null;
+  addEventListener('touchmove',e=>{
+    if(!back) return; if(e.cancelable) e.preventDefault();
+    const x=e.touches[0].clientX, now=performance.now(); back.v=(x-back.x)/Math.max(1,now-back.t); back.x=x; back.t=now;
+    if(back.follow) back.sh.style.transform='translateX('+Math.max(0,x-back.x0)+'px)';
+  },{passive:false,capture:true});
+  function end(cancel){
+    if(!back) return; const d=back; back=null;
+    const go=!cancel&&(d.x-d.x0>innerWidth*.3||(d.v>.4&&d.x-d.x0>30));
+    if(!d.follow){ if(go) window.__phoneLayer.pop(); return; }
+    d.sh.style.transition='transform .25s ease-out'; d.sh.style.transform=go?'translateX(100%)':'none';
+    if(go) setTimeout(()=>{ window.__phoneLayer.pop(); },250);
+  }
+  addEventListener('touchend',()=>end(false),{capture:true});
+  addEventListener('touchcancel',()=>end(true),{capture:true});
 })();
 </script>
 <script>
@@ -5667,8 +5691,8 @@ function makeSeg(seg,onChange){
     const seg = P.querySelector('#pm'), modes = ['light', 'dark', 'auto'];
     $$('button', seg).forEach((b, i) => b.classList.toggle('on', modes[i] === get('mode')));
     paint();
-    makeSeg(seg, i => { S.mode = modes[i]; save(); paint(); applyWall(); });
-    $$('#pt .ps-t', P).forEach(t => t.onclick = () => { S.w = t.dataset.w; save(); paint(); applyWall(); });
+    makeSeg(seg, i => { S.mode = modes[i]; save(); window.__mfStale = true; paint(); applyWall(); });
+    $$('#pt .ps-t', P).forEach(t => t.onclick = () => { S.w = t.dataset.w; save(); window.__mfStale = true; paint(); applyWall(); });
     const rb = P.querySelector('#pr-all'); glassify(rb); let rt = 0;   // 要點兩下才執行（第一下按鈕會變紅字「確定？」）
     rb.onclick = () => {
       if (!rt) { rb.textContent = '確定？'; rb.classList.add('warn'); rt = setTimeout(() => { rt = 0; rb.textContent = '重設'; rb.classList.remove('warn'); }, 3000); return; }
