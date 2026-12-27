@@ -2349,10 +2349,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       function drawSp() { sx.clearRect(0, 0, 520, 72); const cw = 520 / N, rows = 4, ch = 72 / rows; for (let i = 0; i < N; i++) { const h = Math.round(lv[i] * rows); for (let r = 0; r < Math.max(1, h); r++) { const y = 72 - (r + 1) * ch, top = r === h - 1; sx.fillStyle = top ? '#fff' : `rgba(255,255,255,${.4 + r / rows * .35})`; sx.fillText(STACK[Math.min(STACK.length - 1, Math.floor(r * STACK.length / rows) + (top ? 2 : 0))], i * cw + cw / 2 - 4, y + 3); } } }
       const dur = () => isFinite(au.duration) ? au.duration : T[ti].dur;
       function upd() { const d = dur(), r = Math.min(100, (au.currentTime || 0) / d * 100); $('.pb').style.width = r + '%'; $('.pth').style.left = 'calc(' + r + '% - 7px)'; $('.t1').textContent = fmt(au.currentTime || 0); $('.t2').textContent = fmt(d); }
-      function load(k, play) {
+      function load(k, play, picked) {
         ti = (k + T.length) % T.length; const t = T[ti]; COL = t.col; au.src = 'audio/' + t.file + '.m4a'; $('.nm-mt').textContent = t.name; stick(t); $('.nm-sub').textContent = '出自' + t.kind + '作品 · MingFly.';
         const paint = () => { COL = t.col; root.style.setProperty('--c1', mix(COL, .95, 18)); root.style.setProperty('--c2', mix(COL, .6)); root.style.setProperty('--c3', mix(COL, .36)); }; paint(); if (!t.ready) ensure(t).then(() => { if (T[ti] === t) paint(); });
-        $('.nm-ls').innerHTML = T.map((x, j) => `<div class="${j === ti ? 'on' : ''}" data-j="${j}"><span>${j + 1}　${x.name}</span><span>${fmt(x.dur)}</span></div>`).join(''); upd(); const ao = $('.nm-ls .on'); if (ao) ao.scrollIntoView({ block: 'nearest' }); if (play) set(true);
+        // 清單只建一次，換歌只移動選取框：重建清單會讓捲動位置歸零、畫面跳掉
+        const ls = $('.nm-ls'); if (ls.children.length !== T.length) ls.innerHTML = T.map((x, j) => `<div data-j="${j}"><span>${j + 1}　${x.name}</span><span>${fmt(x.dur)}</span></div>`).join('');
+        [...ls.children].forEach((d, j) => d.classList.toggle('on', j === ti)); upd();
+        // 按上一首／下一首或自動播下一首時，才捲清單讓目前歌曲看得到（只捲清單本身）；自己點選的不捲
+        if (!picked) { const a = ls.children[ti].getBoundingClientRect(), b = ls.getBoundingClientRect(); if (a.top < b.top) ls.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) ls.scrollTop += a.bottom - b.bottom; }
+        if (play) set(true);
       }
       function stick(t) {   // 貼紙外圈文字：作品名 · 年份 · MingFly.；字級依字數調整，剛好繞滿一圈
         const txt = t.ring + ' · MingFly. · ', w = [...txt].reduce((a, c) => a + (/[ -~]/.test(c) ? .62 : 1.05), 0), fs = Math.max(5.6, Math.min(9.6, 214 / (w + 2)));
@@ -2361,7 +2366,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       function set(v) { on = v; $('.nm-rec').classList.toggle('playing', v); btn('pp').innerHTML = v ? IC.pause : IC.play; if (v) { setupAudio(); au.play().catch(() => {}); } else au.pause(); }
       btn('pp').onclick = () => set(!on); btn('nx').onclick = () => load(ti + 1, on); btn('pv').onclick = () => { if ((au.currentTime || 0) > 3) au.currentTime = 0; else load(ti - 1, on); };
       au.addEventListener('ended', () => load(ti + 1, true)); au.addEventListener('loadedmetadata', upd);
-      $('.nm-ls').onclick = e => { const d = e.target.closest('[data-j]'); if (d) load(+d.dataset.j, true); };
+      $('.nm-ls').onclick = e => { const d = e.target.closest('[data-j]'); if (d) load(+d.dataset.j, true, true); };
       const drag = (sl, fn) => { const f = e => { const r = sl.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); }; sl.addEventListener('pointerdown', e => { sl.setPointerCapture(e.pointerId); sl.classList.add('drag'); f(e); const mv = ev => f(ev), up = () => { sl.classList.remove('drag'); sl.removeEventListener('pointermove', mv); sl.removeEventListener('pointerup', up); }; sl.addEventListener('pointermove', mv); sl.addEventListener('pointerup', up); }); };
       drag($('.pg'), f => { if (isFinite(au.duration)) au.currentTime = f * au.duration; upd(); });
       drag($('.vl'), f => { au.volume = f; $('.vf').style.width = f * 100 + '%'; $('.vth').style.left = 'calc(' + f * 100 + '% - 7px)'; muted = f === 0; au.muted = muted; btn('vb').innerHTML = muted ? IC.mute : IC.vol; });
