@@ -138,6 +138,7 @@
       'prog-job-island': { mode: '各自操作的單機式體驗：每個人用自己的手機或電腦探索，不會被其他使用者影響', solo: true,
         scale: '每個人各看各的，其他人同時使用不會干擾你的體驗；資料中沒有另外記載同時使用人數的實測。' },
       'prog-tsrc-racing': { mode: '大螢幕 × 手機的即時競賽：來賓掃 QR Code 加入，多隊同場競速', sync: true },
+      'prog-bullshitter': { mode: '多人同步的手機派對遊戲：3 至 20 人各用自己的手機加入，主持人也能一起玩', sync: true },
       'prog-interactive-wall': { mode: '參與者用手機畫圖，作品即時出現在活動現場的大螢幕', sync: true }
     };
     const MULTI = P.map((p, i) => p.embed && /大螢幕/.test(idx[i].W + idx[i].S) && /手機/.test(idx[i].W) ? i : -1).filter(i => i >= 0);

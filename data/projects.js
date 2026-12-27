@@ -662,6 +662,27 @@ window.MF_PROJECTS = [
   "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n                                <p class=\"mb-6\">把活動現場常見的「OX 是非題問答」搬進一座 3D 競技場。主持人用大螢幕出題，來賓用手機掃 QR Code 加入、選擇角色，不用下載 App；每一題都要操作自己的角色跑到 O 區或 X 區作答，答錯就淘汰，撐到最後的人獲勝，讓全場從「舉手作答」變成一起動起來的生存競賽。</p>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n                                <ul class=\"space-y-2 list-disc list-outside ml-5 mb-6\">\n                                    <li>低多邊形 3D 競技場：中央線分出 O 區與 X 區，周邊有護欄、塔柱與 O／X 標誌牌，大螢幕上一眼就看得懂誰站在哪一邊。</li>\n                                    <li>固定識別色：O 綠、X 紅，搭配深藍、黃、紫，介面採純色與膠囊按鈕，不用漸層，維持清楚的競技遊戲感。</li>\n                                    <li>手機端以虛擬搖桿操作角色，六種角色可選，搖桿與按鈕都避開被遮擋，兼顧 iOS Safari 與各種螢幕尺寸。</li>\n                                    <li>完整活動流程：遊戲設定 → 建立房間 → 掃碼加入 → 大廳準備 → 出題倒數 → O／X 判定與淘汰 → 回合結算 → 排行榜與歷史成績。</li>\n                                </ul>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">技術與軟體</h4>\n                                <ul class=\"space-y-2 list-disc list-outside ml-5\">\n                                    <li><strong>視覺與 UI/UX：</strong>主持端與玩家端兩套介面、遊戲設定中心、大廳、題目與倒數、結算與排行榜畫面，並針對桌機、平板、手機直橫式與現場大螢幕調整版面。</li>\n                                    <li><strong>程式開發：</strong>運用 AI 協作開發互動網頁。3D 場景與角色即時移動、O／X 區域判定、淘汰與計分排名；支援 TXT 題庫匯入、房間代碼與 QR Code、歷史成績保存與 JSON 匯出還原，並透過 Firebase 部署與即時同步。</li>\n                                </ul>\n                                <h4 class=\"text-xl font-bold text-brand-black mt-6 mb-2\">操作提示</h4>\n                                <p>按「立即試玩」後，左邊是主持人的大螢幕、右邊是玩家手機，可以實際體驗建立房間、加入遊戲與 O／X 作答流程。</p>"
  },
  {
+  "id": "prog-bullshitter",
+  "category": "programming",
+  "title": "誰是瞎掰王 Who is Bullshitter",
+  "year": "2027",
+  "client": "—",
+  "role": "遊戲企劃、視覺與介面設計、AI 協作開發",
+  "ar": 1.7778,
+  "thumb": "images/prog-bullshitter-thumb.jpg",
+  "thumbType": "img",
+  "videos": [],
+  "images": [
+   "images/prog-bullshitter-01-home-lobby.webp",
+   "images/prog-bullshitter-02-round.webp",
+   "images/prog-bullshitter-03-result.webp",
+   "images/prog-bullshitter-04-manual.webp"
+  ],
+  "embed": null,
+  "link": "https://design-your-life-studio.github.io/who-is-bullshitter/",
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">自主創作。靈感來自卡牌桌遊「瞎掰王」，這是我很喜歡和朋友聚會時玩的一款遊戲，於是以它為基礎，發想出一個用手機就能遊玩的版本：一個人說真話，其他人認真瞎掰，由 Thinker 找出誰才是說真話的人。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<ul class=\"space-y-2 list-disc list-outside ml-5 mb-6\"><li><strong>計分交給程式：</strong>卡牌版要自己記分、排名次；手機版每一題自動計分並公布排名，遊戲進行起來更簡單。</li><li><strong>主持人也能下場玩：</strong>原本的主持人只能以第三人稱的上帝視角主持、無法參與；線上版的主持人只要按下一步，遊戲就會順利進行，自己也是玩家。不想下場時，也可以切換成只當主持人。</li><li><strong>不用準備道具：</strong>掃 QR Code 或輸入房號就能加入，角色牌和題目卡都在自己的手機上翻看。</li></ul>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">技術與軟體</h4>\n<ul class=\"space-y-2 list-disc list-outside ml-5\"><li><strong>視覺與 UI/UX：</strong>舞台風格主視覺、三種身分與 20 個玩家角色、角色卡與題目卡、主持控制列、玩法說明與 A4 遊戲說明書。</li><li><strong>程式開發：</strong>運用 AI 協作開發互動網頁，以 HTML、CSS、JavaScript 與 Firebase 即時資料庫完成。支援 3 至 20 人多人同步、隨機分配身分、指認與「公三小」指控牌、自動計分排名，以及斷線接回。</li></ul>"
+ },
+ {
   "id": "prog-portfolio",
   "category": "programming",
   "title": "個人作品集網站",
