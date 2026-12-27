@@ -1155,7 +1155,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     if (pv && pv._page) { e.preventDefault(); pv._page(e.key === 'ArrowLeft' ? -1 : 1); }
   });
   // ---------- 立即試玩：所有可以直接操作的作品 ----------
-  const PLAYABLE = () => P.filter(p => p.embed);
+  const PLAYABLE = () => P.filter(p => p.embed && !p.noPlayList);   // noPlayList：作品頁仍可試玩，但不列在「立即試玩」
   function buildPlay(host, onPlay, onInfo) {
     const el = document.createElement('div'); el.className = 'pl';
     el.innerHTML = `<p class="pl-lead">運用 AI 協作開發的互動作品，點一下就能直接試玩。</p><div class="pl-grid">` + PLAYABLE().map((p, k) => {
