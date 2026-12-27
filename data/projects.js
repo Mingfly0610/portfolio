@@ -678,7 +678,9 @@ window.MF_PROJECTS = [
    "images/prog-bullshitter-03-result.webp",
    "images/prog-bullshitter-04-manual.webp"
   ],
-  "embed": null,
+  "embed": "https://design-your-life-studio.github.io/who-is-bullshitter/",
+  "embedPhone": true,
+  "sb": "#4a1fb8",
   "link": "https://design-your-life-studio.github.io/who-is-bullshitter/",
   "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">自主創作。靈感來自卡牌桌遊「瞎掰王」，這是我很喜歡和朋友聚會時玩的一款遊戲，於是以它為基礎，發想出一個用手機就能遊玩的版本：一個人說真話，其他人認真瞎掰，由 Thinker 找出誰才是說真話的人。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<ul class=\"space-y-2 list-disc list-outside ml-5 mb-6\"><li><strong>計分交給程式：</strong>卡牌版要自己記分、排名次；手機版每一題自動計分並公布排名，遊戲進行起來更簡單。</li><li><strong>主持人也能下場玩：</strong>原本的主持人只能以第三人稱的上帝視角主持、無法參與；線上版的主持人只要按下一步，遊戲就會順利進行，自己也是玩家。不想下場時，也可以切換成只當主持人。</li><li><strong>不用準備道具：</strong>掃 QR Code 或輸入房號就能加入，角色牌和題目卡都在自己的手機上翻看。</li></ul>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">技術與軟體</h4>\n<ul class=\"space-y-2 list-disc list-outside ml-5\"><li><strong>視覺與 UI/UX：</strong>舞台風格主視覺、三種身分與 20 個玩家角色、角色卡與題目卡、主持控制列、玩法說明與 A4 遊戲說明書。</li><li><strong>程式開發：</strong>運用 AI 協作開發互動網頁，以 HTML、CSS、JavaScript 與 Firebase 即時資料庫完成。支援 3 至 20 人多人同步、隨機分配身分、指認與「公三小」指控牌、自動計分排名，以及斷線接回。</li></ul>"
  },
