@@ -5403,7 +5403,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 音樂：直式排版（唱片在上、歌單在中、播放列在下） */
-  .pna-mus .nm-body { flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 18px 20px calc(120px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .pna-mus .nm-body { flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 18px 20px calc(104px + max(14px, env(safe-area-inset-bottom) - 4px)); overflow: hidden; }
   .pna-mus .nm-rec { width: min(62cqw, 36cqh); min-width: 0; }
   .pna-mus .nm-r { flex: 1 1 0; width: 100%; max-width: none; align-items: stretch; min-height: 0; }
   .pna-mus .nm-r h3 { font-size: 18px; text-align: center; }
@@ -5411,8 +5411,9 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-mus .nm-sp { max-height: 8cqh; }
   .pna-mus .nm-ls { font-size: 14px; gap: 2px; }
   .pna-mus .nm-ls div { padding: 9px 14px; }
-  .pna-mus .nm-bar { bottom: calc(34px + env(safe-area-inset-bottom)); width: calc(100% - 28px); height: auto; padding: 8px 14px 6px; flex-wrap: wrap; row-gap: 0; }
+  .pna-mus .nm-bar { bottom: max(14px, env(safe-area-inset-bottom) - 4px); width: calc(100% - 28px); height: auto; padding: 8px 14px 6px; flex-wrap: wrap; row-gap: 0; }
   .pna-mus .nm-bar { justify-content: center; }
+  .ios.app-open:has(.pna-mus) .home-hit { height: 20px; }   /* 播放欄貼近底部：回主畫面的感應區縮小，才不會蓋到播放鍵 */
   .pna-mus .nm-t.t1 { order: 1; } .pna-mus .nm-sl.pg { order: 2; flex: 1 1 0; } .pna-mus .nm-t.t2 { order: 3; }
   .pna-mus .nm-b { order: 5; width: 44px; height: 44px; margin: 0 14px; } .pna-mus .nm-sl.vol { display: none; }   /* 音量交給手機本身的音量鍵 */
   /* 相機：直式、全螢幕 */
