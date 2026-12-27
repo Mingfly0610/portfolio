@@ -47,11 +47,12 @@
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = dormant = false;
             var mode = (window.innerWidth >= 900 && window.innerWidth >= window.innerHeight) ? 'laptop' : 'phone';   // 電腦：筆電；手機、平板直式：iPhone
             try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) on = dormant = false; } catch (e) { on = dormant = false; }
-            // 手機、平板直式：同一個分頁看過（或略過）開場後，重新整理直接進主畫面；開場仍在背景準備好，往下拉可以回去
+            // 手機、平板直式：同一個分頁看過（或略過）開場後，重新整理直接進主畫面
             try { if (on && mode === 'phone' && matchMedia('(hover: none) and (pointer: coarse)').matches && sessionStorage.getItem('mfIntroSeen')) { on = false; dormant = true; } } catch (e) {}
             if (/[?&]intro=1\b/.test(location.search)) on = true;
             if (/[?&]embed=1\b/.test(location.search)) on = dormant = false;   // 作品集「立即試玩」裡面嵌入自己時：不播開場，直接顯示首頁                                // 測試用：網址加 ?intro=1 一定播放
             if (on) dormant = false;
+            if (mode === 'phone' && !on) return;   // 手機不能回到開場：不播時就不必在背景載入
             if (!on && !dormant) return;
             window.__mfIntro = { ready: false, mode: mode, dormant: dormant };
             if (mode === 'laptop') { window.__liveIntro = true; document.documentElement.classList.add('mf-laptop'); }
@@ -4303,21 +4304,7 @@ function cleanup(){ cancelAnimationFrame(raf); raf=0; lastT=0; removeEventListen
 function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); }
   if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
 skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); go(1); clearTimeout(skipT); skipT=setTimeout(end,1600); });
-// 首頁最上方往下拉：回到手機畫面（從螢幕填滿的位置往回倒）
-const onHome=()=>!!(window.__osIdle&&window.__osIdle());   // 桌面／主畫面上沒有打開任何視窗或 App 時，往上滾（往下拉）可以回到開場
-function reenter(){
-  clearTimeout(I.hideT); box.style.display=''; void box.offsetWidth;
-  B.classList.add('mf-live'); finished=false; fast=false; cur=target=1; onResize();   // 隱藏期間視窗大小可能變了（例如進入全螢幕）：先照現在的大小重設畫面與鏡頭
-  draw(1);
-  box.style.transition='none'; box.classList.remove('is-out','is-blink'); void box.offsetWidth; requestAnimationFrame(()=>box.style.transition='');   // 回來時直接出現，不和首頁交疊淡入
-  document.documentElement.classList.add('intro-on');
-  skip.style.opacity=1; addEventListener('resize',onResize);
-}
-const canBack=()=>finished && performance.now()-doneAt>700 && box.style.display==='none' && onHome();
-let hy=null;
-addEventListener('touchstart',e=>{ hy=canBack()?e.touches[0].clientY:null; },{passive:true});
-addEventListener('touchmove',e=>{ if(hy==null) return; const y=e.touches[0].clientY; if(y-hy>40 && canBack()){ hy=null; reenter(); go(-40*1.4/SPAN()); ty=y; } },{passive:true});
-addEventListener('wheel',e=>{ if(e.deltaY>=0 || !canBack()) return; reenter(); const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1; go(e.deltaY*k/SPAN()); },{passive:true});
+// 手機版看完或略過開場後就停在主畫面，不提供往下拉回到開場（電腦版保留往上滾回筆電）
 I.dispose=()=>{ try{ clearInterval(clock); r.dispose(); }catch(e){} };
 (()=>{
   if(I.done) return;
