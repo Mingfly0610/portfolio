@@ -2,6 +2,45 @@
 // 路徑都以網站根目錄為準（images/、videos/、embeds/），os/ 內使用時前面加 ../
 window.MF_PROJECTS = [
  {
+  "id": "2026-event-who-is-bullshitter",
+  "category": "event",
+  "title": "2026年 誰是瞎掰王 主視覺海報",
+  "year": "2026",
+  "client": "個人專案",
+  "role": "主視覺設計、海報系列設計",
+  "ar": 0.707,
+  "thumb": "images/2026-event-who-is-bullshitter-thumb.jpg",
+  "thumbType": "img",
+  "videos": [],
+  "images": [
+   "images/2026-event-who-is-bullshitter-01-truthteller.webp",
+   "images/2026-event-who-is-bullshitter-02-thinker.webp",
+   "images/2026-event-who-is-bullshitter-03-bullshitter.webp"
+  ],
+  "embed": null,
+  "link": null,
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">為自主創作的手機派對遊戲「誰是瞎掰王」製作的系列主視覺海報。遊戲裡有三種身分：知道答案的 Truthteller、負責指認的 Thinker，以及認真瞎掰的 Bullshitter。三張海報各以一個身分為主角，作為遊戲對外的宣傳視覺。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">三張共用同一套版型：上方是燈泡招牌標題，中段是拉開布幕的舞台，下方是標語與掃描加入遊戲的 QR code。固定的框架讓三張放在一起時看得出是同一個系列。</p>\n<p class=\"mb-6\">每一張把一個角色放大到前景，另外兩個退到後方，標語也跟著主角切換：Truthteller 是「答案只有一個人知道」、Thinker 是「誰在瞎掰？由你來指認」、Bullshitter 是「請絞盡腦汁瞎掰吧！」。看海報就能先認識三種身分各自要做什麼。</p>\n<p class=\"mb-6\">整體以紫紅色舞台搭配黃色燈泡與彩帶，營造綜藝節目的熱鬧感；四周飄浮的問號卡牌，呼應原本的卡牌桌遊玩法。</p>"
+ },
+ {
+  "id": "2026-event-exhibition-room",
+  "category": "event",
+  "title": "2026年 MingFly. 展覽廳 主視覺海報",
+  "year": "2026",
+  "client": "個人專案",
+  "role": "主視覺設計、海報版面設計",
+  "ar": 0.707,
+  "thumb": "images/2026-event-exhibition-room-thumb.jpg",
+  "thumbType": "img",
+  "videos": [],
+  "images": [
+   "images/2026-event-exhibition-room-01-day.webp",
+   "images/2026-event-exhibition-room-02-night.webp"
+  ],
+  "embed": null,
+  "link": null,
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">「MingFly. 展覽廳」是作品集網站 MingFly. OS 裡的一個 3D 展廳：一座帶鏡面隔板的四面展示櫃，收藏《OX 生存戰》的六位角色與「求職島」的島民造型，櫃子外有小銘機器人走動、打招呼。看似可愛的公仔收藏，其實藏著趁你沒注意時發生的怪事。這組海報是展覽廳的主視覺，分為亮燈與暗燈兩個版本。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">場景直接取自展覽廳本身：四面櫃、鏡中倒影、角色名牌都照實際展廳呈現，讓看過海報的人走進展覽廳時認得出來。</p>\n<p class=\"mb-6\">夢核式的詭異感來自尺度錯位：一顆巨大的公仔頭從櫃子後面探出來，雙手扣住櫃頂，整座展覽廳像是它的玩具盒。櫃外的小銘各有不同表情，最右邊那一隻手上抱著一顆公仔頭。</p>\n<p class=\"mb-6\">上方以寬版的「MingFly.」為主標，「EXHIBITION ROOM」拉開字距撐滿同樣寬度，角色的頭與嫩芽穿插在文字之間做出前後層次；整體加上細顆粒，增加老照片般的不真實感。</p>\n<p class=\"mb-6\">亮燈版乾淨明亮，越正常越顯得奇怪；暗燈版的大公仔眼睛全黑，只剩展示櫃的燈與小銘的螢幕臉在發光。兩張放在一起，就是展覽廳開燈與關燈的兩種面貌。</p>"
+ },
+ {
   "id": "2026-event-radiant-family-day",
   "category": "event",
   "title": "2026年 瑞儀光電家庭日",
@@ -301,6 +340,42 @@ window.MF_PROJECTS = [
   "embed": null,
   "link": null,
   "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">創作動機</h4>\n                                <p class=\"mb-6\">工作之餘的主視覺練習，題目取自平常最常接觸的活動類型：表揚大會、就職典禮與現場徵才活動。每張刻意換一種畫風與配色，試著跳出自己習慣的做法。</p>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n                                <p class=\"mb-6\" data-img=\"1\"><strong>交通績優人員與機構表揚大會：</strong>以扁平插畫呈現，畫面斜切成道路與港口，捷運、警車、計程車、公車與渡輪沿著車道排開，受表揚的各行業人員走在最前面。下方用兩個圓角框整理「優良」與「績優」兩類表揚對象。</p>\n                                <p class=\"mb-6\" data-img=\"2\"><strong>里長就職典禮：</strong>以黑色和金色為主，舞台聚光燈從上方打下，高雄地標組成的天際線下方映著倒影，讓畫面有典禮的隆重感。</p>\n                                <p class=\"mb-6\" data-img=\"3\"><strong>現場徵才活動(多場次海報)：</strong>同一張海報要放五個場次，用不同顏色的卡片區分各站，主場放大置頂，其他四站兩兩並排；上方的高雄地標以霓虹線條勾勒。</p>\n                                <p class=\"mb-6\" data-img=\"4\"><strong>現場徵才活動(單場次海報)：</strong>漫畫風的放射背景與網點，搭配不同職業的人物，交通資訊整理成地圖與路線說明。各行各業的人物以 AI 協作生成，再與版面、地標線稿整合。</p>"
+ },
+ {
+  "id": "2026-animation-who-is-bullshitter",
+  "category": "animation",
+  "title": "2026年 誰是瞎掰王 動態海報",
+  "year": "2026",
+  "client": "個人專案",
+  "role": "動態海報設計、情境模擬",
+  "ar": 0.5625,
+  "thumb": "videos/2026-animation-who-is-bullshitter-thumb.mp4",
+  "thumbType": "video",
+  "videos": [
+   "videos/2026-animation-who-is-bullshitter.mp4"
+  ],
+  "images": [],
+  "embed": null,
+  "link": null,
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">由「誰是瞎掰王」系列主視覺海報延伸的動態版本，以車站月台的燈箱作為情境，模擬海報實際放映時的樣子。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">靜態版是三張各自獨立的海報，動態版把它們串成一支：三個角色輪流走到舞台前景，標語同步換成對應的那一句，一支影片就能把三種身分介紹完。</p>\n<p class=\"mb-6\">招牌燈泡的流動、飄落的彩帶與翻飛的卡牌讓畫面持續有動靜，吸引月台上經過的人停下來看；標題、標語位置與 QR code 維持固定，掃碼與閱讀不受動畫干擾。</p>"
+ },
+ {
+  "id": "2026-animation-exhibition-room",
+  "category": "animation",
+  "title": "2026年 MingFly. 展覽廳 動態海報",
+  "year": "2026",
+  "client": "個人專案",
+  "role": "動態海報設計、情境模擬",
+  "ar": 0.5625,
+  "thumb": "videos/2026-animation-exhibition-room-thumb.mp4",
+  "thumbType": "video",
+  "videos": [
+   "videos/2026-animation-exhibition-room.mp4"
+  ],
+  "images": [],
+  "embed": null,
+  "link": null,
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">由「MingFly. 展覽廳」主視覺延伸的動態版本，以夜間街邊的直立式電子看板作為情境。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">動畫不另外重畫角色，而是運用 AI 協作完成，直接驅動展覽廳的 3D 場景逐格算圖，讓海報裡的每個角色和網站上的是同一批。</p>\n<p class=\"mb-6\">畫面從亮燈漸漸進入暗燈、再回到亮燈，接成無縫循環。</p>\n<p class=\"mb-6\">構圖與文字維持不動，只讓角色眨眼、轉動視線等細節活起來：第一眼像一張靜態海報，多看幾秒才發現裡面的人在動，正好呼應展覽廳「趁你沒注意時出事」的調性。</p>"
  },
  {
   "id": "2026-animation-tsrc-elt",
@@ -665,7 +740,7 @@ window.MF_PROJECTS = [
   "id": "prog-bullshitter",
   "category": "programming",
   "title": "誰是瞎掰王 Who is Bullshitter",
-  "year": "2027",
+  "year": "2026",
   "client": "—",
   "role": "遊戲企劃、視覺與介面設計、AI 協作開發",
   "ar": 1.7778,
