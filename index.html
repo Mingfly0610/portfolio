@@ -2019,7 +2019,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     el.style.left = Math.round((innerWidth - W) / 2 + cascade * 26) + 'px'; el.style.top = Math.round(40 + cascade * 24) + 'px';
     cascade = (cascade + 1) % 5;
     const src = f.url ? f.url : f.vid ? root((f.p.videos && f.p.videos[0]) || f.p.thumb) : root((f.p.images && f.p.images[0]) || f.p.thumb);
-    el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${f.name}</div>${f.url ? `<a class="f-dl" href="${f.url}" download="${f.name}">下載</a>` : ''}</div><div class="body">${f.vid ? `<div class="vp"><video src="${src}" autoplay playsinline></video></div>` : `<img src="${src}" alt="">`}</div>`;
+    el.innerHTML = `<div class="bar"><div class="tl"><i data-a="close"></i><i data-a="min"></i><i data-a="zoom"></i></div><div class="ttl">${f.name}</div>${f.url ? `<a class="f-dl" href="${f.url}" download="${f.name}">下載</a>` : ''}</div><div class="body">${f.vid ? `<div class="vp"><video src="${src}" autoplay loop playsinline></video></div>` : `<img src="${src}" alt="">`}</div>`;
     document.body.appendChild(el);
     if (f.vid && window.__mkPlayer) window.__mkPlayer(el.querySelector('.vp'));
     const w = wins[id] = { id, el, min: false, zoom: null };
