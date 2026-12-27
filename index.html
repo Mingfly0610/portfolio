@@ -2366,7 +2366,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       function set(v) { on = v; $('.nm-rec').classList.toggle('playing', v); btn('pp').innerHTML = v ? IC.pause : IC.play; if (v) { setupAudio(); au.play().catch(() => {}); } else au.pause(); }
       btn('pp').onclick = () => set(!on); btn('nx').onclick = () => load(ti + 1, on); btn('pv').onclick = () => { if ((au.currentTime || 0) > 3) au.currentTime = 0; else load(ti - 1, on); };
       au.addEventListener('ended', () => load(ti + 1, true)); au.addEventListener('loadedmetadata', upd);
-      $('.nm-ls').onclick = e => { const d = e.target.closest('[data-j]'); if (d) load(+d.dataset.j, true, true); };
+      $('.nm-ls').onclick = e => { const d = e.target.closest('[data-j]'); if (d) keepScroll(() => load(+d.dataset.j, true, true)); };
+      // 點歌前記住清單位置，點完鎖回原位（iPhone 在清單捲到底時會自己往回跳一行）；這段時間手指一碰到清單就放手
+      let kept = 0;
+      function keepScroll(fn) {
+        const ls = $('.nm-ls'), y = ls.scrollTop, id = ++kept; fn();
+        const back = () => { if (id === kept && ls.scrollTop !== y) ls.scrollTop = y; };
+        back(); requestAnimationFrame(() => { back(); requestAnimationFrame(back); }); [60, 150, 300, 500].forEach(ms => setTimeout(back, ms));
+      }
+      ['touchstart', 'wheel'].forEach(t => $('.nm-ls').addEventListener(t, () => { kept++; }, { passive: true }));
       const drag = (sl, fn) => { const f = e => { const r = sl.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); }; sl.addEventListener('pointerdown', e => { sl.setPointerCapture(e.pointerId); sl.classList.add('drag'); f(e); const mv = ev => f(ev), up = () => { sl.classList.remove('drag'); sl.removeEventListener('pointermove', mv); sl.removeEventListener('pointerup', up); }; sl.addEventListener('pointermove', mv); sl.addEventListener('pointerup', up); }); };
       drag($('.pg'), f => { if (isFinite(au.duration)) au.currentTime = f * au.duration; upd(); });
       drag($('.vl'), f => { au.volume = f; $('.vf').style.width = f * 100 + '%'; $('.vth').style.left = 'calc(' + f * 100 + '% - 7px)'; muted = f === 0; au.muted = muted; btn('vb').innerHTML = muted ? IC.mute : IC.vol; });
@@ -5411,7 +5419,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-mus .nm-body { flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 18px 20px calc(104px + max(14px, env(safe-area-inset-bottom) - 4px)); overflow: hidden; }
   .pna-mus .nm-rec { width: min(62cqw, 36cqh); min-width: 0; }
   .pna-mus .nm-r { flex: 1 1 0; width: 100%; max-width: none; align-items: stretch; min-height: 0; }
-  .pna-mus .nm-r h3 { font-size: 18px; text-align: center; }
+  .pna-mus .nm-r h3 { font-size: 18px; line-height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
   .pna-mus .nm-r p { font-size: 13px; text-align: center; }
   .pna-mus .nm-sp { max-height: 8cqh; }
   .pna-mus .nm-ls { font-size: 14px; gap: 2px; }
