@@ -47,11 +47,12 @@
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = dormant = false;
             var mode = (window.innerWidth >= 900 && window.innerWidth >= window.innerHeight) ? 'laptop' : 'phone';   // 電腦：筆電；手機、平板直式：iPhone
             try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) on = dormant = false; } catch (e) { on = dormant = false; }
-            // 手機、平板直式：同一個分頁看過（或略過）開場後，重新整理直接進主畫面；開場仍在背景準備好，往下拉可以回去
+            // 手機、平板直式：同一個分頁看過（或略過）開場後，重新整理直接進主畫面
             try { if (on && mode === 'phone' && matchMedia('(hover: none) and (pointer: coarse)').matches && sessionStorage.getItem('mfIntroSeen')) { on = false; dormant = true; } } catch (e) {}
             if (/[?&]intro=1\b/.test(location.search)) on = true;
             if (/[?&]embed=1\b/.test(location.search)) on = dormant = false;   // 作品集「立即試玩」裡面嵌入自己時：不播開場，直接顯示首頁                                // 測試用：網址加 ?intro=1 一定播放
             if (on) dormant = false;
+            if (mode === 'phone' && !on) return;   // 手機不能回到開場：不播時就不必在背景載入
             if (!on && !dormant) return;
             window.__mfIntro = { ready: false, mode: mode, dormant: dormant };
             if (mode === 'laptop') { window.__liveIntro = true; document.documentElement.classList.add('mf-laptop'); }
@@ -1154,7 +1155,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     if (pv && pv._page) { e.preventDefault(); pv._page(e.key === 'ArrowLeft' ? -1 : 1); }
   });
   // ---------- 立即試玩：所有可以直接操作的作品 ----------
-  const PLAYABLE = () => P.filter(p => p.embed);
+  const PLAYABLE = () => P.filter(p => p.embed && !p.noPlayList);   // noPlayList：作品頁仍可試玩，但不列在「立即試玩」
   function buildPlay(host, onPlay, onInfo) {
     const el = document.createElement('div'); el.className = 'pl';
     el.innerHTML = `<p class="pl-lead">運用 AI 協作開發的互動作品，點一下就能直接試玩。</p><div class="pl-grid">` + PLAYABLE().map((p, k) => {
@@ -2348,10 +2349,15 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       function drawSp() { sx.clearRect(0, 0, 520, 72); const cw = 520 / N, rows = 4, ch = 72 / rows; for (let i = 0; i < N; i++) { const h = Math.round(lv[i] * rows); for (let r = 0; r < Math.max(1, h); r++) { const y = 72 - (r + 1) * ch, top = r === h - 1; sx.fillStyle = top ? '#fff' : `rgba(255,255,255,${.4 + r / rows * .35})`; sx.fillText(STACK[Math.min(STACK.length - 1, Math.floor(r * STACK.length / rows) + (top ? 2 : 0))], i * cw + cw / 2 - 4, y + 3); } } }
       const dur = () => isFinite(au.duration) ? au.duration : T[ti].dur;
       function upd() { const d = dur(), r = Math.min(100, (au.currentTime || 0) / d * 100); $('.pb').style.width = r + '%'; $('.pth').style.left = 'calc(' + r + '% - 7px)'; $('.t1').textContent = fmt(au.currentTime || 0); $('.t2').textContent = fmt(d); }
-      function load(k, play) {
+      function load(k, play, picked) {
         ti = (k + T.length) % T.length; const t = T[ti]; COL = t.col; au.src = 'audio/' + t.file + '.m4a'; $('.nm-mt').textContent = t.name; stick(t); $('.nm-sub').textContent = '出自' + t.kind + '作品 · MingFly.';
         const paint = () => { COL = t.col; root.style.setProperty('--c1', mix(COL, .95, 18)); root.style.setProperty('--c2', mix(COL, .6)); root.style.setProperty('--c3', mix(COL, .36)); }; paint(); if (!t.ready) ensure(t).then(() => { if (T[ti] === t) paint(); });
-        $('.nm-ls').innerHTML = T.map((x, j) => `<div class="${j === ti ? 'on' : ''}" data-j="${j}"><span>${j + 1}　${x.name}</span><span>${fmt(x.dur)}</span></div>`).join(''); upd(); const ao = $('.nm-ls .on'); if (ao) ao.scrollIntoView({ block: 'nearest' }); if (play) set(true);
+        // 清單只建一次，換歌只移動選取框：重建清單會讓捲動位置歸零、畫面跳掉
+        const ls = $('.nm-ls'); if (ls.children.length !== T.length) ls.innerHTML = T.map((x, j) => `<div data-j="${j}"><span>${j + 1}　${x.name}</span><span>${fmt(x.dur)}</span></div>`).join('');
+        [...ls.children].forEach((d, j) => d.classList.toggle('on', j === ti)); upd();
+        // 按上一首／下一首或自動播下一首時，才捲清單讓目前歌曲看得到（只捲清單本身）；自己點選的不捲
+        if (!picked) { const a = ls.children[ti].getBoundingClientRect(), b = ls.getBoundingClientRect(); if (a.top < b.top) ls.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) ls.scrollTop += a.bottom - b.bottom; }
+        if (play) set(true);
       }
       function stick(t) {   // 貼紙外圈文字：作品名 · 年份 · MingFly.；字級依字數調整，剛好繞滿一圈
         const txt = t.ring + ' · MingFly. · ', w = [...txt].reduce((a, c) => a + (/[ -~]/.test(c) ? .62 : 1.05), 0), fs = Math.max(5.6, Math.min(9.6, 214 / (w + 2)));
@@ -2360,7 +2366,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       function set(v) { on = v; $('.nm-rec').classList.toggle('playing', v); btn('pp').innerHTML = v ? IC.pause : IC.play; if (v) { setupAudio(); au.play().catch(() => {}); } else au.pause(); }
       btn('pp').onclick = () => set(!on); btn('nx').onclick = () => load(ti + 1, on); btn('pv').onclick = () => { if ((au.currentTime || 0) > 3) au.currentTime = 0; else load(ti - 1, on); };
       au.addEventListener('ended', () => load(ti + 1, true)); au.addEventListener('loadedmetadata', upd);
-      $('.nm-ls').onclick = e => { const d = e.target.closest('[data-j]'); if (d) load(+d.dataset.j, true); };
+      $('.nm-ls').onclick = e => { const d = e.target.closest('[data-j]'); if (d) load(+d.dataset.j, true, true); };
       const drag = (sl, fn) => { const f = e => { const r = sl.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); }; sl.addEventListener('pointerdown', e => { sl.setPointerCapture(e.pointerId); sl.classList.add('drag'); f(e); const mv = ev => f(ev), up = () => { sl.classList.remove('drag'); sl.removeEventListener('pointermove', mv); sl.removeEventListener('pointerup', up); }; sl.addEventListener('pointermove', mv); sl.addEventListener('pointerup', up); }); };
       drag($('.pg'), f => { if (isFinite(au.duration)) au.currentTime = f * au.duration; upd(); });
       drag($('.vl'), f => { au.volume = f; $('.vf').style.width = f * 100 + '%'; $('.vth').style.left = 'calc(' + f * 100 + '% - 7px)'; muted = f === 0; au.muted = muted; btn('vb').innerHTML = muted ? IC.mute : IC.vol; });
@@ -3284,7 +3290,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     if (k === 'bot') naBot(host); else if (k === 'gal') naGallery(host); else if (k === 'mus') naMusic(host); else if (k === 'cam') naCamera(host, document.createElement('div')); else if (k === 'pho') naPhotos(host);
   }
   window.__phoneHome = () => closeApp();   // 小銘說完再見後回主畫面
-  window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1) };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
+  window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1), depth: () => depth };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
   window.__phoneTrial = p => renderTrial(p, curApp);
@@ -3363,6 +3369,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   }
   function openApp(id, img) {
     rootHist(); depth = 0; backs = []; lensAt.length = 1; deeper(null);
+    window.__mfStale = false;   // 這一刻系統會截下最新的桌面，左滑返回不必接手
     fromEl = img; render(id);
     sheet.style.transition = 'none'; sheet.style.transform = iconTransform(img); sheet.style.opacity = '1'; sheet.style.borderRadius = ''; sheet.offsetWidth;
     sheet.style.transition = ''; sheet.classList.add('is-open'); sheet.style.transform = 'none'; ios.classList.add('app-open');
@@ -4303,21 +4310,7 @@ function cleanup(){ cancelAnimationFrame(raf); raf=0; lastT=0; removeEventListen
 function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); }
   if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
 skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); go(1); clearTimeout(skipT); skipT=setTimeout(end,1600); });
-// 首頁最上方往下拉：回到手機畫面（從螢幕填滿的位置往回倒）
-const onHome=()=>!!(window.__osIdle&&window.__osIdle());   // 桌面／主畫面上沒有打開任何視窗或 App 時，往上滾（往下拉）可以回到開場
-function reenter(){
-  clearTimeout(I.hideT); box.style.display=''; void box.offsetWidth;
-  B.classList.add('mf-live'); finished=false; fast=false; cur=target=1; onResize();   // 隱藏期間視窗大小可能變了（例如進入全螢幕）：先照現在的大小重設畫面與鏡頭
-  draw(1);
-  box.style.transition='none'; box.classList.remove('is-out','is-blink'); void box.offsetWidth; requestAnimationFrame(()=>box.style.transition='');   // 回來時直接出現，不和首頁交疊淡入
-  document.documentElement.classList.add('intro-on');
-  skip.style.opacity=1; addEventListener('resize',onResize);
-}
-const canBack=()=>finished && performance.now()-doneAt>700 && box.style.display==='none' && onHome();
-let hy=null;
-addEventListener('touchstart',e=>{ hy=canBack()?e.touches[0].clientY:null; },{passive:true});
-addEventListener('touchmove',e=>{ if(hy==null) return; const y=e.touches[0].clientY; if(y-hy>40 && canBack()){ hy=null; reenter(); go(-40*1.4/SPAN()); ty=y; } },{passive:true});
-addEventListener('wheel',e=>{ if(e.deltaY>=0 || !canBack()) return; reenter(); const k=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1; go(e.deltaY*k/SPAN()); },{passive:true});
+// 手機版看完或略過開場後就停在主畫面，不提供往下拉回到開場（電腦版保留往上滾回筆電）
 I.dispose=()=>{ try{ clearInterval(clock); r.dispose(); }catch(e){} };
 (()=>{
   if(I.done) return;
@@ -4337,9 +4330,32 @@ draw(0);
   addEventListener('touchstart',e=>{
     if(!Q.matches||!e.touches.length) return; const x=e.touches[0].clientX, W=innerWidth;
     if(x>26&&x<W-26) return;
-    const ios=document.getElementById('ios'); if(ios&&ios.classList.contains('app-open')) return;   // 打開 App 時照舊（左邊緣滑回上一層）
+    const ios=document.getElementById('ios');
+    if(ios&&ios.classList.contains('app-open')){   // 打開 App 時照舊（左邊緣滑回上一層）
+      // 例外：換過桌布或外觀後，系統左滑用的是舊桌面截圖，改由網站自己接手，露出新的桌面
+      if(!window.__mfStale||x>26||e.touches.length>1||!e.cancelable||e.target.closest('button')) return;
+      e.preventDefault(); const t=e.touches[0];
+      back={x0:t.clientX,x:t.clientX,t:performance.now(),v:0,sh:document.getElementById('sheet'),follow:window.__phoneLayer.depth()===1};   // 只有下一層是主畫面時才跟手
+      if(back.follow) back.sh.style.transition='none';
+      return;
+    }
     if(e.cancelable) e.preventDefault();
   },{passive:false,capture:true});
+  let back=null;
+  addEventListener('touchmove',e=>{
+    if(!back) return; if(e.cancelable) e.preventDefault();
+    const x=e.touches[0].clientX, now=performance.now(); back.v=(x-back.x)/Math.max(1,now-back.t); back.x=x; back.t=now;
+    if(back.follow) back.sh.style.transform='translateX('+Math.max(0,x-back.x0)+'px)';
+  },{passive:false,capture:true});
+  function end(cancel){
+    if(!back) return; const d=back; back=null;
+    const go=!cancel&&(d.x-d.x0>innerWidth*.3||(d.v>.4&&d.x-d.x0>30));
+    if(!d.follow){ if(go) window.__phoneLayer.pop(); return; }
+    d.sh.style.transition='transform .25s ease-out'; d.sh.style.transform=go?'translateX(100%)':'none';
+    if(go) setTimeout(()=>{ window.__phoneLayer.pop(); },250);
+  }
+  addEventListener('touchend',()=>end(false),{capture:true});
+  addEventListener('touchcancel',()=>end(true),{capture:true});
 })();
 </script>
 <script>
@@ -5392,7 +5408,7 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   /* 音樂：直式排版（唱片在上、歌單在中、播放列在下） */
-  .pna-mus .nm-body { flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 18px 20px calc(120px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .pna-mus .nm-body { flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 18px 20px calc(104px + max(14px, env(safe-area-inset-bottom) - 4px)); overflow: hidden; }
   .pna-mus .nm-rec { width: min(62cqw, 36cqh); min-width: 0; }
   .pna-mus .nm-r { flex: 1 1 0; width: 100%; max-width: none; align-items: stretch; min-height: 0; }
   .pna-mus .nm-r h3 { font-size: 18px; text-align: center; }
@@ -5400,8 +5416,9 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-mus .nm-sp { max-height: 8cqh; }
   .pna-mus .nm-ls { font-size: 14px; gap: 2px; }
   .pna-mus .nm-ls div { padding: 9px 14px; }
-  .pna-mus .nm-bar { bottom: calc(34px + env(safe-area-inset-bottom)); width: calc(100% - 28px); height: auto; padding: 8px 14px 6px; flex-wrap: wrap; row-gap: 0; }
+  .pna-mus .nm-bar { bottom: max(14px, env(safe-area-inset-bottom) - 4px); width: calc(100% - 28px); height: auto; padding: 8px 14px 6px; flex-wrap: wrap; row-gap: 0; }
   .pna-mus .nm-bar { justify-content: center; }
+  .ios.app-open:has(.pna-mus) .home-hit { height: 20px; }   /* 播放欄貼近底部：回主畫面的感應區縮小，才不會蓋到播放鍵 */
   .pna-mus .nm-t.t1 { order: 1; } .pna-mus .nm-sl.pg { order: 2; flex: 1 1 0; } .pna-mus .nm-t.t2 { order: 3; }
   .pna-mus .nm-b { order: 5; width: 44px; height: 44px; margin: 0 14px; } .pna-mus .nm-sl.vol { display: none; }   /* 音量交給手機本身的音量鍵 */
   /* 相機：直式、全螢幕 */
@@ -5680,8 +5697,8 @@ function makeSeg(seg,onChange){
     const seg = P.querySelector('#pm'), modes = ['light', 'dark', 'auto'];
     $$('button', seg).forEach((b, i) => b.classList.toggle('on', modes[i] === get('mode')));
     paint();
-    makeSeg(seg, i => { S.mode = modes[i]; save(); paint(); applyWall(); });
-    $$('#pt .ps-t', P).forEach(t => t.onclick = () => { S.w = t.dataset.w; save(); paint(); applyWall(); });
+    makeSeg(seg, i => { S.mode = modes[i]; save(); window.__mfStale = true; paint(); applyWall(); });
+    $$('#pt .ps-t', P).forEach(t => t.onclick = () => { S.w = t.dataset.w; save(); window.__mfStale = true; paint(); applyWall(); });
     const rb = P.querySelector('#pr-all'); glassify(rb); let rt = 0;   // 要點兩下才執行（第一下按鈕會變紅字「確定？」）
     rb.onclick = () => {
       if (!rt) { rb.textContent = '確定？'; rb.classList.add('warn'); rt = setTimeout(() => { rt = 0; rb.textContent = '重設'; rb.classList.remove('warn'); }, 3000); return; }
