@@ -5442,7 +5442,8 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-mus .nm-ls div { padding: 9px 14px; }
   .pna-mus .nm-bar { bottom: max(14px, env(safe-area-inset-bottom) - 4px); width: calc(100% - 28px); height: auto; padding: 8px 14px 6px; flex-wrap: wrap; row-gap: 0; }
   .pna-mus .nm-bar { justify-content: center; }
-  .ios.app-open:has(.pna-mus) .home-hit { height: 20px; }   /* 播放欄貼近底部：回主畫面的感應區縮小，才不會蓋到播放鍵 */
+  .ios.app-open:has(.pna-mus) .home-hit { height: 20px; }
+  .ios.app-open:has(.app-frame[title="展覽廳"]) .home-hit { height: 20px; }   /* 展覽廳底部有分頁列：感應區縮小，點分頁才不會跳回主畫面 */   /* 播放欄貼近底部：回主畫面的感應區縮小，才不會蓋到播放鍵 */
   .pna-mus .nm-t.t1 { order: 1; } .pna-mus .nm-sl.pg { order: 2; flex: 1 1 0; } .pna-mus .nm-t.t2 { order: 3; }
   .pna-mus .nm-b { order: 5; width: 44px; height: 44px; margin: 0 14px; } .pna-mus .nm-sl.vol { display: none; }   /* 音量交給手機本身的音量鍵 */
   /* 相機：直式、全螢幕 */
