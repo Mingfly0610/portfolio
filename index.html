@@ -482,6 +482,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf],html[data-prf=off] .nm-bar,.nm-bar[
   @media (pointer: coarse) { .ios { --sbh: max(12px, env(safe-area-inset-top)); } .ios .sb { display: none !important; } }
   .sb { position: absolute; z-index: 30; left: 0; right: 0; top: 0; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 34px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; transition: color .3s; }
   .ios.app-open:not(.is-light) .sb { color: #fff; } .ios.app-open:not(.is-light) .sb svg g { fill: #fff; } .ios.app-open:not(.is-light) .sb svg rect[fill=none], .ios.app-open:not(.is-light) .sb svg .wifi, .ios.app-open:not(.is-light) .sb svg .wifi-i { stroke: #fff; }
+  .sheet.is-frame .app-frame[title="展覽廳"] { background: #f7f6ec; }
   .sheet.is-light { background: #FCFCFC; color: #111; } .sheet.is-dark { background: #111; }
   .sheet.is-frame .scroll { padding: 0; overflow: hidden; } .sheet.is-frame .app-frame { top: var(--sbh); height: calc(100% - var(--sbh)); } .sheet.is-dark .app-frame { background: #111; }
   .grid { position: absolute; left: 0; right: 0; top: calc(var(--sbh) + 24px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 0 18px; text-align: center; font-size: 11px; letter-spacing: .01em; }
@@ -961,7 +962,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     camera:   { name: '相機',     icon: 'icons/camera.svg',   na: 'cam',  dark: true },
     mine:     { name: '踩地雷',   icon: 'icons/minesweeper.svg', na: 'mine', own: true, glass: true, desktopOnly: true },
     askming:  { name: '小銘',     icon: 'icons/askming.svg?v=3', na: 'bot', own: true, glass: true },
-    exhibit:  { name: '展覽廳',   icon: 'icons/exhibition.svg', frame: 'exhibition/index.html', own: true, desktopOnly: true },
+    exhibit:  { name: '展覽廳',   icon: 'icons/exhibition.svg', frame: 'exhibition/index.html', own: true },
     trash:   { name: '垃圾桶',   icon: 'icons/trash.svg', trash: true, launcher: true, light: true },   // 彩蛋專用：把噴出來的物件拖進來清掉
   };
   if (isPhone()) APPS.photos = { name: '相片庫', icon: 'icons/photos.svg', na: 'pho', light: true };   // 相片庫：手機獨有，放相機拍的照片與影片
@@ -3205,7 +3206,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // =================== 手機 ===================
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
   const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
-  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos'];
+  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos', 'exhibit'];
   const DOCK_KEY = 'mingfly-phone-dock-v1', DOCK_DEF = ['askming', 'about', 'resume', 'contact'], DOCK_MAX = 4, ALL_APPS = DOCK_DEF.concat(GRID_DEF).filter(id => APPS[id]);   // 電腦版沒有「相片庫」（只有手機才有），沒定義的 App 不能建圖示，否則整支程式會在這行中斷、後面的桌布等都不會執行
      // Dock 最多 4 個；桌面與 Dock 合起來每個 App 只出現一次
   const uniq = (a, ok) => a.filter((id, i) => ok.includes(id) && a.indexOf(id) === i);
@@ -3310,12 +3311,14 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   }
   window.__phoneHome = () => closeApp();   // 小銘說完再見後回主畫面
   window.__phoneLayer = { push: fn => deeper(fn), pop: () => goLevel(depth - 1), depth: () => depth };   // 作品畫廊的大圖：關閉（叉叉）與手勢返回走同一套上一頁
+  // 展覽廳（iframe）左上角的返回鈕
+  addEventListener('message', e => { const f = sc.querySelector('iframe'); if (e.data && e.data.mf === 'exh-close' && f && e.source === f.contentWindow) window.__phoneLayer.pop(); });
   window.__phoneGo = id => { deeper(() => render(curApp)); render(id); };   // 從相機直接跳到相片庫（返回回到相機）
   window.__phoneProj = (p, list) => renderProject(p, curApp, false, null, list);
   window.__phoneTrial = p => renderTrial(p, curApp);
   function render(id) {
     const a = APPS[id];
-    sheet.classList.remove('is-pset', 'pdark'); naStash(); const lightA = !!a.light || a.na === 'bot'; sheet.classList.toggle('is-light', lightA); sheet.classList.toggle('is-dark', !!a.dark); sheet.classList.toggle('is-frame', !!a.frame || !!a.na); ios.classList.toggle('is-light', lightA); sc.classList.toggle('lib-on', !!a.launcher);
+    sheet.classList.remove('is-pset', 'pdark'); naStash(); const lightA = !!a.light || a.na === 'bot' || a.frame === 'exhibition/index.html';   /* 展覽廳是淺色場景，狀態列跟著淺色 */ sheet.classList.toggle('is-light', lightA); sheet.classList.toggle('is-dark', !!a.dark); sheet.classList.toggle('is-frame', !!a.frame || !!a.na); ios.classList.toggle('is-light', lightA); sc.classList.toggle('lib-on', !!a.launcher);
     sheet.classList.remove('is-proj', 'is-trial'); setNav('');
     sc.innerHTML = (a.frame || a.about || a.resume || a.aboutMe || a.contact || a.na) ? '' : `<div class="large${a.light ? ' dark' : ''}">${a.name}${a.cat ? `<small>${listFor(a.cat).length} 個專案</small>` : ''}</div>`;
     curApp = id;
@@ -3571,7 +3574,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     else { const aid = Object.keys(APPS).find(k => APPS[k].cat === dp.category), t = ios.querySelector(`[data-app="${aid}"]`); openApp(aid, t.tagName === 'IMG' ? t : t.querySelector('img')); renderProject(dp, aid, false, null, list); }
   }, 300);
   if (q && APPS[q]) setTimeout(() => {
-    if (!isPhone()) openWin(q); else { const t = ios.querySelector(`[data-app="${q}"]`); openApp(q, t.tagName === 'IMG' ? t : t.querySelector('img')); }
+    if (!isPhone()) openWin(q); else { const t = ios.querySelector(`[data-app="${q}"]`) || ios; openApp(q, t.tagName === 'IMG' ? t : t.querySelector('img') || t); }
   }, 300);
 })();
 
