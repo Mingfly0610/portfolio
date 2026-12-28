@@ -81,8 +81,8 @@ function passInfo(){if(!got.pass){got.pass={no:String(1+Math.floor(Math.random()
 async function drawPass(){
   try{const f=new FontFace('MFSyne','url(../fonts/Syne.ttf)',{weight:'100 900'});document.fonts.add(await f.load())}catch(e){}
   const [seal,...imgs]=await Promise.all(['dex/seal.png',...D.map(d=>pic(d[0]))].map(loadImg));
-  const cv=document.createElement('canvas');cv.width=1280;cv.height=1000;const c=cv.getContext('2d'),F="-apple-system,'PingFang TC','Noto Sans TC',sans-serif",info=passInfo();
-  c.fillStyle='#c9c9c4';c.fillRect(0,0,1280,1000);
+  const cv=document.createElement('canvas');cv.width=1280;cv.height=1040;const c=cv.getContext('2d'),F="-apple-system,'PingFang TC','Noto Sans TC',sans-serif",info=passInfo();
+  /* 背景保持透明：存出來的 PNG 只有卡片和陰影 */
   const g=c.createLinearGradient(0,40,0,960);g.addColorStop(0,'#f7f8fa');g.addColorStop(1,'#e7e9ee');
   c.save();c.shadowColor='rgba(30,34,45,.35)';c.shadowBlur=40;c.shadowOffsetY=16;rr(c,40,40,1200,920,48);c.fillStyle=g;c.fill();c.restore();
   const text=(s,x,y,font,color,sp,align)=>{c.font=font;c.fillStyle=color;c.letterSpacing=sp||'0px';c.textAlign=align||'left';c.fillText(s,x,y);c.letterSpacing='0px'};
