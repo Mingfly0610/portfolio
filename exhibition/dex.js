@@ -40,6 +40,9 @@ const css=document.createElement('style');css.textContent=`
 .got .dx-t{background:#fff;box-shadow:0 0 0 .5px rgba(30,34,45,.14),0 2px 6px -3px rgba(30,34,45,.25)}
 .dx-n{font-size:10px;font-weight:500;color:#777a82;margin-top:7px;letter-spacing:.04em}.dx-g b{display:block;font-size:13px;color:#80838b}.dx-g .got b{color:${INK}}
 .dx-g small{display:block;font-size:10px;font-weight:500;color:#6a6d75;line-height:1.35}
+.dx-s{font-size:10px;color:#777a82;letter-spacing:.12em;margin:16px 0 8px}
+.dx-x{display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;background:${INK};color:#fff}
+.dx-x img{width:76px;height:76px;border-radius:10px;object-fit:cover}.dx-x i{display:block;font:500 10px/1.4 inherit;font-style:normal;color:#a4a7af}.dx-x b{display:block;font-size:14px}.dx-x small{display:block;font-size:10px;font-weight:500;color:#c6c8ce;line-height:1.4}
 .dx-f{margin-top:16px;padding-top:12px;border-top:.5px solid rgba(30,34,45,.14);display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;color:#55585f}
 #dexx{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:#55585f;font:300 24px/1 -apple-system,sans-serif;cursor:pointer}
 #dexu{display:none;width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.16);margin:0 auto 12px}`+(PH?`
@@ -48,6 +51,7 @@ const css=document.createElement('style');css.textContent=`
 #dext{top:62px}#dexw{align-items:flex-end;padding:0}
 #dexp{max-height:86%;border-radius:22px 22px 0 0;padding:10px 14px calc(22px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s}#dexw.on #dexp{transform:none}
 #dexu{display:block}#dexx{top:18px;right:8px}
+.dx-s{margin:10px 0 6px}.dx-x{padding:8px}.dx-x img{width:48px;height:48px}
 .dx-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.dx-g b{font-size:12px}
 @media (max-width:374px){#hud{padding:0 8px!important}#dexb{right:60px}}`:'');
 document.head.appendChild(css);
@@ -59,14 +63,17 @@ const sil='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M29 37a21 21 
 function paint(){const n=count();btn.querySelector('span').textContent=n+' / '+N;btn.querySelector('i').textContent=n;btn.setAttribute('aria-label','怪事圖鑑，已收錄 '+n+' 件，共 '+N+' 件');
   panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>怪事圖鑑</b><span>已收錄 '+n+' / '+N+'</span></div><div class="dx-bar"><div style="width:'+(n/N*100)+'%"></div></div><div class="dx-g">'+
     D.map(([id,name,done,tip],i)=>{const g=has(id);return '<div class="'+(g?'got':'')+'"><div class="dx-t">'+(g?'<img src="'+pic(id)+'" alt="'+name+'">':sil)+'</div><div class="dx-n">'+no(i)+'</div><b>'+(g?name:'未收錄')+'</b><small>'+(g?done:tip)+'</small></div>'}).join('')+
-    '</div><div class="dx-f"><span>'+(n<N?'在展覽廳多看一會兒，怪事就會出現':'全部收錄完成')+'</span><span>'+(n<N?'還差 '+(N-n)+' 件':'')+'</span></div>'}
+    '</div>'+
+    /* 隱藏紀錄：經歷過崩解的人才看得到，不算在 12 件裡 */
+    (got.collapse?'<div class="dx-s">隱藏紀錄</div><div class="dx-x"><img src="'+pic('collapse')+'" alt="崩解"><div><i>No.13</i><b>崩解</b><small>安靜太久，整座展覽廳散掉了</small></div></div>':'')+
+    '<div class="dx-f"><span>'+(n<N?'在展覽廳多看一會兒，怪事就會出現':'全部收錄完成')+'</span><span>'+(n<N?'還差 '+(N-n)+' 件':'')+'</span></div>'}
 const open=()=>{paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>wrap.classList.remove('on');
 btn.onclick=open;toast.onclick=open;
 wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.id==='dexx')close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const queue=[];let tt=0;
-function next(){if(tt||!queue.length)return;const i=queue.shift(),[id,name]=D[i];
-  toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent='新發現 · '+no(i);toast.querySelector('div div').textContent=name;
+function next(){if(tt||!queue.length)return;const i=queue.shift(),hid=i<0,[id,name]=hid?['collapse','崩解']:D[i];
+  toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent=hid?'發現隱藏紀錄 · No.13':'新發現 · '+no(i);toast.querySelector('div div').textContent=name;
   if(!wrap.classList.contains('on'))toast.classList.add('on');
   tt=setTimeout(()=>{toast.classList.remove('on');setTimeout(()=>{tt=0;next()},400)},3400)}
 /* 連續看到約 0.6 秒才收錄；圖鑑打開時不算 */
@@ -77,6 +84,10 @@ setInterval(()=>{if(document.hidden||wrap.classList.contains('on'))return;const 
     if(url){shots[id]=url;try{localStorage.setItem(SKEY,JSON.stringify(shots))}catch(e){}}
     if(!has(id)){got[id]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}queue.push(i);next()}
     paint()})},200);
+/* 崩解當下只記錄、不跳通知；下次打開展覽廳才提示 */
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+window.__dexCrash=url=>{if(url&&!shots.collapse){shots.collapse=url;save(SKEY,shots)}if(!got.collapse){got.collapse=Date.now();save(KEY,got)}};
+if(got.collapse&&!got.collapseSeen)setTimeout(()=>{got.collapseSeen=1;save(KEY,got);queue.push(-1);next()},2500);
 window.__dex={open,close,D};
 paint();
 })();

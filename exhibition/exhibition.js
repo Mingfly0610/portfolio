@@ -761,7 +761,9 @@ function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:
   dip=Math.max(0,dip-dt);hemi.intensity=.8*dk*(1-(dip>0?(Math.random()<.5?.3:.04):0));
   {const dr=Math.min(1,FX.elapsed/200);scene.fog.far=78-26*dr;scene.fog.near=16-5*dr;const fxEl=document.getElementById('fx');if(fxEl)fxEl.style.setProperty('--vg',(dr*.9+(dk<.9?.35:0)).toFixed(3));window.__dread=dr;
    const sh=FX.shake;renderer.domElement.style.transform=sh?'translate('+((Math.random()-.5)*3.2*sh).toFixed(1)+'px,'+((Math.random()-.5)*3.2*sh).toFixed(1)+'px)':''}
-  if(!window.__pause){ctl.update();{const t=ctl.target,r=Math.hypot(t.x,t.z);if(r>12){const k=12/r;cam.position.x-=t.x*(1-k);cam.position.z-=t.z*(1-k);t.x*=k;t.z*=k}const ny=Math.max(0,Math.min(9,t.y));cam.position.y+=ny-t.y;t.y=ny}renderer.render(scene,cam)}}
+  if(!window.__pause){ctl.update();{const t=ctl.target,r=Math.hypot(t.x,t.z);if(r>12){const k=12/r;cam.position.x-=t.x*(1-k);cam.position.z-=t.z*(1-k);t.x*=k;t.z*=k}const ny=Math.max(0,Math.min(9,t.y));cam.position.y+=ny-t.y;t.y=ny}renderer.render(scene,cam);
+    /* 崩解：零件散落、燈還亮著的那一刻拍下隱藏紀錄（要緊接在 render 之後取畫布） */
+    if(CR.on&&!CR.shot&&CR.t>2.6&&CR.t<6&&dk>.9&&window.__dexCrash){CR.shot=1;try{const cv=renderer.domElement,s=Math.min(cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=300;c.getContext('2d').drawImage(cv,(cv.width-s)/2,(cv.height-s)/2,s,s,0,0,300,300);window.__dexCrash(c.toDataURL('image/jpeg',.82))}catch(e){window.__dexCrash(null)}}}}
 new IntersectionObserver(es=>{const v=es[0].isIntersecting;window.__pause=!v;if(window.__audioVis)window.__audioVis(v)}).observe(document.getElementById('stage'));
 loop(0);
 window.__items=items;window.__ready=true;
