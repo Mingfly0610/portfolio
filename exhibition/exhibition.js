@@ -240,7 +240,7 @@ function wibBuild(){const B=WB.c.Bullshitter,U=WB.c.Truthteller,K=WB.c.Thinker;i
   const bk=new T.MeshBasicMaterial({color:0x050505}),wh=new T.MeshBasicMaterial({color:0xffffff}),eyes=[];
   [-.25,.17].forEach(x=>{eyes.push(wibBall(U.spin,.14,bk,x,1.25,.6,[1,1.12,.55]),wibBall(U.spin,.02,wh,x+.045,1.31,.685))});
   const mouth=new T.Mesh(new T.BoxGeometry(.2,.022,.02),bk);mouth.position.set(-.03,.93,.66);mouth.visible=false;U.spin.add(mouth);eyes.push(mouth);
-  const plate=tex(512,80,(g,w,hh)=>{g.fillStyle='#1b1b1b';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,hh-8,22):g.rect(4,4,w-8,hh-8);g.fill();g.fillStyle='#e0342a';g.font='700 38px "PingFang TC","Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('我只說實話',w/2,hh/2+2)});
+  const plate=tex(512,80,(g,w,hh)=>{g.fillStyle='#1b1b1b';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,hh-8,22):g.rect(4,4,w-8,hh-8);g.fill();g.fillStyle='#e0342a';g.font='700 38px "PingFang TC","Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('我說的是實話！',w/2,hh/2+2)});
   /* 爆炸用：記住頭部零件原本的位置，外加煙霧 */
   const piv=new T.Vector3(-.28,.8,0),mid=new T.Vector3(-.28,1.3,0),head=[];
   for(let i=5;i<=30;i++){const m=K.parts[i],c=wibCenter(K,m),d=c.clone().sub(mid);if(d.length()<.05)d.set(0,.6,0);d.normalize();
