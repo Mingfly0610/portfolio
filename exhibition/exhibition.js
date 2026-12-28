@@ -1,13 +1,16 @@
 (function(){
 const T=THREE, D=Math.PI/180;
+// 手機版判斷：看外層網站（展覽廳放在 iframe 裡，電腦版小視窗不能被誤判成手機）
+const PH=(()=>{const q='(max-width: 700px), (hover: none) and (pointer: coarse)';try{return parent.matchMedia(q).matches}catch(e){return matchMedia(q).matches}})();
+window.MF_PH=PH;
 const wrap=document.getElementById('stage'), tip=document.getElementById('tip');
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,PH?1.5:2)); renderer.setSize(wrap.clientWidth,wrap.clientHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.VSMShadowMap; wrap.appendChild(renderer.domElement);
-const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,16,78);
+const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,PH?58:16,PH?170:78);
 const cam=new T.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,150);
 const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN}; window.__ctl=ctl;
-ctl.minDistance=7; ctl.maxDistance=44; ctl.minPolarAngle=55*D; ctl.maxPolarAngle=92*D; ctl.autoRotate=true; ctl.autoRotateSpeed=1.2;
+ctl.minDistance=7; ctl.maxDistance=PH?64:44; ctl.minPolarAngle=55*D; ctl.maxPolarAngle=92*D; ctl.autoRotate=true; ctl.autoRotateSpeed=1.2;
 
 const std=(c,r=.6,m=0,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
 const box=(w,h,d,mat,x,y,z,p,shadow=true)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;(p||scene).add(m);return m};
@@ -45,7 +48,7 @@ const rugB=new T.Mesh(new T.PlaneGeometry(HW*2+8.6,HW*2+8.6),std(0x2f3445,.9)); 
 
 /* ---------- 光 ---------- */
 const hemi=new T.HemisphereLight(0xfffff0,0xe6e6dc,.8); scene.add(hemi);
-const sun=new T.DirectionalLight(0xfffbe6,.6); sun.position.set(9,22,12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);sun.shadow.blurSamples=22;
+const sun=new T.DirectionalLight(0xfffbe6,.6); sun.position.set(9,22,12); sun.castShadow=true; sun.shadow.mapSize.set(PH?1024:2048,PH?1024:2048);sun.shadow.blurSamples=22;
 Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60}); sun.shadow.bias=-.0003; sun.shadow.normalBias=.03; sun.shadow.radius=7; scene.add(sun);
 
 /* ---------- 展示柱 ---------- */
@@ -59,7 +62,8 @@ box(HW*2+.4,.5,HW*2+.4,whiteM,0,TOP+.25,0,pillar,false);                        
 [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>box(.16,TIERS*TH,.16,frameM,a*HW,PL+TIERS*TH/2,b*HW,pillar));
 [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const L=Math.SQRT2*(HW-CORE)+.1,m=box(L,TIERS*TH,.1,whiteM,(CORE+HW)/2*a,PL+TIERS*TH/2,(CORE+HW)/2*b,pillar);m.rotation.y=Math.atan2(-b,a)});
 const mirrors=[],plights=[],leds=[];const FXH={on(){},off(){}};
-function mir(w,h,x,y,z,ry,parent){const m=new T.Reflector(new T.PlaneBufferGeometry(w,h),{textureWidth:/lo=1/.test(location.search)?160:768,textureHeight:/lo=1/.test(location.search)?160:768,color:0xd5dbe6,clipBias:.003});m.position.set(x,y,z);m.rotation.y=ry;(parent||pillar).add(m);mirrors.push(m);
+function mir(w,h,x,y,z,ry,parent){if(PH&&!parent)return null;   /* 手機：省掉轉角斜鏡 */
+  const m=new T.Reflector(new T.PlaneBufferGeometry(w,h),{textureWidth:/lo=1/.test(location.search)?160:PH?384:768,textureHeight:/lo=1/.test(location.search)?160:PH?384:768,color:0xd5dbe6,clipBias:.003});m.position.set(x,y,z);m.rotation.y=ry;(parent||pillar).add(m);mirrors.push(m);
   const ob=m.onBeforeRender;m.onBeforeRender=function(...a){if(mirrors.busy)return;mirrors.busy=true;const vis=mirrors.map(q=>q.visible);mirrors.forEach(q=>{if(q!==m)q.visible=false});FXH.on();try{ob.apply(this,a)}finally{FXH.off();mirrors.forEach((q,i)=>q.visible=vis[i]);mirrors.busy=false}};return m}
 [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const th=Math.atan2(-b,a),L=Math.SQRT2*(HW-CORE)-.1,cx=(CORE+HW)/2*a,cz=(CORE+HW)/2*b,nx=Math.sin(th),nz=Math.cos(th);
   [1,-1].forEach(d=>mir(L,TIERS*TH-.2,cx+nx*.07*d,PL+TIERS*TH/2,cz+nz*.07*d,d>0?th:th+Math.PI))});
@@ -268,26 +272,29 @@ const stopAuto=()=>{ctl.autoRotate=false;idleT=0};
 renderer.domElement.addEventListener('pointermove',e=>{hover=pick(e);renderer.domElement.style.cursor=hover?'pointer':'grab';
   if(hover){tip.textContent=hover.text;tip.style.opacity=1;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'}else tip.style.opacity=0});
 let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=e.button===0?[e.clientX,e.clientY]:null;stopAuto()});
-renderer.domElement.addEventListener('dblclick',e=>{if(e.button===0&&!pick(e)){focus=null;window.__all();ctl.autoRotate=false}});
+renderer.domElement.addEventListener('dblclick',e=>{if(!PH&&e.button===0&&!pick(e)){focus=null;window.__all();ctl.autoRotate=false}});
 renderer.domElement.addEventListener('wheel',stopAuto,{passive:true});
-renderer.domElement.addEventListener('pointerup',e=>{if(e.__wk)return;if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const it=pick(e);
+renderer.domElement.addEventListener('pointerup',e=>{if(e.__wk)return;if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>(PH?10:5))return;const it=pick(e);
   if(it&&it!==focus){focus=it;flyTo(it)}else if(!it&&focus){focus=null;faceView(it?it.face:curFace)}});
 window.__dropInfo=()=>FX.drop?{ph:FX.drop.phase,t:+FX.drop.t.toFixed(2),p:FX.drop.hd.position.toArray().map(v=>+v.toFixed(2)),R:+FX.drop.R.toFixed(2)}:null;
 window.__peekOn=()=>!!FX.peek;
 window.__tgt=()=>ctl.target.toArray();
 const wp=new T.Vector3();
-function flyTo(it){it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(wp.clone().addScaledVector(n,5.2).setY(wp.y+1.2),wp.clone().setY(wp.y+.95))}
+const fitD=half=>half/(Math.tan(cam.fov*D/2)*cam.aspect);   // 直式螢幕：依寬度算鏡頭距離
+function flyTo(it){it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(wp.clone().addScaledVector(n,PH?fitD(1.7):5.2).setY(wp.y+(PH?1.5:1.2)),wp.clone().setY(wp.y+(PH?.55:.95)))}
 function go(p,t){tween={t:0,p0:cam.position.clone(),t0:ctl.target.clone(),p1:p.clone(),t1:t.clone()}}
 let curFace=0;
-function faceView(f){curFace=f;focus=null;const a=f*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(n.multiplyScalar(21).setY(PL+TH+1.6),new T.Vector3(0,PL+TH,0))}
+function faceView(f){curFace=f;focus=null;const a=f*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));go(n.multiplyScalar(PH?Math.min(60,HW+fitD(6.8)):21).setY(PL+TH+(PH?2.6:1.6)),new T.Vector3(0,PL+TH,0))}
 window.__face=f=>{stopAuto();faceView(f);0};
-window.__all=()=>{focus=null;ctl.autoRotate=true;go(new T.Vector3(19,11,27),new T.Vector3(0,PL+TH,0));0};
+window.__all=()=>{focus=null;ctl.autoRotate=true;go(new T.Vector3(...(PH?[18,13.5,26]:[19,11,27])),new T.Vector3(0,PL+TH,0));0};
 
 window.__setView=(p,t)=>{cam.position.set(...p);ctl.target.set(...t);ctl.update()};
 window.__focus=i=>{const it=items[i];focus=it;it.holder.getWorldPosition(wp);const a=it.face*Math.PI/2;cam.position.set(wp.x+Math.sin(a)*5.2,wp.y+1.2,wp.z+Math.cos(a)*5.2);ctl.target.set(wp.x,wp.y+.95,wp.z);ctl.update()};
-cam.position.set(19,11,27); ctl.target.set(0,PL+TH,0); ctl.update();
+cam.position.set(...(PH?[18,13.5,26]:[19,11,27])); ctl.target.set(0,PL+TH,0); ctl.update();
 addEventListener('resize',()=>{renderer.setSize(wrap.clientWidth,wrap.clientHeight);cam.aspect=wrap.clientWidth/wrap.clientHeight;cam.updateProjectionMatrix()});
 const clock=new T.Clock();
+// 手機介面（phone.js）要用的操作
+window.MFX={items,flyTo:it=>{stopAuto();curFace=it.face;focus=it;flyTo(it)},face:f=>{stopAuto();faceView(f)},all:()=>{window.__all()},facing,get focus(){return focus},clear:()=>{focus=null}};
 const ONCE=/once=1/.test(location.search);window.__step=()=>loop(1/30);window.__sun=a=>{sunA=a};
 let clk=0,dip=0,sunA=.9;
 
@@ -501,7 +508,7 @@ function wEerie(dt,cx,cz){
   }
 }
 function wInit(src){
-  for(let i=0;i<6;i++){const w=wMake(src,i);const ang=i/6*Math.PI*2+wRnd(-.3,.3),r=WAR+wRnd(1.5,4.5);w.x=Math.sin(ang)*r;w.z=Math.cos(ang)*r;w.yaw=wRnd(-3,3);wPickGoal(w);scene.add(w.holder);WK.list.push(w)}
+  for(let i=0,N=PH?3:6;i<N;i++){const w=wMake(src,i);const ang=i/N*Math.PI*2+wRnd(-.3,.3),r=WAR+wRnd(1.5,4.5);w.x=Math.sin(ang)*r;w.z=Math.cos(ang)*r;w.yaw=wRnd(-3,3);wPickGoal(w);scene.add(w.holder);WK.list.push(w)}
   WK.lamp=new T.PointLight(0xffd866,0,9,1.6);scene.add(WK.lamp);
   {const S=wMake(src,6,[0x23262e,0xf2f2f2]);S.holder.visible=false;wSetFace(S,'blank');scene.add(S.holder);WK.seventh=S}
   const b=document.createElement('div');b.style.cssText="position:fixed;z-index:5;transform:translate(-50%,-100%);padding:7px 14px;border-radius:99px;color:#4a5064;font:600 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(40,50,80,.14),inset 0 0 0 1px rgba(255,255,255,.7);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap";document.body.appendChild(b);WK.bub=b;
