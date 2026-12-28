@@ -2,45 +2,6 @@
 // 路徑都以網站根目錄為準（images/、videos/、embeds/），os/ 內使用時前面加 ../
 window.MF_PROJECTS = [
  {
-  "id": "2026-event-who-is-bullshitter",
-  "category": "event",
-  "title": "2026年 誰是瞎掰王 主視覺海報",
-  "year": "2026",
-  "client": "個人專案",
-  "role": "主視覺設計、海報系列設計",
-  "ar": 0.707,
-  "thumb": "images/2026-event-who-is-bullshitter-thumb.jpg",
-  "thumbType": "img",
-  "videos": [],
-  "images": [
-   "images/2026-event-who-is-bullshitter-01-truthteller.webp",
-   "images/2026-event-who-is-bullshitter-02-thinker.webp",
-   "images/2026-event-who-is-bullshitter-03-bullshitter.webp"
-  ],
-  "embed": null,
-  "link": null,
-  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">為自主創作的手機派對遊戲「誰是瞎掰王」製作的系列主視覺海報。遊戲裡有三種身分：知道答案的 Truthteller、負責指認的 Thinker，以及認真瞎掰的 Bullshitter。三張海報各以一個身分為主角，作為遊戲對外的宣傳視覺。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">三張共用同一套版型：上方是燈泡招牌標題，中段是拉開布幕的舞台，下方是標語與掃描加入遊戲的 QR code。固定的框架讓三張放在一起時看得出是同一個系列。</p>\n<p class=\"mb-6\">每一張把一個角色放大到前景，另外兩個退到後方，標語也跟著主角切換：Truthteller 是「答案只有一個人知道」、Thinker 是「誰在瞎掰？由你來指認」、Bullshitter 是「請絞盡腦汁瞎掰吧！」。看海報就能先認識三種身分各自要做什麼。</p>\n<p class=\"mb-6\">整體以紫紅色舞台搭配黃色燈泡與彩帶，營造綜藝節目的熱鬧感；四周飄浮的問號卡牌，呼應原本的卡牌桌遊玩法。</p>"
- },
- {
-  "id": "2026-event-exhibition-room",
-  "category": "event",
-  "title": "2026年 MingFly. 展覽廳 主視覺海報",
-  "year": "2026",
-  "client": "個人專案",
-  "role": "主視覺設計、海報版面設計",
-  "ar": 0.707,
-  "thumb": "images/2026-event-exhibition-room-thumb.jpg",
-  "thumbType": "img",
-  "videos": [],
-  "images": [
-   "images/2026-event-exhibition-room-01-day.webp",
-   "images/2026-event-exhibition-room-02-night.webp"
-  ],
-  "embed": null,
-  "link": null,
-  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">「MingFly. 展覽廳」是作品集網站 MingFly. OS 裡的一個 3D 展廳：一座帶鏡面隔板的四面展示櫃，收藏《OX 生存戰》的六位角色與「求職島」的島民造型，櫃子外有小銘機器人走動、打招呼。看似可愛的公仔收藏，其實藏著趁你沒注意時發生的怪事。這組海報是展覽廳的主視覺，分為亮燈與暗燈兩個版本。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">場景直接取自展覽廳本身：四面櫃、鏡中倒影、角色名牌都照實際展廳呈現，讓看過海報的人走進展覽廳時認得出來。</p>\n<p class=\"mb-6\">夢核式的詭異感來自尺度錯位：一顆巨大的公仔頭從櫃子後面探出來，雙手扣住櫃頂，整座展覽廳像是它的玩具盒。櫃外的小銘各有不同表情，最右邊那一隻手上抱著一顆公仔頭。</p>\n<p class=\"mb-6\">上方以寬版的「MingFly.」為主標，「EXHIBITION ROOM」拉開字距撐滿同樣寬度，角色的頭與嫩芽穿插在文字之間做出前後層次；整體加上細顆粒，增加老照片般的不真實感。</p>\n<p class=\"mb-6\">亮燈版乾淨明亮，越正常越顯得奇怪；暗燈版的大公仔眼睛全黑，只剩展示櫃的燈與小銘的螢幕臉在發光。兩張放在一起，就是展覽廳開燈與關燈的兩種面貌。</p>"
- },
- {
   "id": "2026-event-radiant-family-day",
   "category": "event",
   "title": "2026年 瑞儀光電家庭日",
@@ -319,6 +280,45 @@ window.MF_PROJECTS = [
   "embed": null,
   "link": null,
   "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n                                <p class=\"mb-6\">2025 台橡旺年會的主視覺設計，主題為「齊新出擊 贏橡未來」。年會以「超級瑪利歐」為主題，視覺的任務是把遊戲的歡樂感帶進會場，同時讓同仁一眼看出這是屬於台橡的年會，而不只是一張套用遊戲風格的海報。</p>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n                                <p class=\"mb-6\">畫面以「超級瑪利歐」的經典元素建立世界觀：藍天白雲、綠色水管、磚塊與問號方塊，中央放上一顆「Start」按鈕，呼應年會開場、新的一年正式啟動。標題字採用厚實的立體字，並以紅、綠、黃、藍四色呈現「贏橡未來」，延續遊戲標誌性的配色。</p>\n                                <p class=\"mb-6\">在遊戲元素之中，融入台橡自己的語言。標題字後方的輪胎與鞋子，對應台橡橡膠材料最貼近生活的應用產品，並與瑪利歐的帽子、手套並置，讓企業產品自然成為遊戲角色的一部分；帽子上的徽章也換成了台橡的企業標誌。畫面四周的彩色輪胎痕跡同樣呼應產品，並為靜態的版面帶入前進的動態感。</p>\n                                <p class=\"mb-6\">畫面中央的地球以點陣世界地圖呈現，上面的定位圖標標示台橡橫跨全球的設廠據點與分公司，代表公司的事業版圖與邁向全球的意象。地球被安排在水管與磚塊之間，像是遊戲裡等待闖關的世界地圖，把「贏向未來」的主題從口號轉化成具體的畫面。</p>\n                                <h4 class=\"text-xl font-bold text-brand-black mb-2\">延伸應用</h4>\n                                <ul class=\"space-y-2 list-disc list-outside ml-5\">\n                                    <li><strong>會場佈置：</strong> 舞台背板、螢幕畫面。</li>\n                                    <li><strong>現場指引：</strong> 服務處立牌、遊戲辦法立牌。</li>\n                                    <li><strong>暖場遊戲：</strong> 「彩虹賽道挑戰賽」與「出發吧 台橡賽車手」的遊戲場地輸出。</li>\n                                    <li><strong>文宣品：</strong> 主視覺海報、邀請卡。</li>\n                                </ul>"
+ },
+ {
+  "id": "2026-event-who-is-bullshitter",
+  "category": "event",
+  "title": "2026年 誰是瞎掰王 主視覺海報",
+  "year": "2026",
+  "client": "個人專案",
+  "role": "主視覺設計、海報系列設計",
+  "ar": 0.707,
+  "thumb": "images/2026-event-who-is-bullshitter-thumb.jpg",
+  "thumbType": "img",
+  "videos": [],
+  "images": [
+   "images/2026-event-who-is-bullshitter-01-truthteller.webp",
+   "images/2026-event-who-is-bullshitter-02-thinker.webp",
+   "images/2026-event-who-is-bullshitter-03-bullshitter.webp"
+  ],
+  "embed": null,
+  "link": null,
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">為自主創作的手機派對遊戲「誰是瞎掰王」製作的系列主視覺海報。遊戲裡有三種身分：知道答案的 Truthteller、負責指認的 Thinker，以及認真瞎掰的 Bullshitter。三張海報各以一個身分為主角，作為遊戲對外的宣傳視覺。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">三張共用同一套版型：上方是燈泡招牌標題，中段是拉開布幕的舞台，下方是標語與掃描加入遊戲的 QR code。固定的框架讓三張放在一起時看得出是同一個系列。</p>\n<p class=\"mb-6\">每一張把一個角色放大到前景，另外兩個退到後方，標語也跟著主角切換：Truthteller 是「答案只有一個人知道」、Thinker 是「誰在瞎掰？由你來指認」、Bullshitter 是「請絞盡腦汁瞎掰吧！」。看海報就能先認識三種身分各自要做什麼。</p>\n<p class=\"mb-6\">整體以紫紅色舞台搭配黃色燈泡與彩帶，營造綜藝節目的熱鬧感；四周飄浮的問號卡牌，呼應原本的卡牌桌遊玩法。</p>"
+ },
+ {
+  "id": "2026-event-exhibition-room",
+  "category": "event",
+  "title": "2026年 MingFly. 展覽廳 主視覺海報",
+  "year": "2026",
+  "client": "個人專案",
+  "role": "主視覺設計、海報版面設計",
+  "ar": 0.707,
+  "thumb": "images/2026-event-exhibition-room-thumb.jpg",
+  "thumbType": "img",
+  "videos": [],
+  "images": [
+   "images/2026-event-exhibition-room-01-day.webp",
+   "images/2026-event-exhibition-room-02-night.webp"
+  ],
+  "embed": null,
+  "link": null,
+  "detailsHTML": "<h4 class=\"text-xl font-bold text-brand-black mb-2\">專案背景</h4>\n<p class=\"mb-6\">「MingFly. 展覽廳」是作品集網站 MingFly. OS 裡的一個 3D 展廳：一座帶鏡面隔板的四面展示櫃，收藏《OX 生存戰》的六位角色與「求職島」的島民造型，櫃子外有小銘機器人走動、打招呼。看似可愛的公仔收藏，其實藏著趁你沒注意時發生的怪事。這組海報是展覽廳的主視覺，分為亮燈與暗燈兩個版本。</p>\n<h4 class=\"text-xl font-bold text-brand-black mb-2\">設計思維</h4>\n<p class=\"mb-6\">場景直接取自展覽廳本身：四面櫃、鏡中倒影、角色名牌都照實際展廳呈現，讓看過海報的人走進展覽廳時認得出來。</p>\n<p class=\"mb-6\">夢核式的詭異感來自尺度錯位：一顆巨大的公仔頭從櫃子後面探出來，雙手扣住櫃頂，整座展覽廳像是它的玩具盒。櫃外的小銘各有不同表情，最右邊那一隻手上抱著一顆公仔頭。</p>\n<p class=\"mb-6\">上方以寬版的「MingFly.」為主標，「EXHIBITION ROOM」拉開字距撐滿同樣寬度，角色的頭與嫩芽穿插在文字之間做出前後層次；整體加上細顆粒，增加老照片般的不真實感。</p>\n<p class=\"mb-6\">亮燈版乾淨明亮，越正常越顯得奇怪；暗燈版的大公仔眼睛全黑，只剩展示櫃的燈與小銘的螢幕臉在發光。兩張放在一起，就是展覽廳開燈與關燈的兩種面貌。</p>"
  },
  {
   "id": "2026-event-key-visual-practice",
