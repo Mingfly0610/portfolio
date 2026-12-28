@@ -493,7 +493,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf],html[data-prf=off] .nm-bar,.nm-bar[
   /* 關於本機：欄位名稱不換行，作品分類另起一行 */
   .sysinfo dl { grid-template-columns: max-content minmax(0, max-content); justify-content: center; max-width: 100%; }
   .sysinfo dt { white-space: nowrap; } .sysinfo dd { white-space: normal; }
-  .sysinfo .sys-cat { display: block; margin-left: -.5em; } .sysinfo .sys-cat i { display: inline-block; }
+  .sysinfo .sys-cat { display: block; } .sysinfo .sys-cat i { display: inline-block; }
   .sheet.is-light { background: #FCFCFC; color: #111; } .sheet.is-dark { background: #111; }
   .sheet.is-frame .scroll { padding: 0; overflow: hidden; } .sheet.is-frame .app-frame { top: var(--sbh); height: calc(100% - var(--sbh)); } .sheet.is-dark .app-frame { background: #111; }
   .grid { position: absolute; left: 0; right: 0; top: calc(var(--sbh) + 24px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 0 18px; text-align: center; font-size: 11px; letter-spacing: .01em; }
@@ -1261,7 +1261,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
     host.insertAdjacentHTML('beforeend', `<div class="sysinfo"><img src="${APPS.mingfly.icon}" alt=""><h3>MingFly. OS</h3><div class="ver">版本 2026</div>
-      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件<span class="sys-cat"><i>（平面視覺設計 ${n('event')}・</i><i>動態設計 ${n('animation')}・</i><i>互動網頁設計 ${n('programming')}）</i></span></dd>
+      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件 <span class="sys-cat"><i>(平面視覺設計 ${n('event')}・</i><i>動態設計 ${n('animation')}・</i><i>互動網頁設計 ${n('programming')})</i></span></dd>
       <dt>製作</dt><dd>運用 AI 協作完成</dd><dt>字體</dt><dd>Syne</dd></dl>
       <div class="cp">© 2026 MingFly. All rights reserved.</div></div>`);
     if (window.__egg) window.__egg(host);
