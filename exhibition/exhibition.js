@@ -156,7 +156,7 @@ function faceObservable(f){const a=f*Math.PI/2,l=Math.hypot(cam.position.x,cam.p
 function startMirror(type,force){const vill=items.filter(i=>i.hp&&!i.headOff&&(force||!faceObservable(i.face)));const it=vill[(Math.random()*vill.length)|0];if(!it)return false;
   FX.mirror={type,it,until:performance.now()/1000+7+Math.random()*3,t0:0};
   if(type==='ghost'){const g=mkGhost();faces[it.face].add(g);const sgn=Math.random()<.5?-1:1;g.position.set(Math.max(-3.1,Math.min(3.1,it.holder.position.x+sgn*(it.face===0?1.3:.56))),PL+it.tier*TH+.12,CORE+.75);g.rotation.y=Math.PI}}
-let fxNow=0;
+let fxNow=0,darkEnd=-99;
 FXH.on=()=>{const e=FX.mirror;if(!e)return;e.saved=e.it.spin.rotation.y;
   if(e.type==='ghost'&&FX.ghost)FX.ghost.visible=true;
   else if(e.type==='turn'){e.it.spin.rotation.y=Math.PI;if(e.it.hp)e.hsaved=e.it.hp.rotation.z,e.it.hp.rotation.z=.5}
@@ -302,7 +302,7 @@ function fxUpdate(dt,now){
   FX.nextDark-=dt;if(FX.nextDark<=0&&FX.darkT<0&&!WK.ev){startDark();FX.nextDark=49+Math.random()*35}
   let dk=1;
   if(FX.darkT>=0){FX.darkT+=dt;const T0=FX.darkT,D=3;
-    if(T0<.15)dk=1-T0/.15*.97;else if(T0<D-.5)dk=.03;else if(T0<D)dk=.03+(Math.random()<.5?.5:0);else {dk=1;FX.darkT=-1;window.__sfx&&window.__sfx('lights')}
+    if(T0<.15)dk=1-T0/.15*.97;else if(T0<D-.5)dk=.03;else if(T0<D)dk=.03+(Math.random()<.5?.5:0);else {dk=1;FX.darkT=-1;darkEnd=now;window.__sfx&&window.__sfx('lights')}
     if(!FX.darkSwap&&T0>1.3){FX.darkSwap=true;doSwap()}}
   // 眼睛變黑（持續約 5 秒，中間短暫恢復又變黑）
   FX.nextEye-=dt;if(FX.nextEye<=0&&!FX.eye&&!WK.ev&&FX.darkT<0){const it=pickSeenVillager();if(it&&faceMat(it)){FX.eye={it,t:0};window.__sfx&&window.__sfx('eye');FX.nextEye=42+Math.random()*42}else FX.nextEye=6}
@@ -311,7 +311,7 @@ function fxUpdate(dt,now){
   FX.nextPlate-=dt;if(FX.nextPlate<=0&&!FX.plate){const c=items.filter(i=>i.seen&&!i.fxBusy);if(c.length){const it=c[(Math.random()*c.length)|0];FX.plate={it,t:0,tex:mkPlateTex(PLATE_TXT[(Math.random()*PLATE_TXT.length)|0])};window.__sfx&&window.__sfx('plate')}FX.nextPlate=28+Math.random()*35}
   if(FX.plate){const e=FX.plate;e.t+=dt;const bad=e.t<3.2&&!((e.t>.8&&e.t<.9)||(e.t>1.7&&e.t<1.78));e.it.pm.material.map=bad?e.tex:e.it.plate;if(e.t>3.3){e.it.pm.material.map=e.it.plate;e.tex.dispose();FX.plate=null}}
   // 公仔不見了：趁你沒看的時候消失一陣子，再悄悄回來
-  FX.nextVanish-=dt;if(FX.nextVanish<=0&&!FX.vanish){const c=items.filter(i=>!i.seen&&i.holder.visible&&!i.fxBusy);if(c.length){const it=c[(Math.random()*c.length)|0];it.holder.visible=false;FX.vanish={it,t:0,peekAt:it.hp&&Math.random()<.4?10+Math.random()*16:-1}}FX.nextVanish=42+Math.random()*49}
+  FX.nextVanish-=dt;if(FX.nextVanish<=0&&!FX.vanish){const c=items.filter(i=>!i.seen&&i.holder.visible&&!i.fxBusy);if(c.length){const it=c[(Math.random()*c.length)|0];it.holder.visible=false;FX.vanish={it,t:0,peekAt:it.hp&&Math.random()<(window.__dexNeed&&window.__dexNeed('peek')?.8:.4)?10+Math.random()*16:-1}}FX.nextVanish=42+Math.random()*49}
   if(FX.vanish){const e=FX.vanish;e.t+=dt;if(e.peekAt>0&&e.t>e.peekAt&&!FX.peek&&!FX.eye&&FX.darkT<0&&FX.brownT<0&&!FX.drop&&Math.hypot(cam.position.x,cam.position.z)<32){e.peekAt=-1;startPeek(e.it)}
   if(e.t>22&&!e.it.seen&&!FX.peek&&e.peekAt<0||e.t>22&&!e.it.seen&&e.peekAt>0&&e.t>e.peekAt+40){e.it.holder.visible=true;FX.vanish=null}}
   // 燈光忽明忽暗（局部變暗＋抖動）
@@ -325,6 +325,22 @@ function fxUpdate(dt,now){
   FX.elapsed+=dt;  return dk}
 window.__fx=(n)=>{if(n==='ghost')startMirror('ghost',1);if(n==='turn')startMirror('turn',1);if(n==='dark')startDark();if(n==='drop'){const it=items.find(i=>i.hp&&i.seen&&!i.headOff);if(it&&!FX.drop)startDrop(it)}if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen&&i.hp);if(it){it.holder.visible=false;FX.vanish={it,t:0,peekAt:-1}}}if(n.indexOf('peek')===0){const it=items.find(i=>i.hp&&!i.headOff);if(it&&!FX.peek)startPeek(it,n.split(':')[1])}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
   if(n==='tilt'){items.forEach(i=>{if(i.hp)i.stare=30})};if(FX.mirror)FX.mirror.until=1e9};
+/* 怪事圖鑑：回傳此刻畫面上「看得到」的怪事代號（面板與收錄紀錄在 dex.js） */
+window.MF_DEXPROBE=()=>{const out=[];if(CR.on||window.__pause)return out;
+  const v=new T.Vector3(),H=wrap.clientHeight,k=2*Math.tan(cam.fov*Math.PI/360);
+  /* 在畫面中間範圍內，而且夠大看得清楚（約 40px 以上） */
+  const vis=(it,mx=.92,my=.86)=>{if(!it||!seenInfo(it).seen)return false;it.holder.getWorldPosition(v);v.y+=1;if(1.8*H/(k*cam.position.distanceTo(v))<40)return false;v.project(cam);return Math.abs(v.x)<mx&&Math.abs(v.y)<my};
+  const a=WB.act;if(a){const it=WB.c[a.who];if(vis(it)){if(a.k==='A')out.push('swap');if(a.k==='B')out.push('eyes');if(a.k==='C'&&a.t>1.8)out.push('boom')}}
+  if(FX.drop&&FX.drop.phase>0&&vis(FX.drop.it))out.push('drop');
+  if(FX.mirror&&facing()===FX.mirror.it.face&&vis(FX.mirror.it,.7,.8))out.push('mirror');
+  if(FX.darkT<0&&FX.darkSwap&&fxNow-darkEnd<3&&items.some(i=>i.seen))out.push('dark');
+  if(FX.eye&&vis(FX.eye.it))out.push('black');
+  if(FX.plate&&vis(FX.plate.it))out.push('plate');
+  if(FX.vanish&&FX.vanish.t>1&&vis(FX.vanish.it,.6,.7))out.push('vanish');
+  if(FX.peek&&FX.peek.t>.5)out.push('peek');
+  if(items.some(i=>i.hp&&!i.headOff&&i.stare>12&&Math.abs(i.hp.rotation.z)>.3&&vis(i)))out.push('tilt');
+  if(TF.w&&wSeen(TF.w).center)out.push('thief');
+  return out};
 window.__itemInfo=i=>{const it=items[i];const v=new T.Vector3();it.holder.getWorldPosition(v);return [v.x,v.y,v.z,it.face]};
 window.__fxInfo=()=>FX.mirror?{face:FX.mirror.it.face,gx:FX.ghost?FX.ghost.position.x:null,idx:items.indexOf(FX.mirror.it)}:null;
 window.__setDark=t=>{FX.darkT=t;FX.darkSwap=true};
