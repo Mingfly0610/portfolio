@@ -731,7 +731,7 @@ function crUpdate(dt){
     if(k<.55){const q=k/.55;cv.style.transform='scale(1,'+(1-.985*q*q).toFixed(4)+')'}
     else{const q=(k-.55)/.45;cv.style.transform='scale('+(1-q).toFixed(3)+',.015)';cv.style.filter='brightness(3)'}
     dk=1;if(k>=1&&!CR.blk){CR.blk=1;cv.style.visibility='hidden';if(fx)fx.remove();CR.fx=null;const k2=document.createElement('div');k2.style.cssText='position:fixed;inset:0;z-index:60;background:#000';document.body.appendChild(k2)}
-    if(t>11.4&&!CR.sent){CR.sent=true;try{parent!==window&&parent.postMessage({mf:'exh-crashed'},'*')}catch(e){}}
+    if(t>11.4&&!CR.sent){CR.sent=true;window.__dexCrash&&window.__dexCrash();   /* 就算沒拍到畫面，崩解也一定要記下來 */try{parent!==window&&parent.postMessage({mf:'exh-crashed'},'*')}catch(e){}}
   }
   return dk;
 }
