@@ -17,7 +17,7 @@ const css=document.createElement('style');css.textContent=`
 .big{background:linear-gradient(165deg,rgba(255,255,255,var(--big)),rgba(236,240,250,calc(var(--big) - .16)) 55%,rgba(244,246,252,calc(var(--big) - .08)))!important;-webkit-backdrop-filter:blur(var(--bb)) saturate(1.35) brightness(1.12)!important;backdrop-filter:blur(var(--bb)) saturate(1.35) brightness(1.12)!important}
 .mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .r{width:44px;height:44px;border-radius:22px;top:8px}
-#hud{left:50%!important;top:8px!important;transform:translateX(-50%);height:44px;padding:0 16px!important;border-radius:22px!important;display:flex;align-items:center;white-space:nowrap;pointer-events:none}#hud b{font-size:13px!important}
+#hud{left:50%!important;top:8px!important;transform:translateX(-50%)!important;height:44px;padding:0 16px!important;border-radius:22px!important;display:flex;align-items:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:scale .2s}#hud:active{scale:.96}#hud b{font-size:13px!important}
 #snd{right:12px!important;top:8px!important;width:44px!important;height:44px!important;border-radius:22px!important}
 .tabs{left:12px;right:12px;bottom:28px;height:52px;border-radius:26px;padding:4px!important;justify-content:flex-start;touch-action:none}
 .tabs span{position:relative;z-index:1;flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:12px}.tabs span.on{font-weight:700}
@@ -34,10 +34,11 @@ document.head.appendChild(css);
 const el=(cls,html,tag='div')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;document.body.appendChild(e);return e};
 const svg=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
 if(parent!==window){const b=el('mk r',svg('<path d="M15 5l-7 7 7 7"/>'),'button');b.style.left='12px';b.setAttribute('aria-label','返回');b.onclick=()=>parent.postMessage({mf:'exh-close'},'*')}
-const info=el('mk r',svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>'),'button');info.style.right='64px';info.setAttribute('aria-label','公仔來源');
 const sheet=el('mk big sheet off-v','<u></u>'+document.getElementById('src').innerHTML);
-info.onclick=()=>sheet.classList.toggle('off-v');
-document.addEventListener('pointerdown',e=>{if(!sheet.contains(e.target)&&!info.contains(e.target))sheet.classList.add('off-v')},true);
+// 和電腦版一樣：點中間的「展覽廳」標題看說明
+const hud=document.getElementById('hud');hud.setAttribute('role','button');hud.setAttribute('aria-label','展覽廳說明');
+hud.addEventListener('click',()=>sheet.classList.toggle('off-v'));
+document.addEventListener('pointerdown',e=>{if(!sheet.contains(e.target)&&!hud.contains(e.target))sheet.classList.add('off-v')},true);
 const hint=el('mk hint','左右滑動旋轉・雙指縮放');let ht;
 const say=t=>{hint.textContent=t;hint.classList.remove('off-v');clearTimeout(ht);ht=setTimeout(()=>hint.classList.add('off-v'),4000)};say(hint.textContent);
 // 底部分頁：點選或按住拖曳，按住時滑塊變成透明透鏡
