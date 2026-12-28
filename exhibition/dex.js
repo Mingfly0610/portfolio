@@ -1,0 +1,74 @@
+/* 怪事圖鑑（精修液態玻璃）：收錄看過的怪事，紀錄存在瀏覽器（mingfly-dex-v1） */
+(function(){
+if(!window.MF_DEXPROBE)return;
+const PH=!!window.MF_PH;
+/* [代號, 名稱, 收錄後的說明, 未收錄的提示] */
+const D=[['swap','換牌','趁沒看時換裝','有人趁你不注意'],['eyes','睜眼','盯著天使太久','天使不喜歡被盯著'],['boom','想到爆炸','想得太用力了','有人想太多了'],['drop','掉頭','看著看著就掉了','看久一點會掉'],
+['mirror','鏡中異象','鏡子裡不太一樣','鏡子裡好像有人'],['dark','熄燈換位','燈亮後位置換了','燈一暗要注意'],['black','黑眼','眼睛全黑了','看看它的眼睛'],['plate','名牌低語','名牌寫了別的字','名牌在說話'],
+['vanish','公仔失蹤','有一格空了','少了誰？'],['peek','探頭','貼著鏡頭看你','邊緣有東西'],['tilt','歪頭','頭慢慢歪了','被盯太久了'],['thief','機器人偷頭','小銘抱走一顆頭','機器人不老實']];
+const KEY='mingfly-dex-v1',N=D.length;let got={};
+try{got=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const has=id=>!!got[id],count=()=>D.filter(d=>has(d[0])).length,no=i=>'No.'+String(i+1).padStart(2,'0');
+window.__dexNeed=id=>!has(id);
+const INK='#1d1f23';
+const edge='box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(30,34,45,.07),0 0 0 .5px rgba(30,34,45,.10),0 4px 14px -6px rgba(30,34,45,.22)!important';
+const bg=PH?'background:rgba(255,255,255,var(--tint))!important;-webkit-backdrop-filter:blur(var(--bs)) saturate(1.25)!important;backdrop-filter:blur(var(--bs)) saturate(1.25)!important'
+  :'background:rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(14px) saturate(1.25)!important;backdrop-filter:blur(14px) saturate(1.25)!important';
+const css=document.createElement('style');css.textContent=`
+#hud,#snd,#dexb,#dext{${bg};${edge};color:${INK}!important}
+.mk:not(.sheet):not(.card),.mk.card,.mk.sheet{${edge}}
+#dexb,#dext,#dexw{box-sizing:border-box;font:700 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;color:${INK};-webkit-tap-highlight-color:transparent}
+#dexb{position:fixed;z-index:6;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;right:82px;top:18.5px;height:46px;border-radius:23px;padding:0 18px;transition:scale .2s}
+#dexb:active{scale:.96}#dexb span{font-weight:500;color:#6a6d75}
+#dexb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dexb i{display:none}
+#dext{position:fixed;z-index:9;left:50%;top:84px;display:flex;align-items:center;gap:12px;padding:7px 18px 7px 7px;border:0;border-radius:16px;white-space:nowrap;cursor:pointer;text-align:left;opacity:0;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .3s,transform .3s}
+#dext.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#dext img{width:42px;height:42px;border-radius:10px}#dext small{display:block;font-size:11px;font-weight:500;color:#6a6d75}
+#dexw{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(25,27,34,.2);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#dexw.on{opacity:1;visibility:visible}
+#dexp{position:relative;box-sizing:border-box;width:860px;max-width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;border-radius:22px;padding:24px 28px;background:rgba(246,247,249,.8);-webkit-backdrop-filter:blur(40px) saturate(1.05);backdrop-filter:blur(40px) saturate(1.05);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 0 0 .5px rgba(30,34,45,.14),0 24px 60px -24px rgba(30,34,45,.4)}
+.dx-h{display:flex;align-items:baseline;justify-content:space-between;padding-right:40px}.dx-h b{font-size:17px}.dx-h span{font-size:12px;font-weight:500;color:#6a6d75}
+.dx-bar{height:2px;background:rgba(30,34,45,.1);margin:12px 0 16px}.dx-bar div{height:100%;background:${INK};transition:width .4s}
+.dx-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 14px}
+.dx-t{aspect-ratio:1;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 .5px rgba(30,34,45,.14)}
+.dx-t img{width:100%;height:100%;object-fit:cover;display:block}.dx-t svg{width:88%;height:88%;fill:rgba(40,42,50,.13)}
+.got .dx-t{background:#fff;box-shadow:0 0 0 .5px rgba(30,34,45,.14),0 2px 6px -3px rgba(30,34,45,.25)}
+.dx-n{font-size:10px;font-weight:500;color:#777a82;margin-top:7px;letter-spacing:.04em}.dx-g b{display:block;font-size:13px;color:#80838b}.dx-g .got b{color:${INK}}
+.dx-g small{display:block;font-size:10px;font-weight:500;color:#6a6d75;line-height:1.35}
+.dx-f{margin-top:16px;padding-top:12px;border-top:.5px solid rgba(30,34,45,.14);display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;color:#55585f}
+#dexx{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:#55585f;font:300 24px/1 -apple-system,sans-serif;cursor:pointer}
+#dexu{display:none;width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.16);margin:0 auto 12px}`+(PH?`
+#dexb{right:64px;top:8px;width:44px;height:44px;padding:0;border-radius:22px}#dexb em,#dexb span{display:none}
+#dexb i{display:block;position:absolute;right:-2px;top:-2px;min-width:16px;background:${INK};color:#fff;font:700 10px/16px sans-serif;border-radius:8px;padding:0 3px}
+#dext{top:62px}#dexw{align-items:flex-end;padding:0}
+#dexp{max-height:86%;border-radius:22px 22px 0 0;padding:10px 14px calc(22px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s}#dexw.on #dexp{transform:none}
+#dexu{display:block}#dexx{top:18px;right:8px}
+.dx-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.dx-g b{font-size:12px}
+@media (max-width:374px){#hud{padding:0 8px!important}#dexb{right:60px}}`:'');
+document.head.appendChild(css);
+const el=(tag,id,html,parent)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;(parent||document.body).appendChild(e);return e};
+const btn=el('button','dexb','<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.600 3.500 5v13.500c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5c-3.500-.4-6.500 0-8.500 1.500zM12 6.500V20"/></svg><em style="font-style:normal">圖鑑</em><span></span><i></i>');
+const toast=el('button','dext','<img alt=""><div><small></small><div></div></div>');
+const wrap=el('div','dexw','<div id="dexp" role="dialog" aria-label="怪事圖鑑"></div>'),panel=wrap.firstChild;
+const sil='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M29 37a21 21 0 1 0 42 0a21 21 0 1 0-42 0zM37.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0zM52.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0z"/><path d="M31 92c0-22 5-34 19-34s19 12 19 34z"/></svg>';
+function paint(){const n=count();btn.querySelector('span').textContent=n+' / '+N;btn.querySelector('i').textContent=n;btn.setAttribute('aria-label','怪事圖鑑，已收錄 '+n+' 件，共 '+N+' 件');
+  panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>怪事圖鑑</b><span>已收錄 '+n+' / '+N+'</span></div><div class="dx-bar"><div style="width:'+(n/N*100)+'%"></div></div><div class="dx-g">'+
+    D.map(([id,name,done,tip],i)=>{const g=has(id);return '<div class="'+(g?'got':'')+'"><div class="dx-t">'+(g?'<img src="dex/'+id+'.jpg" alt="'+name+'">':sil)+'</div><div class="dx-n">'+no(i)+'</div><b>'+(g?name:'未收錄')+'</b><small>'+(g?done:tip)+'</small></div>'}).join('')+
+    '</div><div class="dx-f"><span>'+(n<N?'在展覽廳多看一會兒，怪事就會出現':'全部收錄完成')+'</span><span>'+(n<N?'還差 '+(N-n)+' 件':'')+'</span></div>'}
+const open=()=>{paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>wrap.classList.remove('on');
+btn.onclick=open;toast.onclick=open;
+wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.id==='dexx')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const queue=[];let tt=0;
+function next(){if(tt||!queue.length)return;const i=queue.shift(),[id,name]=D[i];
+  toast.querySelector('img').src='dex/'+id+'.jpg';toast.querySelector('small').textContent='新發現 · '+no(i);toast.querySelector('div div').textContent=name;
+  if(!wrap.classList.contains('on'))toast.classList.add('on');
+  tt=setTimeout(()=>{toast.classList.remove('on');setTimeout(()=>{tt=0;next()},400)},3400)}
+/* 連續看到約 0.6 秒才收錄；圖鑑打開時不算 */
+const hit={};
+setInterval(()=>{if(document.hidden||wrap.classList.contains('on'))return;const now=window.MF_DEXPROBE();
+  D.forEach(([id],i)=>{hit[id]=now.includes(id)?(hit[id]||0)+1:0;if(hit[id]>=3&&!has(id)){got[id]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}queue.push(i);paint();next()}})},200);
+window.__dex={open,close,D};
+paint();
+})();
