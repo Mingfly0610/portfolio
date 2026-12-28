@@ -121,9 +121,23 @@ const sx8=i=>(i-3.5)*1.12, sx4=i=>(i-1.5)*1.95;
 [[false,1,'男'],[true,0,'女']].forEach(([girl,tier,s])=>{for(let i=0;i<8;i++)place(mk(girl,{hat:0,outfit:i,color:i,pants:i%4}),1,tier,sx8(i),{label:(girl&&FIT_F[i])||FIT[i],sub:'求職島・'+s,accent:JI,fixed:JS})});
 // 面 2：髮型（上排男、下排女）
 [[false,1,'男',HAIR_M],[true,0,'女',HAIR_F]].forEach(([girl,tier,s,N])=>{for(let k=0;k<4;k++)place(mk(girl,{hair:k,hat:3,outfit:1,color:k+(girl?4:0),pants:k}),2,tier,sx4(k),{label:N[k],sub:'求職島・'+s,accent:JI,fixed:JS})});
-// 面 3：帽子（上排男、下排女）
-[[false,1,'男'],[true,0,'女']].forEach(([girl,tier,s])=>{for(let k=0;k<4;k++)place(mk(girl,{hair:0,hat:k,outfit:0,color:k+(girl?4:0),pants:k}),3,tier,sx4(k),{label:HAT[k],sub:'求職島・'+s,accent:JI,fixed:JS})});
+// 面 3：帽子（下排左男右女；上排是《誰是瞎掰王》）
+[[false,'男'],[true,'女']].forEach(([girl,s])=>{for(let k=0;k<4;k++)place(mk(girl,{hair:0,hat:k,outfit:0,color:k+(girl?4:0),pants:k}),3,0,sx8(k+(girl?4:0)),{label:HAT[k],sub:'求職島・'+s,accent:JI,fixed:JS})});
 
+
+/* ---------- 誰是瞎掰王：帽子面上排 ---------- */
+// 展廳裡的其他公仔沒有描邊：拿掉模型的黑色外殼，材質與亮度比照 OX；只有問號泡泡留淺灰邊，避免融進白背景
+function wibStyle(root){
+  root.updateMatrixWorld(true); const lines=[],solid=[],done=new Set(),c=o=>new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+  root.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+    if(m.name==='outline'){lines.push(o);return}
+    solid.push(o); if(done.has(m))return; done.add(m); m.roughness=.55; m.metalness=0;
+    const hi=Math.max(m.color.r,m.color.g,m.color.b); if(hi>.1)m.color.multiplyScalar(Math.min(1.3,1/hi))});
+  const bubble=solid.find(o=>o.material.map); const at=bubble&&c(bubble);
+  lines.forEach(o=>{const q=at&&c(o);if(q&&Math.hypot(q.x-at.x,q.y-at.y)<.12){   /* 泡泡本體在文字貼圖正後方 */o.material=o.material.clone();o.material.color.set(0x8f97aa)}else o.parent.remove(o)});
+}
+['Thinker','Truthteller','Bullshitter'].forEach((n,i)=>loader.load('models/'+n+'.glb',g=>{wibStyle(g.scene);
+  place(g.scene,3,1,(i-1)*2.6,{label:n,sub:'Who is Bullshitter',accent:0x8b6cf0,fixed:.54,zoff:.1})},undefined,e=>console.error('glb',n,e)));
 
 /* ---------- 怪事（低頻率，不看它才會發生）---------- */
 const FX={nextMirror:6,nextDark:35,nextEye:38,nextPlate:25,nextVanish:42,nextBrown:15,peek:null,nextDrop:49,drop:null,mirror:null,darkT:-1,darkSwap:false,eye:null,ghost:null,plate:null,vanish:null,brownT:-1,elapsed:0,shake:0};
