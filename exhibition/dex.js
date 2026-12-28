@@ -80,13 +80,15 @@ function passInfo(){if(!got.pass){got.pass={no:String(1+Math.floor(Math.random()
   const t=new Date(got.pass.d),p=v=>String(v).padStart(2,'0');return {no:'No. MF-'+t.getFullYear()+'-'+got.pass.no,date:t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())}}
 async function drawPass(){
   try{const f=new FontFace('MFSyne','url(../fonts/Syne.ttf)',{weight:'100 900'});document.fonts.add(await f.load())}catch(e){}
+  /* 中文固定用思源黑體（只含通行證用到的字），每台裝置看到的都一樣；改通行證文字時要重做字型子集 */
+  await Promise.all([400,500,700].map(async w=>{try{const f=new FontFace('MFHan','url(dex/pass-'+w+'.woff)',{weight:String(w)});document.fonts.add(await f.load())}catch(e){}}));
   const [seal,...imgs]=await Promise.all(['dex/seal.png',...D.map(d=>pic(d[0]))].map(loadImg));
-  const cv=document.createElement('canvas');cv.width=1280;cv.height=1002;const c=cv.getContext('2d'),F="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif",info=passInfo();
+  const cv=document.createElement('canvas');cv.width=1280;cv.height=1002;const c=cv.getContext('2d'),F="MFHan,'Noto Sans TC','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif",info=passInfo();
   /* 背景保持透明：存出來的 PNG 只有卡片和陰影 */
   const g=c.createLinearGradient(0,40,0,922);g.addColorStop(0,'#f7f8fa');g.addColorStop(1,'#e7e9ee');
   c.save();c.shadowColor='rgba(30,34,45,.35)';c.shadowBlur=40;c.shadowOffsetY=16;rr(c,40,40,1200,882,48);c.fillStyle=g;c.fill();c.restore();
   const text=(s,x,y,font,color,sp,align)=>{c.font=font;c.fillStyle=color;c.letterSpacing=sp||'0px';c.textAlign=align||'left';c.fillText(s,x,y);c.letterSpacing='0px'};
-  text('MingFly.',100,142,'800 44px MFSyne,'+F,INK);text('EXHIBITION PASS',1180,136,'500 22px '+F,'#777a82','5px','right');
+  text('MingFly.',100,142,'800 44px MFSyne,'+F,INK);text('EXHIBITION PASS',1180,142,'800 22px MFSyne,'+F,'#777a82','3px','right');
   text('展覽廳通行證',100,214,'700 56px '+F,INK,'3px');text('12 件怪事全數收錄，特此認定為「怪事目擊者」。',100,268,'400 26px '+F,'#55585f');
   const S=(1080-5*16)/6;
   imgs.forEach((m,i)=>{const x=100+(i%6)*(S+16),y=308+Math.floor(i/6)*(S+16);c.save();rr(c,x,y,S,S,18);c.fillStyle='#fff';c.fill();c.clip();
@@ -94,7 +96,7 @@ async function drawPass(){
   c.fillStyle='rgba(30,34,45,.12)';c.fillRect(100,714,1080,2);
   text('編號',100,784,'500 20px '+F,'#777a82','3px');text(info.no,100,828,'700 30px '+F,INK);
   text('認定日期',440,784,'500 20px '+F,'#777a82','3px');text(info.date,440,828,'700 30px '+F,INK);
-  if(seal){c.save();c.translate(1076,808);c.rotate(-12*Math.PI/180);c.drawImage(seal,-112,-112,224,224);c.restore()}
+  if(seal){c.save();c.translate(1076,776);c.rotate(-12*Math.PI/180);c.drawImage(seal,-112,-112,224,224);c.restore()}
   return cv}
 async function showPass(){
   panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>展覽廳通行證</b><span>'+(PH?'也可以長按圖片儲存':'')+'</span></div><img class="dx-p" alt="展覽廳通行證"><div class="dx-pb"><button class="sub" id="dexback">返回圖鑑</button><button id="dexsave">儲存圖片</button></div>';
