@@ -4710,6 +4710,11 @@ html[data-theme=dark]{
 #mf-whale canvas { display: block; }
 html[data-wall=whale] #mf-whale, #mf-whale.cap { display: block; } #mf-whale.cap { opacity: 0; }
 html[data-wall=whale] #wall { visibility: hidden; }
+/* 限定桌布「閉館後」（怪事圖鑑集滿才能選）：深色底，文字固定用淺色 */
+html[data-wall=hall] body, html[data-theme][data-wall=hall] body { background: #0c0c0b url(images/wallpaper/after-hours-desktop.jpg) center bottom / cover no-repeat fixed; }
+html[data-wall=hall] #wall { visibility: hidden; }
+html[data-wall=hall] .slogan, html[data-theme][data-wall=hall] .slogan { color: #f2f3f5; } html[data-wall=hall] .slogan em { color: var(--mf-em, #5b9bff); }
+html[data-wall=hall] .df-nm { color: #f2f3f5; text-shadow: 0 0 6px rgba(0,0,0,.75); }
 html[data-wall=whale] body { background: #000; } html[data-theme=light][data-wall=whale] body, html[data-theme=light] #mf-whale { background: #fafafa; }   /* 鯨魚桌布的淺色版 */
 /* 標語：強調字顏色跟著強調色；純色桌布可自選文字色 */
 .slogan em { color: var(--mf-em, var(--mf-acc, #3B82F6)); }
@@ -4783,6 +4788,8 @@ html[data-theme=dark] .win.is-settings .st-host { color: #f2f3f5; }
 @media (max-width: 700px), (hover: none) and (pointer: coarse) { #mf-whale, #mf-toast { display: none !important; } }
 </style>
 <script id="mfs-ui">
+/* 怪事圖鑑 12 件都收錄了，才開放限定桌布 */
+window.__mfHallOk = () => { try { const g = JSON.parse(localStorage.getItem('mingfly-dex-v1') || '{}'); return 'swap eyes boom drop mirror dark black plate vanish peek tilt thief'.split(' ').every(k => g[k]); } catch (e) { return false; } };
 /* ===== 設定 App 視窗內容（放在 Shadow DOM 裡，樣式不會和網站其他部分互相影響） ===== */
 window.__buildSettings = function (body) {
   const M = window.MFS; if (!M) return;
@@ -4823,6 +4830,7 @@ window.__buildSettings = function (body) {
 .w-ascii{background:#fff;font:9px/10px monospace;color:#9aa0ad;overflow:hidden;padding:4px;text-align:left}
 .w-whale{background:#000;position:relative;overflow:hidden}.w-whale canvas{position:absolute;inset:0;width:100%;height:100%}
 .w-solid{background:var(--solid,#3B82F6)}
+.w-hall{background:#0c0c0b url(images/wallpaper/after-hours-desktop.jpg) center bottom/cover}
 .st[data-theme=dark] .w-mine{background-color:#1a1d26}.st[data-theme=dark] .w-ascii{background:#1a1d26}
 input[type=range]{accent-color:var(--acc);width:190px}
 .val{width:40px;text-align:right;color:var(--win-sub);font-variant-numeric:tabular-nums}
@@ -4916,6 +4924,7 @@ input[type=range]{accent-color:var(--acc);width:190px}
         <div class="wl on" data-w="mine"><div class="pv w-mine"></div>踩地雷</div>
         <div class="wl" data-w="ascii"><div class="pv w-ascii">MING FLY PORT FOLIO ::: ### +++</div>ASCII</div>
         <div class="wl" data-w="whale"><div class="pv w-whale"><canvas id="whaleThumb" width="260" height="148"></canvas></div>ASCII 鯨魚</div>
+        <div class="wl" data-w="hall" hidden><div class="pv w-hall"></div>閉館後（限定）</div>
       </div></div>
     </section>
     <section class="pane" id="p-glass">
@@ -5091,6 +5100,7 @@ function makeSeg(seg,onChange){
   };
   $$('#walls .wl').forEach(w => w.onclick = () => { M.set('wall', w.dataset.w); markWall(); });
   markWall();
+  if (window.__mfHallOk()) $('#walls [data-w=hall]').hidden = false;
   // 鯨魚縮圖
   const drawThumb = () => { const t = $('#whaleThumb'); if (t) { const c = t.getContext('2d'); const lt = document.documentElement.dataset.theme === 'light'; c.fillStyle = lt ? '#fafafa' : '#000'; c.fillRect(0, 0, 260, 148); c.drawImage(M.whaleThumb, 0, 0); if (lt) { c.globalCompositeOperation = 'multiply'; c.drawImage(M.whaleThumb, 0, 0); c.drawImage(M.whaleThumb, 0, 0); c.globalCompositeOperation = 'source-over'; } } };   // 淺色縮圖字元細、容易太淡，疊兩層加深
   M.prepareWhale(); drawThumb();
@@ -5672,8 +5682,16 @@ function makeSeg(seg,onChange){
     }
   }
   const drawMine = (x, W, H, dark) => drawMineWall(x, W, H, { dark, icon: mineFlagIcon, iconScale: .84 });
+  const hallImg = new Image(); let hallWait = null;
+  function drawHall(x, W, H, then) {   // 限定桌布：圖片載入完成後再畫一次
+    x.fillStyle = '#0c0c0b'; x.fillRect(0, 0, W, H);
+    if (hallImg.complete && hallImg.naturalWidth) { const k = Math.max(W / hallImg.width, H / hallImg.height); x.drawImage(hallImg, (W - hallImg.width * k) / 2, H - hallImg.height * k, hallImg.width * k, hallImg.height * k); return; }
+    (hallWait = hallWait || []).push(then);
+    if (!hallImg.src) { hallImg.onload = () => { const q = hallWait; hallWait = null; q.forEach(f => f()); }; hallImg.src = 'images/wallpaper/after-hours-phone.jpg'; }
+  }
   window.__pwDraw = (x, W, H) => {
     const w = get('w'), dark = resolve() === 'dark';
+    if (w === 'hall') { drawHall(x, W, H, () => window.__pwRedraw && window.__pwRedraw()); return true; }
     if (w === 'dive' || w === 'whale') return w === 'whale';   // 鯨魚由 #pwhale 負責，這張畫布不用畫
     if (w === 'mine') drawMine(x, W, H, dark); else drawAscii(x, W, H, dark); return true;
   };
@@ -5692,7 +5710,8 @@ function makeSeg(seg,onChange){
   /* ---- 設定畫面 ---- */
   function thumb(c, w, dark) {
     const x = c.getContext('2d'), W = c.width, H = c.height;
-    if (w === 'dive') drawDive(x, W, H); else if (w === 'mine') drawMine(x, W, H, dark); else if (w === 'ascii') drawAscii(x, W, H, dark);
+    if (w === 'hall') drawHall(x, W, H, () => thumb(c, w, dark));
+    else if (w === 'dive') drawDive(x, W, H); else if (w === 'mine') drawMine(x, W, H, dark); else if (w === 'ascii') drawAscii(x, W, H, dark);
     else { x.fillStyle = dark ? '#000' : '#fafafa'; x.fillRect(0, 0, W, H); x.fillStyle = dark ? '#7aa8ff' : '#2f5fae'; x.font = '9px ' + FONT; ['    .:-=+*%#@@#*+=-:.    ', ' .-=*%#@@@@@@@@@@#*=-. ', '  .:-=+*%#@@@@%*+=-:.   ', '     .:-==++==-:.        '].forEach((r, i) => x.fillText(r, 6, 62 + i * 12)); }
   }
   window.__buildPhoneSettings = function (host, sheet, iosEl) {
@@ -5706,6 +5725,7 @@ function makeSeg(seg,onChange){
         <div class="ps-t" data-w="whale"><div class="ps-pv"><canvas width="180" height="224"></canvas></div>ASCII 鯨魚</div>
         <div class="ps-t" data-w="mine"><div class="ps-pv"><canvas width="180" height="224"></canvas></div>踩地雷</div>
         <div class="ps-t" data-w="ascii"><div class="ps-pv"><canvas width="180" height="224"></canvas></div>ASCII</div>
+        <div class="ps-t" data-w="hall"${window.__mfHallOk && window.__mfHallOk() ? '' : ' style="display:none"'}><div class="ps-pv"><canvas width="180" height="224"></canvas></div>閉館後</div>
       </div></div>
       <div class="ps-sec">液態玻璃</div>
       <div class="ps-card"><div class="ps-row"><div>折射效果<small>邊緣的光學折射（僅 Chrome／Edge）</small></div><div class="sw" id="prf"></div></div></div>
