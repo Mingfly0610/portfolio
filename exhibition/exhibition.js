@@ -355,7 +355,18 @@ window.MF_DEXSHOT=id=>{const t=DXT[id];if(!t)return null;try{
   cam.setViewOffset(W,H,(p.x+1)/2*W-s/2,(1-p.y)/2*H-s/2,s,s);renderer.render(scene,cam);
   const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.drawImage(renderer.domElement,0,0,300,300);
   cam.clearViewOffset();renderer.render(scene,cam);
-  if(id==='vanish'){g.strokeStyle='rgba(200,40,30,.85)';g.lineWidth=3;g.setLineDash([9,7]);g.beginPath();g.ellipse(150,150,50,82,0,0,Math.PI*2);g.stroke()}
+  if(id==='vanish'){const it=FX.vanish.it;
+    /* 只把消失的那一隻畫成白色遮罩 */
+    const keep=[],bg=scene.background,fg=scene.fog,om=scene.overrideMaterial,vis=it.holder.visible;it.holder.visible=true;it.spin.traverse(o=>{keep.push([o,o.layers.mask]);o.layers.enable(1)});
+    cam.setViewOffset(W,H,(p.x+1)/2*W-s/2,(1-p.y)/2*H-s/2,s,s);cam.layers.set(1);scene.background=new T.Color(0);scene.fog=null;scene.overrideMaterial=new T.MeshBasicMaterial({color:0xffffff});renderer.render(scene,cam);
+    const m=document.createElement('canvas');m.width=m.height=300;const mg=m.getContext('2d');mg.drawImage(renderer.domElement,0,0,300,300);
+    cam.layers.set(0);scene.background=bg;scene.fog=fg;scene.overrideMaterial=om;it.holder.visible=vis;keep.forEach(([o,k])=>o.layers.mask=k);cam.clearViewOffset();renderer.render(scene,cam);
+    const d=mg.getImageData(0,0,300,300),px=d.data,on=new Uint8Array(90000);for(let i=0;i<90000;i++)on[i]=px[i*4]>128?1:0;
+    /* 淡紅剪影＋紅色虛線輪廓 */
+    for(let y=0;y<300;y++)for(let x=0;x<300;x++){const i=y*300+x,o=i*4;let c2=[0,0,0,0];
+      if(on[i]){c2=[200,40,30,60];let edge=false;for(const [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>299||Y>299||!on[Y*300+X])edge=true}if(edge)c2=[200,40,30,((x+y)%14<9)?235:60]}
+      px[o]=c2[0];px[o+1]=c2[1];px[o+2]=c2[2];px[o+3]=c2[3]}
+    mg.putImageData(d,0,0);g.drawImage(m,0,0)}
   return c.toDataURL('image/jpeg',.82)}catch(e){cam.clearViewOffset();return null}};
 window.__itemInfo=i=>{const it=items[i];const v=new T.Vector3();it.holder.getWorldPosition(v);return [v.x,v.y,v.z,it.face]};
 window.__fxInfo=()=>FX.mirror?{face:FX.mirror.it.face,gx:FX.ghost?FX.ghost.position.x:null,idx:items.indexOf(FX.mirror.it)}:null;
