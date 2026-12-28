@@ -40,7 +40,15 @@ const css=document.createElement('style');css.textContent=`
 .got .dx-t{background:#fff;box-shadow:0 0 0 .5px rgba(30,34,45,.14),0 2px 6px -3px rgba(30,34,45,.25)}
 .dx-n{font-size:10px;font-weight:500;color:#777a82;margin-top:7px;letter-spacing:.04em}.dx-g b{display:block;font-size:13px;color:#80838b}.dx-g .got b{color:${INK}}
 .dx-g small{display:block;font-size:10px;font-weight:500;color:#6a6d75;line-height:1.35}
+.dx-s{font-size:10px;color:#777a82;letter-spacing:.12em;margin:16px 0 8px}
+.dx-x{display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;background:${INK};color:#fff}
+.dx-x img{width:76px;height:76px;border-radius:10px;object-fit:cover}.dx-x i{display:block;font:500 10px/1.4 inherit;font-style:normal;color:#a4a7af}.dx-x b{display:block;font-size:14px}.dx-x small{display:block;font-size:10px;font-weight:500;color:#c6c8ce;line-height:1.4}
 .dx-f{margin-top:16px;padding-top:12px;border-top:.5px solid rgba(30,34,45,.14);display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;color:#55585f}
+.dx-r{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:inset 1px 1px 0 #fff,0 0 0 .5px rgba(30,34,45,.14)}
+.dx-r b{display:block;font-size:14px}.dx-r small{display:block;font-size:11px;font-weight:500;color:#6a6d75;line-height:1.4}
+.dx-r button,.dx-pb button{flex:0 0 auto;border:0;border-radius:22px;height:44px;padding:0 20px;background:${INK};color:#fff;font:700 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;cursor:pointer}
+.dx-p{display:block;width:100%;height:auto;margin:14px 0;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.dx-pb{display:flex;justify-content:center;gap:10px}.dx-pb .sub{background:rgba(30,34,45,.08);color:${INK}}
 #dexx{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:#55585f;font:300 24px/1 -apple-system,sans-serif;cursor:pointer}
 #dexu{display:none;width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.16);margin:0 auto 12px}`+(PH?`
 #dexb{right:64px;top:8px;width:44px;height:44px;padding:0;border-radius:22px}#dexb em,#dexb span{display:none}
@@ -48,6 +56,7 @@ const css=document.createElement('style');css.textContent=`
 #dext{top:62px}#dexw{align-items:flex-end;padding:0}
 #dexp{max-height:86%;border-radius:22px 22px 0 0;padding:10px 14px calc(22px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s}#dexw.on #dexp{transform:none}
 #dexu{display:block}#dexx{top:18px;right:8px}
+.dx-s{margin:10px 0 6px}.dx-x{padding:8px}.dx-x img{width:48px;height:48px}
 .dx-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.dx-g b{font-size:12px}
 @media (max-width:374px){#hud{padding:0 8px!important}#dexb{right:60px}}`:'');
 document.head.appendChild(css);
@@ -59,14 +68,48 @@ const sil='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M29 37a21 21 
 function paint(){const n=count();btn.querySelector('span').textContent=n+' / '+N;btn.querySelector('i').textContent=n;btn.setAttribute('aria-label','怪事圖鑑，已收錄 '+n+' 件，共 '+N+' 件');
   panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>怪事圖鑑</b><span>已收錄 '+n+' / '+N+'</span></div><div class="dx-bar"><div style="width:'+(n/N*100)+'%"></div></div><div class="dx-g">'+
     D.map(([id,name,done,tip],i)=>{const g=has(id);return '<div class="'+(g?'got':'')+'"><div class="dx-t">'+(g?'<img src="'+pic(id)+'" alt="'+name+'">':sil)+'</div><div class="dx-n">'+no(i)+'</div><b>'+(g?name:'未收錄')+'</b><small>'+(g?done:tip)+'</small></div>'}).join('')+
-    '</div><div class="dx-f"><span>'+(n<N?'在展覽廳多看一會兒，怪事就會出現':'全部收錄完成')+'</span><span>'+(n<N?'還差 '+(N-n)+' 件':'')+'</span></div>'}
+    '</div>'+
+    /* 隱藏紀錄：經歷過崩解的人才看得到，不算在 12 件裡 */
+    (n===N?'<div class="dx-r"><div><b>獎勵已解鎖</b><small>限定桌布「閉館後」已加入「設定」的桌布</small></div><button id="dexpass">查看通行證</button></div>':'')+
+    (got.collapse?'<div class="dx-s">隱藏紀錄</div><div class="dx-x"><img src="'+pic('collapse')+'" alt="崩解"><div><i>No.13</i><b>崩解</b><small>安靜太久，整座展覽廳散掉了</small></div></div>':'')+
+    '<div class="dx-f"><span>'+(n<N?'在展覽廳多看一會兒，怪事就會出現':'全部收錄完成')+'</span><span>'+(n<N?'還差 '+(N-n)+' 件':'')+'</span></div>'}
+/* 通行證：集滿 12 件後，用自己的實拍畫成一張圖（可儲存） */
+const loadImg=src=>new Promise(res=>{const m=new Image();m.onload=()=>res(m);m.onerror=()=>res(null);m.src=src});
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+function passInfo(){if(!got.pass){got.pass={no:String(1+Math.floor(Math.random()*9999)).padStart(4,'0'),d:Math.max(...D.map(d=>got[d[0]]||0))};save(KEY,got)}
+  const t=new Date(got.pass.d),p=v=>String(v).padStart(2,'0');return {no:'No. MF-'+t.getFullYear()+'-'+got.pass.no,date:t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())}}
+async function drawPass(){
+  try{const f=new FontFace('MFSyne','url(../fonts/Syne.ttf)',{weight:'100 900'});document.fonts.add(await f.load())}catch(e){}
+  const [seal,...imgs]=await Promise.all(['dex/seal.png',...D.map(d=>pic(d[0]))].map(loadImg));
+  const cv=document.createElement('canvas');cv.width=1280;cv.height=1000;const c=cv.getContext('2d'),F="-apple-system,'PingFang TC','Noto Sans TC',sans-serif",info=passInfo();
+  c.fillStyle='#c9c9c4';c.fillRect(0,0,1280,1000);
+  const g=c.createLinearGradient(0,40,0,960);g.addColorStop(0,'#f7f8fa');g.addColorStop(1,'#e7e9ee');
+  c.save();c.shadowColor='rgba(30,34,45,.35)';c.shadowBlur=40;c.shadowOffsetY=16;rr(c,40,40,1200,920,48);c.fillStyle=g;c.fill();c.restore();
+  const text=(s,x,y,font,color,sp,align)=>{c.font=font;c.fillStyle=color;c.letterSpacing=sp||'0px';c.textAlign=align||'left';c.fillText(s,x,y);c.letterSpacing='0px'};
+  text('MingFly.',100,142,'800 44px MFSyne,'+F,INK);text('EXHIBITION PASS',1180,136,'500 22px '+F,'#777a82','5px','right');
+  text('展覽廳通行證',100,252,'700 56px '+F,INK,'3px');text('12 件怪事全數收錄，特此認定為「怪事目擊者」。',100,306,'400 26px '+F,'#55585f');
+  const S=(1080-5*16)/6;
+  imgs.forEach((m,i)=>{const x=100+(i%6)*(S+16),y=346+Math.floor(i/6)*(S+16);c.save();rr(c,x,y,S,S,18);c.fillStyle='#fff';c.fill();c.clip();
+    if(m){const k=Math.max(S/m.width,S/m.height);c.drawImage(m,x+(S-m.width*k)/2,y+(S-m.height*k)/2,m.width*k,m.height*k)}c.restore();rr(c,x,y,S,S,18);c.strokeStyle='rgba(30,34,45,.16)';c.lineWidth=1.5;c.stroke()});
+  c.fillStyle='rgba(30,34,45,.12)';c.fillRect(100,752,1080,2);
+  text('編號',100,822,'500 20px '+F,'#777a82','3px');text(info.no,100,866,'700 30px '+F,INK);
+  text('認定日期',440,822,'500 20px '+F,'#777a82','3px');text(info.date,440,866,'700 30px '+F,INK);
+  if(seal){c.save();c.translate(1076,846);c.rotate(-12*Math.PI/180);c.drawImage(seal,-112,-112,224,224);c.restore()}
+  return cv}
+async function showPass(){
+  panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>展覽廳通行證</b><span>'+(PH?'也可以長按圖片儲存':'')+'</span></div><img class="dx-p" alt="展覽廳通行證"><div class="dx-pb"><button class="sub" id="dexback">返回圖鑑</button><button id="dexsave">儲存圖片</button></div>';
+  const img=panel.querySelector('.dx-p'),btnSave=panel.querySelector('#dexsave');let url='',file=null;
+  panel.querySelector('#dexback').onclick=e=>{e.stopPropagation();paint()};
+  try{const cv=await drawPass();url=cv.toDataURL('image/png');img.src=url;cv.toBlob(b=>{if(b)try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}},'image/png')}catch(e){img.alt='這個瀏覽器無法產生圖片'}
+  const dl=()=>{const a=document.createElement('a');a.href=url;a.download='MingFly-pass.png';document.body.appendChild(a);a.click();a.remove()};
+  btnSave.onclick=()=>{if(!url)return;if(PH&&file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')dl()});else dl()}}
 const open=()=>{paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>wrap.classList.remove('on');
 btn.onclick=open;toast.onclick=open;
-wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.id==='dexx')close()});
+wrap.addEventListener('click',e=>{if(e.target.id==='dexpass'){showPass();return}if(e.target===wrap||e.target.id==='dexx')close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const queue=[];let tt=0;
-function next(){if(tt||!queue.length)return;const i=queue.shift(),[id,name]=D[i];
-  toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent='新發現 · '+no(i);toast.querySelector('div div').textContent=name;
+function next(){if(tt||!queue.length)return;const i=queue.shift(),hid=i===-1,all=i===-2,[id,name]=hid?['collapse','崩解']:all?['thief','通行證與限定桌布']:D[i];
+  toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent=all?'12 件全部收錄 · 獎勵解鎖':hid?'發現隱藏紀錄 · No.13':'新發現 · '+no(i);toast.querySelector('div div').textContent=name;
   if(!wrap.classList.contains('on'))toast.classList.add('on');
   tt=setTimeout(()=>{toast.classList.remove('on');setTimeout(()=>{tt=0;next()},400)},3400)}
 /* 連續看到約 0.6 秒才收錄；圖鑑打開時不算 */
@@ -75,8 +118,12 @@ setInterval(()=>{if(document.hidden||wrap.classList.contains('on'))return;const 
   D.forEach(([id],i)=>{hit[id]=now.includes(id)?(hit[id]||0)+1:0;if(hit[id]<3||(has(id)&&shots[id]))return;
     const url=window.MF_DEXSHOT&&window.MF_DEXSHOT(id);
     if(url){shots[id]=url;try{localStorage.setItem(SKEY,JSON.stringify(shots))}catch(e){}}
-    if(!has(id)){got[id]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}queue.push(i);next()}
+    if(!has(id)){got[id]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}queue.push(i);if(count()===N)queue.push(-2);next()}
     paint()})},200);
+/* 崩解當下只記錄、不跳通知；下次打開展覽廳才提示 */
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+window.__dexCrash=url=>{if(url&&!shots.collapse){shots.collapse=url;save(SKEY,shots)}if(!got.collapse){got.collapse=Date.now();save(KEY,got)}};
+if(got.collapse&&!got.collapseSeen)setTimeout(()=>{got.collapseSeen=1;save(KEY,got);queue.push(-1);next()},2500);
 window.__dex={open,close,D};
 paint();
 })();
