@@ -941,12 +941,12 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const P = window.MF_PROJECTS || [];
   const PHONE_Q = '(max-width: 700px), (hover: none) and (pointer: coarse)', isPhone = () => matchMedia(PHONE_Q).matches;   // 手機版的判斷（CSS 用同一組條件）
   const root = p => p ? (p.startsWith('http') ? p : p) : '';
-  const CAT = { event: '平面視覺設計', animation: '動態設計', programming: '程式設計' };
+  const CAT = { event: '平面視覺設計', animation: '動態設計', programming: '互動網頁設計' };
   // App 清單：三個分類＋全部作品，其餘為之後要做的 App
   const APPS = {
     apps:    { name: '所有 App', icon: 'icons/apps.svg',    launcher: true, light: true },
     works:   { name: '作品集',   icon: 'icons/works.svg',   cat: 'all' },
-    code:    { name: '程式設計', icon: 'icons/code.svg',    cat: 'programming' },
+    code:    { name: '互動網頁設計', icon: 'icons/code.svg',    cat: 'programming' },
     motion:  { name: '動態設計', icon: 'icons/motion.svg',  cat: 'animation' },
     visual:  { name: '平面視覺設計', icon: 'icons/visual.svg',  cat: 'event' },
     play:    { name: '立即試玩', icon: 'icons/play.svg', play: true, light: true, glass: true },
@@ -979,7 +979,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     return pool.find(q => norm(q.title) === name) || pool.find(q => norm(q.title).includes(name) || name.includes(norm(q.title)));
   }
   // ---------- 作品內容：比照正式版的專案頁 ----------
-  const CATF = { event: '平面視覺設計', animation: '動態設計', programming: '程式設計' };
+  const CATF = { event: '平面視覺設計', animation: '動態設計', programming: '互動網頁設計' };
   const PSB = .15, PRAD = .15, PSBI = 34 / 300;   // 手機外框：狀態列高度、螢幕圓角、時間圖示列（比例同正式版）
   function sbSvg(ink) {
     const d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -1217,7 +1217,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
       <header class="rsm-h"><div class="rsm-ht"><h2>Resume</h2><div class="rsm-sub"><b>MingFly.</b><span>平面視覺設計 · 動態設計 · 互動網頁</span></div><button type="button" class="rsm-dl">儲存為 PDF</button></div><div class="rsm-pw"><img class="rsm-ph" src="${IMG('profile.jpg?v=1')}" alt="MingFly. 個人照片" draggable="false">${sealSVG()}</div></header>
       ${sec('Experience 工作經歷', `<ul class="rsm-l"><li><b>桔子公關顧問有限公司</b><span class="rsm-d">高雄 · 2024年6月 – 至今</span>
         <p>負責各類活動、公部門專案的平面視覺設計與啟動儀式動畫，並延伸至活動輸出與印刷發包、會場佈置、影片剪輯，以及活動籌備執行；運用 AI 協作開發互動網頁，完成「電子抽獎程式」、「求職島互動網頁」、「派對多人連線遊戲」、「線上測驗網站」等互動專案。從腦力激盪到作品實際上線，完整參與每個專案的呈現。</p></li></ul>`)}
-      ${sec('Works 作品概覽', `<div class="rsm-st"><div><b>${n('event')}</b><span>平面視覺設計</span></div><div><b>${n('animation')}</b><span>動態設計</span></div><div><b>${n('programming')}</b><span>程式設計</span></div></div>`)}
+      ${sec('Works 作品概覽', `<div class="rsm-st"><div><b>${n('event')}</b><span>平面視覺設計</span></div><div><b>${n('animation')}</b><span>動態設計</span></div><div><b>${n('programming')}</b><span>互動網頁設計</span></div></div>`)}
       ${sec('Projects 專案年表', `<div class="rsm-yr">${yrs.map(y => { const L = byY[y], c = k => L.filter(q => q.category === k).length; return `<details class="rsm-y"><summary><b>${y}</b><span>${['event', 'animation', 'programming'].filter(k => c(k)).map(k => `${CAT[k]} ${c(k)}`).join(' · ')}</span></summary><ul>${L.map(q => `<li><a href="?project=${encodeURIComponent(q.id)}" data-pi="${P.indexOf(q)}">${esc(cleanTitle(q.title))}</a><span>${CAT[q.category]}</span></li>`).join('')}</ul></details>`; }).join('')}</div>`)}
       ${sec('Core Skills 專長', `<div class="rsm-sk">${SKILLS.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>`)}
       ${X.tools.length ? sec('Tools 使用工具', `<p class="rsm-p">${X.tools.map(esc).join('、')}</p>`) : ''}
@@ -1242,7 +1242,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   function buildAbout(host) {
     const n = k => P.filter(p => p.category === k).length;
     host.insertAdjacentHTML('beforeend', `<div class="sysinfo"><img src="${APPS.mingfly.icon}" alt=""><h3>MingFly. OS</h3><div class="ver">版本 2026</div>
-      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件（平面視覺設計 ${n('event')}・動態設計 ${n('animation')}・程式設計 ${n('programming')}）</dd>
+      <dl><dt>設計</dt><dd>MingFly.</dd><dt>作品</dt><dd>${P.length} 件（平面視覺設計 ${n('event')}・動態設計 ${n('animation')}・互動網頁設計 ${n('programming')}）</dd>
       <dt>製作</dt><dd>運用 AI 協作完成</dd><dt>字體</dt><dd>Syne</dd></dl>
       <div class="cp">© 2026 MingFly. All rights reserved.</div></div>`);
     if (window.__egg) window.__egg(host);
@@ -2262,7 +2262,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   const openProj = (p, list) => { if (isPhone()) { if (window.__phoneProj) window.__phoneProj(p, list); } else openProject(p, list); };
   const openTri = p => { if (isPhone()) { if (window.__phoneTrial) window.__phoneTrial(p); } else openTrial(p); };
   function naGallery(body) {
-    const CATS = [['all', '全部作品'], ['programming', '程式設計'], ['animation', '動態設計'], ['event', '平面視覺設計']];
+    const CATS = [['all', '全部作品'], ['programming', '互動網頁設計'], ['animation', '動態設計'], ['event', '平面視覺設計']];
     const gr = document.createElement('div'); gr.className = 'ng'; gr.tabIndex = 0;
     gr.innerHTML = `<div class="ng-nav"><b>資料庫</b><div class="ng-seg">${CATS.map((c, i) => `<button class="${i ? '' : 'on'}" data-c="${c[0]}">${c[1]}</button>`).join('')}</div></div><div class="ng-main"></div>
       <div class="ng-lb"><button class="nv ng-x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="nv ng-p" aria-label="上一件"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ng-big"></div><div class="ng-cap"></div><button class="ng-go">開啟作品頁</button><button class="nv ng-n" aria-label="下一件"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
@@ -5412,8 +5412,8 @@ html[data-prf=off] .pdock.lg,html[data-prf=off] .sheet-nav{--lg-filter:blur(0px)
   .pna-gal .ng-nav { width: auto; margin: 4px 12px 8px; padding: 8px 8px 6px; }
   .pna-gal .ng-nav b { margin: 2px 8px 6px; }
   .pna-gal .ng-seg { display: flex; }
-  .pna-gal .ng-seg button { flex: 1 1 0; width: auto; text-align: center; padding: 0 4px; height: 34px; font-size: 13px; }
-  .pna-gal .ng-th { justify-content: center; padding: 0 4px; font-size: 13px; }
+  .pna-gal .ng-seg button { flex: 1 1 0; width: auto; text-align: center; padding: 0; height: 34px; font-size: 11px; white-space: nowrap; }
+  .pna-gal .ng-th { justify-content: center; padding: 0; font-size: 11px; }
   .pna-gal .ng-main { columns: 2; column-gap: 10px; padding: 4px 12px calc(40px + env(safe-area-inset-bottom)); }
   .pna-gal .ng-ph:hover { transform: none; }
   .pna-gal .ng-lb { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
