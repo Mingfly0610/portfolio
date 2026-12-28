@@ -156,7 +156,7 @@ function faceObservable(f){const a=f*Math.PI/2,l=Math.hypot(cam.position.x,cam.p
 function startMirror(type,force){const vill=items.filter(i=>i.hp&&!i.headOff&&(force||!faceObservable(i.face)));const it=vill[(Math.random()*vill.length)|0];if(!it)return false;
   FX.mirror={type,it,until:performance.now()/1000+7+Math.random()*3,t0:0};
   if(type==='ghost'){const g=mkGhost();faces[it.face].add(g);const sgn=Math.random()<.5?-1:1;g.position.set(Math.max(-3.1,Math.min(3.1,it.holder.position.x+sgn*(it.face===0?1.3:.56))),PL+it.tier*TH+.12,CORE+.75);g.rotation.y=Math.PI}}
-let fxNow=0,darkEnd=-99;
+let fxNow=0;
 FXH.on=()=>{const e=FX.mirror;if(!e)return;e.saved=e.it.spin.rotation.y;
   if(e.type==='ghost'&&FX.ghost)FX.ghost.visible=true;
   else if(e.type==='turn'){e.it.spin.rotation.y=Math.PI;if(e.it.hp)e.hsaved=e.it.hp.rotation.z,e.it.hp.rotation.z=.5}
@@ -302,7 +302,7 @@ function fxUpdate(dt,now){
   FX.nextDark-=dt;if(FX.nextDark<=0&&FX.darkT<0&&!WK.ev){startDark();FX.nextDark=49+Math.random()*35}
   let dk=1;
   if(FX.darkT>=0){FX.darkT+=dt;const T0=FX.darkT,D=3;
-    if(T0<.15)dk=1-T0/.15*.97;else if(T0<D-.5)dk=.03;else if(T0<D)dk=.03+(Math.random()<.5?.5:0);else {dk=1;FX.darkT=-1;darkEnd=now;window.__sfx&&window.__sfx('lights')}
+    if(T0<.15)dk=1-T0/.15*.97;else if(T0<D-.5)dk=.03;else if(T0<D)dk=.03+(Math.random()<.5?.5:0);else {dk=1;FX.darkT=-1;window.__sfx&&window.__sfx('lights')}
     if(!FX.darkSwap&&T0>1.3){FX.darkSwap=true;doSwap()}}
   // 眼睛變黑（持續約 5 秒，中間短暫恢復又變黑）
   FX.nextEye-=dt;if(FX.nextEye<=0&&!FX.eye&&!WK.ev&&FX.darkT<0){const it=pickSeenVillager();if(it&&faceMat(it)){FX.eye={it,t:0};window.__sfx&&window.__sfx('eye');FX.nextEye=42+Math.random()*42}else FX.nextEye=6}
@@ -326,21 +326,37 @@ function fxUpdate(dt,now){
 window.__fx=(n)=>{if(n==='ghost')startMirror('ghost',1);if(n==='turn')startMirror('turn',1);if(n==='dark')startDark();if(n==='drop'){const it=items.find(i=>i.hp&&i.seen&&!i.headOff);if(it&&!FX.drop)startDrop(it)}if(n==='brown'){FX.brownT=0;window.__sfx&&window.__sfx('brown')}if(n==='plate'){const it=items.find(i=>i.seen)||items[0];FX.plate={it,t:0,tex:mkPlateTex('別回頭')}}if(n==='vanish'){const it=items.find(i=>!i.seen&&i.hp);if(it){it.holder.visible=false;FX.vanish={it,t:0,peekAt:-1}}}if(n.indexOf('peek')===0){const it=items.find(i=>i.hp&&!i.headOff);if(it&&!FX.peek)startPeek(it,n.split(':')[1])}if(n==='eye'){const it=items.find(i=>i.hp);if(it&&faceMat(it))FX.eye={it,t:0}}
   if(n==='tilt'){items.forEach(i=>{if(i.hp)i.stare=30})};if(FX.mirror)FX.mirror.until=1e9};
 /* 怪事圖鑑：回傳此刻畫面上「看得到」的怪事代號（面板與收錄紀錄在 dex.js） */
+const DXT={};   /* 每件怪事此刻發生在哪裡（快拍用） */
 window.MF_DEXPROBE=()=>{const out=[];if(CR.on||window.__pause)return out;
   const v=new T.Vector3(),H=wrap.clientHeight,k=2*Math.tan(cam.fov*Math.PI/360);
   /* 在畫面中間範圍內，而且夠大看得清楚（約 40px 以上） */
   const vis=(it,mx=.92,my=.86)=>{if(!it||!seenInfo(it).seen)return false;it.holder.getWorldPosition(v);v.y+=1;if(1.8*H/(k*cam.position.distanceTo(v))<40)return false;v.project(cam);return Math.abs(v.x)<mx&&Math.abs(v.y)<my};
-  const a=WB.act;if(a){const it=WB.c[a.who];if(vis(it)){if(a.k==='A')out.push('swap');if(a.k==='B')out.push('eyes');if(a.k==='C'&&a.t>1.8)out.push('boom')}}
-  if(FX.drop&&FX.drop.phase>0&&vis(FX.drop.it))out.push('drop');
-  if(FX.mirror&&facing()===FX.mirror.it.face&&vis(FX.mirror.it,.7,.8))out.push('mirror');
-  if(FX.darkT<0&&FX.darkSwap&&fxNow-darkEnd<3&&items.some(i=>i.seen))out.push('dark');
-  if(FX.eye&&vis(FX.eye.it))out.push('black');
-  if(FX.plate&&vis(FX.plate.it))out.push('plate');
-  if(FX.vanish&&FX.vanish.t>1&&vis(FX.vanish.it,.6,.7))out.push('vanish');
-  if(FX.peek&&FX.peek.t>.5)out.push('peek');
-  if(items.some(i=>i.hp&&!i.headOff&&i.stare>12&&Math.abs(i.hp.rotation.z)>.3&&vis(i)))out.push('tilt');
-  if(TF.w&&wSeen(TF.w).center)out.push('thief');
+  /* up：畫面中心離台座多高；r：畫面要涵蓋多大範圍 */
+  const at=(id,it,up,r)=>{const c=new T.Vector3();it.holder.getWorldPosition(c);c.y+=up;DXT[id]={c,r};out.push(id)};
+  const a=WB.act;if(a){const it=WB.c[a.who];if(vis(it)){
+    if(a.k==='B'&&a.t>.4&&WB.eyes[0].visible)at('eyes',it,1,2.5);
+    if(a.k==='C'&&a.t>3&&a.t<5.9)at('boom',it,1.15,2.6)}}
+  /* 換牌要拍到「還在假扮」的樣子：正面看著、光環還沒掉下來的那一刻 */
+  if(WB.dis&&WB.dis.t>.6&&vis(WB.c.Bullshitter))at('swap',WB.c.Bullshitter,1.15,2.5);
+  const d=FX.drop;if(d&&d.phase>0&&d.t>1.2&&vis(d.it)){const h=d.hd.getWorldPosition(new T.Vector3()),c=new T.Vector3();d.it.holder.getWorldPosition(c);c.y+=.9;const gap=c.distanceTo(h);c.lerp(h,.5);DXT.drop={c,r:Math.max(2.4,gap+1.5)};out.push('drop')}
+  if(FX.mirror&&facing()===FX.mirror.it.face&&vis(FX.mirror.it,.7,.8))at('mirror',FX.mirror.it,1,2.8);
+  if(FX.darkT>.3&&FX.darkT<2.4&&items.some(i=>i.seen)){const f=facing(),n=f<0?0:f*Math.PI/2;DXT.dark={c:f<0?ctl.target.clone():new T.Vector3(Math.sin(n)*HW,PL+TH,Math.cos(n)*HW),r:8};out.push('dark')}
+  if(FX.eye&&FX.eye.it.fm&&FX.eye.it.fm.map===FX.blackTex&&vis(FX.eye.it))at('black',FX.eye.it,1.15,2.1);
+  if(FX.plate&&FX.plate.it.pm.material.map===FX.plate.tex&&vis(FX.plate.it))at('plate',FX.plate.it,.6,2.1);
+  if(FX.vanish&&FX.vanish.t>1&&vis(FX.vanish.it,.6,.7))at('vanish',FX.vanish.it,.9,3.4);
+  if(FX.peek&&FX.peek.t>.5&&FX.peek.t<4){const c=FX.peek.pk.position.clone();DXT.peek={c,r:k*cam.position.distanceTo(c)*.85};out.push('peek')}
+  const tl=items.find(i=>i.hp&&!i.headOff&&i.stare>12&&Math.abs(i.hp.rotation.z)>.3&&vis(i));if(tl)at('tilt',tl,1.1,2.2);
+  if(TF.w&&wSeen(TF.w).center){const c=new T.Vector3();TF.w.holder.getWorldPosition(c);c.y+=1.2;DXT.thief={c,r:2.9};out.push('thief')}
   return out};
+/* 快拍：用訪客當下的視角，只把異象那一塊重畫成整張畫布（遠看也清楚），存完立刻畫回原本畫面 */
+window.MF_DEXSHOT=id=>{const t=DXT[id];if(!t)return null;try{
+  const W=wrap.clientWidth,H=wrap.clientHeight,p=t.c.clone().project(cam);if(p.z>1)return null;
+  const s=Math.min(Math.max(W,H),t.r*H/(2*Math.tan(cam.fov*Math.PI/360)*cam.position.distanceTo(t.c)));
+  cam.setViewOffset(W,H,(p.x+1)/2*W-s/2,(1-p.y)/2*H-s/2,s,s);renderer.render(scene,cam);
+  const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.drawImage(renderer.domElement,0,0,300,300);
+  cam.clearViewOffset();renderer.render(scene,cam);
+  if(id==='vanish'){g.strokeStyle='rgba(200,40,30,.85)';g.lineWidth=3;g.setLineDash([9,7]);g.beginPath();g.ellipse(150,150,50,82,0,0,Math.PI*2);g.stroke()}
+  return c.toDataURL('image/jpeg',.82)}catch(e){cam.clearViewOffset();return null}};
 window.__itemInfo=i=>{const it=items[i];const v=new T.Vector3();it.holder.getWorldPosition(v);return [v.x,v.y,v.z,it.face]};
 window.__fxInfo=()=>FX.mirror?{face:FX.mirror.it.face,gx:FX.ghost?FX.ghost.position.x:null,idx:items.indexOf(FX.mirror.it)}:null;
 window.__setDark=t=>{FX.darkT=t;FX.darkSwap=true};

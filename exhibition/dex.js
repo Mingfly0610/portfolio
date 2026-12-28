@@ -10,6 +10,10 @@ const KEY='mingfly-dex-v1',N=D.length;let got={};
 try{got=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 const has=id=>!!got[id],count=()=>D.filter(d=>has(d[0])).length,no=i=>'No.'+String(i+1).padStart(2,'0');
 window.__dexNeed=id=>!has(id);
+/* 訪客實拍（存在自己的瀏覽器）；還沒有實拍的才用預設縮圖 */
+const SKEY='mingfly-dex-shots-v1';let shots={};
+try{shots=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}
+const pic=id=>shots[id]||'dex/'+id+'.jpg';
 const INK='#1d1f23';
 const edge='box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(30,34,45,.07),0 0 0 .5px rgba(30,34,45,.10),0 4px 14px -6px rgba(30,34,45,.22)!important';
 const bg=PH?'background:rgba(255,255,255,var(--tint))!important;-webkit-backdrop-filter:blur(var(--bs)) saturate(1.25)!important;backdrop-filter:blur(var(--bs)) saturate(1.25)!important'
@@ -54,7 +58,7 @@ const wrap=el('div','dexw','<div id="dexp" role="dialog" aria-label="怪事圖�
 const sil='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M29 37a21 21 0 1 0 42 0a21 21 0 1 0-42 0zM37.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0zM52.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0z"/><path d="M31 92c0-22 5-34 19-34s19 12 19 34z"/></svg>';
 function paint(){const n=count();btn.querySelector('span').textContent=n+' / '+N;btn.querySelector('i').textContent=n;btn.setAttribute('aria-label','怪事圖鑑，已收錄 '+n+' 件，共 '+N+' 件');
   panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>怪事圖鑑</b><span>已收錄 '+n+' / '+N+'</span></div><div class="dx-bar"><div style="width:'+(n/N*100)+'%"></div></div><div class="dx-g">'+
-    D.map(([id,name,done,tip],i)=>{const g=has(id);return '<div class="'+(g?'got':'')+'"><div class="dx-t">'+(g?'<img src="dex/'+id+'.jpg" alt="'+name+'">':sil)+'</div><div class="dx-n">'+no(i)+'</div><b>'+(g?name:'未收錄')+'</b><small>'+(g?done:tip)+'</small></div>'}).join('')+
+    D.map(([id,name,done,tip],i)=>{const g=has(id);return '<div class="'+(g?'got':'')+'"><div class="dx-t">'+(g?'<img src="'+pic(id)+'" alt="'+name+'">':sil)+'</div><div class="dx-n">'+no(i)+'</div><b>'+(g?name:'未收錄')+'</b><small>'+(g?done:tip)+'</small></div>'}).join('')+
     '</div><div class="dx-f"><span>'+(n<N?'在展覽廳多看一會兒，怪事就會出現':'全部收錄完成')+'</span><span>'+(n<N?'還差 '+(N-n)+' 件':'')+'</span></div>'}
 const open=()=>{paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>wrap.classList.remove('on');
 btn.onclick=open;toast.onclick=open;
@@ -62,13 +66,17 @@ wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.id==='dexx')close
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const queue=[];let tt=0;
 function next(){if(tt||!queue.length)return;const i=queue.shift(),[id,name]=D[i];
-  toast.querySelector('img').src='dex/'+id+'.jpg';toast.querySelector('small').textContent='新發現 · '+no(i);toast.querySelector('div div').textContent=name;
+  toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent='新發現 · '+no(i);toast.querySelector('div div').textContent=name;
   if(!wrap.classList.contains('on'))toast.classList.add('on');
   tt=setTimeout(()=>{toast.classList.remove('on');setTimeout(()=>{tt=0;next()},400)},3400)}
 /* 連續看到約 0.6 秒才收錄；圖鑑打開時不算 */
 const hit={};
 setInterval(()=>{if(document.hidden||wrap.classList.contains('on'))return;const now=window.MF_DEXPROBE();
-  D.forEach(([id],i)=>{hit[id]=now.includes(id)?(hit[id]||0)+1:0;if(hit[id]>=3&&!has(id)){got[id]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}queue.push(i);paint();next()}})},200);
+  D.forEach(([id],i)=>{hit[id]=now.includes(id)?(hit[id]||0)+1:0;if(hit[id]<3||(has(id)&&shots[id]))return;
+    const url=window.MF_DEXSHOT&&window.MF_DEXSHOT(id);
+    if(url){shots[id]=url;try{localStorage.setItem(SKEY,JSON.stringify(shots))}catch(e){}}
+    if(!has(id)){got[id]=Date.now();try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}queue.push(i);next()}
+    paint()})},200);
 window.__dex={open,close,D};
 paint();
 })();
