@@ -312,7 +312,7 @@ function fxUpdate(dt,now){
   if(FX.plate){const e=FX.plate;e.t+=dt;const bad=e.t<3.2&&!((e.t>.8&&e.t<.9)||(e.t>1.7&&e.t<1.78));e.it.pm.material.map=bad?e.tex:e.it.plate;if(e.t>3.3){e.it.pm.material.map=e.it.plate;e.tex.dispose();FX.plate=null}}
   // 公仔不見了：趁你沒看的時候消失一陣子，再悄悄回來
   FX.nextVanish-=dt;if(FX.nextVanish<=0&&!FX.vanish){const c=items.filter(i=>!i.seen&&i.holder.visible&&!i.fxBusy);if(c.length){const it=c[(Math.random()*c.length)|0];it.holder.visible=false;FX.vanish={it,t:0,peekAt:it.hp&&Math.random()<(window.__dexNeed&&window.__dexNeed('peek')?.8:.4)?10+Math.random()*16:-1}}FX.nextVanish=42+Math.random()*49}
-  if(FX.vanish){const e=FX.vanish;e.t+=dt;if(e.peekAt>0&&e.t>e.peekAt&&!FX.peek&&!FX.eye&&FX.darkT<0&&FX.brownT<0&&!FX.drop&&Math.hypot(cam.position.x,cam.position.z)<32){e.peekAt=-1;startPeek(e.it)}
+  if(FX.vanish){const e=FX.vanish;e.t+=dt;if(e.peekAt>0&&e.t>e.peekAt&&!FX.peek&&!FX.eye&&FX.darkT<0&&FX.brownT<0&&!FX.drop){e.peekAt=-1;startPeek(e.it)}
   if(e.t>22&&!e.it.seen&&!FX.peek&&e.peekAt<0||e.t>22&&!e.it.seen&&e.peekAt>0&&e.t>e.peekAt+40){e.it.holder.visible=true;FX.vanish=null}}
   // 燈光忽明忽暗（局部變暗＋抖動）
   FX.nextBrown-=dt;if(FX.nextBrown<=0&&FX.brownT<0&&FX.darkT<0&&!WK.ev){FX.brownT=0;window.__sfx&&window.__sfx('brown');FX.nextBrown=18+Math.random()*24}
@@ -346,7 +346,7 @@ window.MF_DEXPROBE=()=>{const out=[];if(CR.on||window.__pause)return out;
   if(FX.vanish&&FX.vanish.t>1&&vis(FX.vanish.it,.6,.7))at('vanish',FX.vanish.it,.9,3.4);
   if(FX.peek&&FX.peek.t>.5&&FX.peek.t<4){const c=FX.peek.pk.position.clone();DXT.peek={c,r:k*cam.position.distanceTo(c)*.85};out.push('peek')}
   const tl=items.find(i=>i.hp&&!i.headOff&&i.stare>12&&Math.abs(i.hp.rotation.z)>.3&&vis(i));if(tl)at('tilt',tl,1.1,2.2);
-  if(TF.w&&wSeen(TF.w).center){const c=new T.Vector3();TF.w.holder.getWorldPosition(c);c.y+=1.2;DXT.thief={c,r:2.9};out.push('thief')}
+  if(TF.w&&!(WK.dk<.9)&&thiefClear(TF.w)&&(v=>Math.abs(v.x)<.6&&Math.abs(v.y)<.65)(wNdc(TF.w))){const c=new T.Vector3();TF.w.holder.getWorldPosition(c);c.y+=1.2;DXT.thief={c,r:2.9};out.push('thief')}
   return out};
 /* 快拍：用訪客當下的視角，只把異象那一塊重畫成整張畫布（遠看也清楚），存完立刻畫回原本畫面 */
 window.MF_DEXSHOT=id=>{const t=DXT[id];if(!t)return null;try{
@@ -660,9 +660,14 @@ function thiefTip(w,arm){   // 這條手臂最遠那個頂點（＝手掌）在�
   let best=new T.Vector3(),bd=-1;const v=new T.Vector3();
   arm.traverse(o=>{if(o.isMesh){const pa=o.geometry.attributes.position;for(let n=0;n<pa.count;n++){v.fromBufferAttribute(pa,n).applyMatrix4(o.matrixWorld).applyMatrix4(inv);const d=v.distanceTo(sh);if(d>bd){bd=d;best.copy(v)}}}});
   return best}
+/* 被展示櫃擋住也算「沒被看到」：電腦版畫面寬，六隻常常全在畫面裡，只看有沒有出畫面會永遠偷不成 */
+const thiefSee=w=>{const s=wSeen(w);if(!s.seen)return s;const c=cam.position;
+  for(let k=1;k<48;k++){const u=k/48,x=c.x+(w.x-c.x)*u,y=c.y+(1.2-c.y)*u,z=c.z+(w.z-c.z)*u;if(Math.abs(x)<CORE&&Math.abs(z)<CORE&&y<TOP)return {seen:false,center:false}}
+  return s};
+const thiefClear=w=>{const c=cam.position;for(let k=1;k<64;k++){const u=k/64,x=c.x+(w.x-c.x)*u,y=c.y+(1.2-c.y)*u,z=c.z+(w.z-c.z)*u;if(Math.abs(x)<HW+.3&&Math.abs(z)<HW+.3&&y<TOP)return false}return true};
 function thiefSteal(force){
   const busy=i=>(FX.eye&&FX.eye.it===i)||(FX.mirror&&FX.mirror.it===i)||(FX.drop&&FX.drop.it===i)||(FX.vanish&&FX.vanish.it===i);
-  const ws=WK.list.filter(w=>w.mode==='walk'&&(force||!wSeen(w).seen));
+  const ws=WK.list.filter(w=>w.mode==='walk'&&(force||!thiefSee(w).seen));
   const its=items.filter(i=>i.hp&&!i.headOff&&i.holder.visible&&!busy(i)&&(force||!i.seen));
   if(!ws.length||!its.length)return false;
   const w=ws[(Math.random()*ws.length)|0],it=its[(Math.random()*its.length)|0],hp=it.hp;
@@ -686,7 +691,7 @@ function thiefReturn(){
 function thiefUpdate(dt){
   if(CR.on)return;
   if(!TF.w){TF.next-=dt;if(TF.next<=0){if(!thiefSteal())TF.next=6}return}
-  const w=TF.w,it=TF.it,s=wSeen(w);TF.t+=dt;
+  const w=TF.w,it=TF.it,s=thiefSee(w);TF.t+=dt;
   if(s.seen)TF.shown=true;else TF.react=false;
   // 還沒被觀眾看到之前，每 18 秒把他的目的地設在鏡頭前方可見的地板上，提高被看到的機率
   if(!TF.shown&&w.mode==='walk'&&TF.t>=(TF.nt||0)){TF.nt=TF.t+18;const dx=ctl.target.x-cam.position.x,dz=ctl.target.z-cam.position.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,L=(Math.random()-.5)*5,f=Math.min(d*.7,d-1);
@@ -731,7 +736,7 @@ function crUpdate(dt){
     if(k<.55){const q=k/.55;cv.style.transform='scale(1,'+(1-.985*q*q).toFixed(4)+')'}
     else{const q=(k-.55)/.45;cv.style.transform='scale('+(1-q).toFixed(3)+',.015)';cv.style.filter='brightness(3)'}
     dk=1;if(k>=1&&!CR.blk){CR.blk=1;cv.style.visibility='hidden';if(fx)fx.remove();CR.fx=null;const k2=document.createElement('div');k2.style.cssText='position:fixed;inset:0;z-index:60;background:#000';document.body.appendChild(k2)}
-    if(t>11.4&&!CR.sent){CR.sent=true;try{parent!==window&&parent.postMessage({mf:'exh-crashed'},'*')}catch(e){}}
+    if(t>11.4&&!CR.sent){CR.sent=true;window.__dexCrash&&window.__dexCrash();   /* 就算沒拍到畫面，崩解也一定要記下來 */try{parent!==window&&parent.postMessage({mf:'exh-crashed'},'*')}catch(e){}}
   }
   return dk;
 }
