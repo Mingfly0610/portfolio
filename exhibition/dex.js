@@ -46,9 +46,7 @@ const css=document.createElement('style');css.textContent=`
 .dx-f{margin-top:16px;padding-top:12px;border-top:.5px solid rgba(30,34,45,.14);display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:500;color:#55585f}
 .dx-r{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:inset 1px 1px 0 #fff,0 0 0 .5px rgba(30,34,45,.14)}
 .dx-r b{display:block;font-size:14px}.dx-r small{display:block;font-size:11px;font-weight:500;color:#6a6d75;line-height:1.4}
-.dx-r button,.dx-pb button{flex:0 0 auto;border:0;border-radius:22px;height:44px;padding:0 20px;background:${INK};color:#fff;font:700 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;cursor:pointer}
-.dx-p{display:block;width:100%;height:auto;margin:14px 0;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-.dx-pb{display:flex;justify-content:center;gap:10px}.dx-pb .sub{background:rgba(30,34,45,.08);color:${INK}}
+.dx-r button{flex:0 0 auto;border:0;border-radius:22px;height:44px;padding:0 20px;background:${INK};color:#fff;font:700 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;cursor:pointer}
 #dexx{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:#55585f;font:300 24px/1 -apple-system,sans-serif;cursor:pointer}
 #dexu{display:none;width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.16);margin:0 auto 12px}`+(PH?`
 #dexb{right:64px;top:8px;width:44px;height:44px;padding:0;border-radius:22px}#dexb em,#dexb span{display:none}
@@ -59,11 +57,39 @@ const css=document.createElement('style');css.textContent=`
 .dx-s{margin:10px 0 6px}.dx-x{padding:8px}.dx-x img{width:48px;height:48px}
 .dx-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.dx-g b{font-size:12px}
 @media (max-width:374px){#hud{padding:0 8px!important}#dexb{right:60px}}`:'');
+/* 通行證畫面：只有自轉的卡片與兩顆液態玻璃按鈕，背後是原本的展覽廳 */
+css.textContent+=`
+#dexv{position:fixed;inset:0;z-index:30;display:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font:700 15px -apple-system,'PingFang TC','Noto Sans TC',sans-serif}
+#dexv.on{display:block}
+body.dx-v #hud,body.dx-v #snd,body.dx-v #dexb,body.dx-v #dext,body.dx-v #tip,body.dx-v #dexw,body.dx-v .mk{visibility:hidden!important}
+.pv-bg{position:absolute;inset:0;-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.pv-st,.pv-sh{position:absolute;left:50%;top:45%;width:var(--w);margin-left:calc(var(--w) / -2)}
+.pv-st{height:calc(var(--w) * .735);margin-top:calc(var(--w) * -.3675);-webkit-perspective:calc(var(--w) * 2.1);perspective:calc(var(--w) * 2.1);opacity:0;transition:opacity .35s;cursor:grab}
+.pv-st:active{cursor:grabbing}#dexv.ready .pv-st{opacity:1}
+.pv-sh{height:calc(var(--w) * .05);margin-top:calc(var(--w) * .395);width:calc(var(--w) * .82);margin-left:calc(var(--w) * -.41);border-radius:50%;background:rgba(40,42,52,.3);filter:blur(18px);pointer-events:none}
+.pv-c,.pv-c>*{position:absolute;inset:0;border-radius:calc(var(--w) * .04)}
+.pv-c{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.pv-l{background:#b9bcc6}
+.pv-f{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95)}
+.pv-f canvas{display:block;width:100%;height:100%}
+.pv-f:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.35);
+  background:linear-gradient(100deg,rgba(38,42,58,var(--l,0)),rgba(38,42,58,var(--d,0)) 50%,rgba(38,42,58,var(--r,0))),radial-gradient(ellipse 75% 120% at var(--p,40%) 20%,rgba(255,255,255,.14),rgba(255,255,255,0) 100%)}
+.pv-bt{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:14px}
+.pv-bt button{height:52px;width:172px;max-width:44vw;border:0;border-radius:26px;cursor:pointer;color:${INK};font:inherit;letter-spacing:.04em;text-shadow:0 1px 0 rgba(255,255,255,.6);-webkit-tap-highlight-color:transparent;transition:scale .2s;
+  background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1) 45%,rgba(255,255,255,.18));-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);
+  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.9),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 10px rgba(255,255,255,.28),0 0 0 .5px rgba(30,34,45,.14),0 10px 26px -10px rgba(30,34,45,.38)}
+.pv-bt button:active{scale:.96}`+(PH?`
+/* 手機按鈕拉高，避免點到底部手勢區 */
+.pv-bt{bottom:calc(100px + env(safe-area-inset-bottom))}
+@media (max-height:520px){.pv-bt{bottom:12px}.pv-st,.pv-sh{top:42%}}`:'');
 document.head.appendChild(css);
 const el=(tag,id,html,parent)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;(parent||document.body).appendChild(e);return e};
 const btn=el('button','dexb','<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.600 3.500 5v13.500c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5c-3.500-.4-6.500 0-8.500 1.500zM12 6.500V20"/></svg><em style="font-style:normal">圖鑑</em><span></span><i></i>');
 const toast=el('button','dext','<img alt=""><div><small></small><div></div></div>');
 const wrap=el('div','dexw','<div id="dexp" role="dialog" aria-label="怪事圖鑑"></div>'),panel=wrap.firstChild;
+const view=el('div','dexv','<div class="pv-bg"></div><div class="pv-sh"></div><div class="pv-st"><div class="pv-c" role="img" aria-label="展覽廳通行證"><i class="pv-l" style="transform:translateZ(-1px)"></i><i class="pv-l" style="transform:translateZ(-2px)"></i>'+
+  '<div class="pv-f" style="transform:translateZ(.6px)"><canvas width="1200" height="882"></canvas></div><div class="pv-f" style="transform:rotateY(180deg) translateZ(2.6px)"><canvas width="1200" height="882"></canvas></div></div></div>'+
+  '<div class="pv-bt"><button id="dexback">返回圖鑑</button><button id="dexsave">儲存圖片</button></div>');
 const sil='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M29 37a21 21 0 1 0 42 0a21 21 0 1 0-42 0zM37.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0zM52.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0z"/><path d="M31 92c0-22 5-34 19-34s19 12 19 34z"/></svg>';
 function paint(){const n=count();btn.querySelector('span').textContent=n+' / '+N;btn.querySelector('i').textContent=n;btn.setAttribute('aria-label','怪事圖鑑，已收錄 '+n+' 件，共 '+N+' 件');
   panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>怪事圖鑑</b><span>已收錄 '+n+' / '+N+'</span></div><div class="dx-bar"><div style="width:'+(n/N*100)+'%"></div></div><div class="dx-g">'+
@@ -98,17 +124,45 @@ async function drawPass(){
   text('認定日期',440,784,'500 20px '+F,'#777a82','3px');text(info.date,440,828,'700 30px '+F,INK);
   if(seal){c.save();c.translate(1076,776);c.rotate(-12*Math.PI/180);c.drawImage(seal,-112,-112,224,224);c.restore()}
   return cv}
+/* 背面：品牌字樣＋同一個位置壓出來的凹鋼印（左右相反） */
+async function drawBack(cv){
+  const seal=await loadImg('dex/seal-back.png'),c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,500,882);g.addColorStop(0,'#fbfbfd');g.addColorStop(1,'#e7e9ee');c.fillStyle=g;c.fillRect(0,0,1200,882);
+  c.textAlign='center';c.fillStyle=INK;c.font='800 120px MFSyne,sans-serif';c.fillText('MingFly.',600,452);
+  c.letterSpacing='8px';c.fillStyle='#7b7f88';c.font='800 26px MFSyne,sans-serif';c.fillText('EXHIBITION PASS',604,522);c.letterSpacing='0px';
+  if(seal){c.save();c.translate(164,736);c.rotate(12*Math.PI/180);c.drawImage(seal,-112,-112,224,224);c.restore()}}
+/* 像地球自轉：軸心微傾、等速轉一圈 8 秒；按住可以撥著轉，放開後接著轉 */
+const card=view.querySelector('.pv-c'),stage=view.querySelector('.pv-st'),faces=view.querySelectorAll('.pv-f'),btnSave=view.querySelector('#dexsave');
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),SPEED=45;
+let ang=-24,vel=SPEED,held=null,raf=0,last=0,url='',file=null,job=0;
+function pose(){card.style.transform='rotateZ(-9deg) rotateX(-6deg) rotateY('+ang+'deg)';
+  faces.forEach((f,i)=>{const t=((ang-i*180)%360+540)%360-180,r=t*Math.PI/180,d=.38*(1-Math.cos(r)),k=.2*Math.sin(r),S=(n,v)=>f.style.setProperty(n,Math.max(0,v).toFixed(3));
+    S('--d',d);S('--l',d-k);S('--r',d+k);f.style.setProperty('--p',(45+t*.7)+'%')})}
+function spin(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(!held){const base=calm.matches?0:SPEED;vel+=(base-vel)*Math.min(1,dt*2.2);ang=(ang+vel*dt)%360;pose()}
+  raf=requestAnimationFrame(spin)}
+function fit(){const w=Math.min(660,(innerWidth-24)/1.12,(innerHeight-(PH?300:240))*1.25);view.style.setProperty('--w',Math.max(220,w)+'px')}
+addEventListener('resize',()=>{if(view.classList.contains('on'))fit()});
+stage.addEventListener('pointerdown',e=>{held={x:e.clientX,t:e.timeStamp};vel=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener('pointermove',e=>{if(!held)return;const dx=e.clientX-held.x,dt=Math.max(8,e.timeStamp-held.t)/1000;held={x:e.clientX,t:e.timeStamp};ang=(ang+dx*.45)%360;vel=Math.max(-540,Math.min(540,dx*.45/dt));pose()});
+const drop=()=>{held=null};stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
+function hidePass(){job++;cancelAnimationFrame(raf);held=null;view.classList.remove('on','ready');document.body.classList.remove('dx-v')}
 async function showPass(){
-  panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>展覽廳通行證</b><span>'+(PH?'也可以長按圖片儲存':'')+'</span></div><img class="dx-p" alt="展覽廳通行證"><div class="dx-pb"><button class="sub" id="dexback">返回圖鑑</button><button id="dexsave">儲存圖片</button></div>';
-  const img=panel.querySelector('.dx-p'),btnSave=panel.querySelector('#dexsave');let url='',file=null;
-  panel.querySelector('#dexback').onclick=e=>{e.stopPropagation();paint()};
-  try{const cv=await drawPass();url=cv.toDataURL('image/png');img.src=url;cv.toBlob(b=>{if(b)try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}},'image/png')}catch(e){img.alt='這個瀏覽器無法產生圖片'}
-  const dl=()=>{const a=document.createElement('a');a.href=url;a.download='MingFly-pass.png';document.body.appendChild(a);a.click();a.remove()};
-  btnSave.onclick=()=>{if(!url)return;if(PH&&file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')dl()});else dl()}}
-const open=()=>{paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>wrap.classList.remove('on');
+  const me=++job;url='';file=null;ang=-24;vel=calm.matches?0:SPEED;fit();pose();
+  document.body.classList.add('dx-v');view.classList.add('on');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(spin);
+  try{const cv=await drawPass();if(me!==job)return;
+    const front=faces[0].firstChild.getContext('2d');front.clearRect(0,0,1200,882);front.drawImage(cv,40,40,1200,882,0,0,1200,882);
+    await drawBack(faces[1].firstChild);if(me!==job)return;
+    url=cv.toDataURL('image/png');view.classList.add('ready');
+    cv.toBlob(b=>{if(b&&me===job)try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}},'image/png')
+  }catch(e){hidePass();alert('這個瀏覽器無法產生通行證圖片')}}
+const dl=()=>{const a=document.createElement('a');a.href=url;a.download='MingFly-pass.png';document.body.appendChild(a);a.click();a.remove()};
+view.querySelector('#dexback').onclick=()=>{hidePass();paint()};
+btnSave.onclick=()=>{if(!url)return;if(PH&&file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')dl()});else dl()};
+const open=()=>{hidePass();paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>{hidePass();wrap.classList.remove('on')};
 btn.onclick=open;toast.onclick=open;
 wrap.addEventListener('click',e=>{if(e.target.id==='dexpass'){showPass();return}if(e.target===wrap||e.target.id==='dexx')close()});
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(view.classList.contains('on')){hidePass();paint()}else close()});
 const queue=[];let tt=0;
 function next(){if(tt||!queue.length)return;const i=queue.shift(),hid=i===-1,all=i===-2,[id,name]=hid?['collapse','崩解']:all?['thief','通行證與限定桌布']:D[i];
   toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent=all?'12 件全部收錄 · 獎勵解鎖':hid?'發現隱藏紀錄 · No.13':'新發現 · '+no(i);toast.querySelector('div div').textContent=name;
