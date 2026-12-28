@@ -51,7 +51,7 @@ const el=(tag,id,html,parent)=>{const e=document.createElement(tag);e.id=id;e.in
 const btn=el('button','dexb','<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.600 3.500 5v13.500c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5c-3.500-.4-6.500 0-8.500 1.500zM12 6.500V20"/></svg><em style="font-style:normal">圖鑑</em><span></span><i></i>');
 const toast=el('button','dext','<img alt=""><div><small></small><div></div></div>');
 const wrap=el('div','dexw','<div id="dexp" role="dialog" aria-label="怪事圖鑑"></div>'),panel=wrap.firstChild;
-const sil='<svg viewBox="0 0 100 100"><circle cx="50" cy="37" r="21"/><path d="M31 92c0-22 5-34 19-34s19 12 19 34z"/></svg>';
+const sil='<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M29 37a21 21 0 1 0 42 0a21 21 0 1 0-42 0zM37.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0zM52.500 39a5 6 0 1 0 10 0a5 6 0 1 0-10 0z"/><path d="M31 92c0-22 5-34 19-34s19 12 19 34z"/></svg>';
 function paint(){const n=count();btn.querySelector('span').textContent=n+' / '+N;btn.querySelector('i').textContent=n;btn.setAttribute('aria-label','怪事圖鑑，已收錄 '+n+' 件，共 '+N+' 件');
   panel.innerHTML='<i id="dexu"></i><button id="dexx" aria-label="關閉">×</button><div class="dx-h"><b>怪事圖鑑</b><span>已收錄 '+n+' / '+N+'</span></div><div class="dx-bar"><div style="width:'+(n/N*100)+'%"></div></div><div class="dx-g">'+
     D.map(([id,name,done,tip],i)=>{const g=has(id);return '<div class="'+(g?'got':'')+'"><div class="dx-t">'+(g?'<img src="dex/'+id+'.jpg" alt="'+name+'">':sil)+'</div><div class="dx-n">'+no(i)+'</div><b>'+(g?name:'未收錄')+'</b><small>'+(g?done:tip)+'</small></div>'}).join('')+
