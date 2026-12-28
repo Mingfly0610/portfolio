@@ -445,7 +445,7 @@ html[data-prf=off] .vp-bar,.vp-bar[data-nrf],html[data-prf=off] .nm-bar,.nm-bar[
 .rsm-y ul { margin: 0; list-style: none; } .rsm-y li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-bottom: 1px solid rgba(17,24,39,.06); font-size: 14.5px; } .rsm-y li:last-child { border-bottom: 0; }
 .rsm-y li a { color: #111; text-decoration: none; } .rsm-y li a:hover { color: #3B82F6; } .rsm-y li span { flex: 0 0 auto; font-size: 12.5px; color: #9ca3af; }
 #rs-print { display: none; }
-@media print { html.rs-printing body > *:not(#rs-print) { display: none !important; } html.rs-printing, html.rs-printing body { background: #fff !important; height: auto !important; overflow: visible !important; } #rs-print { display: block !important; position: static !important; padding: 0 24px; color: #111; } #rs-print .rsm { position: static !important; overflow: visible !important; padding: 0 !important; } #rs-print .rsm-seal { display: none; } @page { margin: 14mm; } .rsm-s { break-inside: avoid; } .rsm-s:has(.rsm-yr), .rsm-y { break-inside: auto; } #rs-print details > ul { display: block; } }
+@media print { html.rs-printing body > *:not(#rs-print) { display: none !important; } html.rs-printing, html.rs-printing body { background: #fff !important; height: auto !important; overflow: visible !important; } #rs-print { display: block !important; position: static !important; padding: 0 24px; color: #111; } #rs-print .rsm { position: static !important; overflow: visible !important; padding: 0 !important; } #rs-print .rsm-h { flex-direction: row; gap: 24px; margin-bottom: 30px; } #rs-print .rsm-h h2 { font-size: 44px; } #rs-print .rsm-ph { width: 128px; } #rs-print .rsm-ht { display: flex; flex-direction: column; align-items: flex-start; } #rs-print .rsm-seal { width: 108px; height: 108px; right: -20px; bottom: -88px; } .rsm-qr { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 14px; font-size: 10px; color: #6b7280; text-decoration: none; } .rsm-qr img { width: 18mm; height: 18mm; display: block; } @page { margin: 14mm; } .rsm-s { break-inside: avoid; } .rsm-s:has(.rsm-yr), .rsm-y { break-inside: auto; } #rs-print details > ul { display: block; } }
 
 .rsm { position: absolute; inset: 0; overflow-y: auto; padding: 38px 56px 52px; box-sizing: border-box; color: #111; }
 .rsm-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
@@ -1232,9 +1232,16 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
     });
   }
   // 儲存為 PDF：把履歷複製成獨立的一頁交給瀏覽器列印（列印視窗選「儲存為 PDF」）
+  const SITE_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASIAAAEiAQAAAAB1xeIbAAAB4ElEQVR42u2asc3cMAyFP8YCUsrADXCj2Jtlpmxgj3IDBLDKH5DxUkjyGamSgpeGKgz5jtXHJ+qJFvQxSTomacsSiyosx/iPb/zNiKh/jVokSQewz6exvMyAST0fkoKXW1QxsxWwH5JszRKUhDbAzFLwcopK95cyo92mqv35ZQpen2QPGPnAIGHLz+DlzT4LKMD+rElwJlEe1QAUvPyiePscluOPR/Dy1f2trO/PiigAnNYXBMAevHx03+V9+XtAWx6+EyZpC15ONSdr2HgmwXW2apkJf+/H/q12yLW5+p4M1T4L3ftE2Xph1+t722Ft5TQzS5jNpwUvP93T1N4rTa4jFZK0Rb333GtV20Nbw64m/pGPqPd+ut9G36xzHr+NjSB07+lzKm9j04j3bnKlbbjB3pN9s/E3e9mXQej+A+xHlW+zaxNu3YXg5X+ubUK/J4DlCN07RuXLWZY0VsArDY+Zv8LfO3pM3Vo5Xeg33Qcvx7PVGL1zrAv7NQteLlHJ+mSqaj3k9u1kBsqjAlONHjLe9xRsLele9Lvxj3rv7HN6ublOWVHv/8c9BcpDRkkV8gH7HLw+dU+BfcUg/zJR+l6gqPf+HjPXe/V5d5PjbOV+T+FtOVsXJ9fxVSt4eUT9BhDchqCPZ0tGAAAAAElFTkSuQmCC';
   function printResume(src) {
     const c = document.createElement('div'); c.id = 'rs-print'; c.innerHTML = src.innerHTML;
     c.querySelectorAll('.rsm-dl').forEach(x => x.remove()); c.querySelectorAll('details').forEach(d => { d.open = true; }); c.querySelectorAll('a').forEach(x => { const h = x.getAttribute('href'); if (h && h.charAt(0) === '?') x.setAttribute('href', location.origin + location.pathname + h); else x.removeAttribute('href'); });
+    // 只在 PDF 出現：標題下方的全站 QR code（紙本掃碼看作品集）
+    const ht = c.querySelector('.rsm-ht');
+    if (ht) ht.insertAdjacentHTML('beforeend', `<a class="rsm-qr" href="https://mingfly0610.github.io/portfolio/"><img alt="作品集網址 QR code" src="${SITE_QR}"><span>掃碼看完整作品集</span></a>`);
+    // 鋼印的濾鏡代號要換掉，否則會指到畫面上那一份（列印時是隱藏的），鋼印就印不出來
+    const seal = c.querySelector('.rsm-seal');
+    if (seal) { let h = seal.outerHTML; [...seal.querySelectorAll('[id]')].forEach(e => { const o = e.id; h = h.split(`"${o}"`).join(`"${o}-p"`).split(`"#${o}"`).join(`"#${o}-p"`).split(`#${o})`).join(`#${o}-p)`); }); seal.outerHTML = h; }
     document.body.appendChild(c); document.documentElement.classList.add('rs-printing');
     const done = () => { document.documentElement.classList.remove('rs-printing'); c.remove(); removeEventListener('afterprint', done); };
     addEventListener('afterprint', done); setTimeout(() => { try { print(); } catch (e) { done(); } }, 60);
