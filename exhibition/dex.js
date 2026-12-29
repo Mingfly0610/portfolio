@@ -61,11 +61,11 @@ const css=document.createElement('style');css.textContent=`
 css.textContent+=`
 #dexv{position:fixed;inset:0;z-index:30;display:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font:700 15px -apple-system,'PingFang TC','Noto Sans TC',sans-serif}
 #dexv.on{display:block}
-body.dx-v #hud,body.dx-v #snd,body.dx-v #dexb,body.dx-v #dext,body.dx-v #tip,body.dx-v #dexw,body.dx-v .mk{visibility:hidden!important}
+body.dx-v #hud,body.dx-v #snd,body.dx-v #dexb,body.dx-v #dext,body.dx-v #tip,body.dx-v .mk{visibility:hidden!important}
 .pv-bg{position:absolute;inset:0;-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
-.pv-st,.pv-sh{position:absolute;left:50%;top:45%;width:var(--w);margin-left:calc(var(--w) / -2)}
-.pv-st{height:calc(var(--w) * .735);margin-top:calc(var(--w) * -.3675);-webkit-perspective:calc(var(--w) * 2.1);perspective:calc(var(--w) * 2.1);opacity:0;transition:opacity .35s;cursor:grab}
-.pv-st:active{cursor:grabbing}#dexv.ready .pv-st{opacity:1}
+.pv-st,.pv-sh{position:absolute;left:50%;top:var(--cy);width:var(--w);margin-left:calc(var(--w) / -2)}
+.pv-st{height:calc(var(--w) * .735);margin-top:calc(var(--w) * -.3675);-webkit-perspective:calc(var(--w) * 3);perspective:calc(var(--w) * 3);opacity:0;cursor:grab}
+.pv-st:active{cursor:grabbing}
 .pv-sh{height:calc(var(--w) * .05);margin-top:calc(var(--w) * .395);width:calc(var(--w) * .82);margin-left:calc(var(--w) * -.41);border-radius:50%;background:rgba(40,42,52,.3);filter:blur(18px);pointer-events:none}
 .pv-c,.pv-c>*{position:absolute;inset:0;border-radius:calc(var(--w) * .04)}
 .pv-c{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
@@ -75,13 +75,29 @@ body.dx-v #hud,body.dx-v #snd,body.dx-v #dexb,body.dx-v #dext,body.dx-v #tip,bod
 .pv-f:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.35);
   background:linear-gradient(100deg,rgba(38,42,58,var(--l,0)),rgba(38,42,58,var(--d,0)) 50%,rgba(38,42,58,var(--r,0))),radial-gradient(ellipse 75% 120% at var(--p,40%) 20%,rgba(255,255,255,.14),rgba(255,255,255,0) 100%)}
 .pv-bt{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:14px}
-.pv-bt button{height:52px;width:172px;max-width:44vw;border:0;border-radius:26px;cursor:pointer;color:${INK};font:inherit;letter-spacing:.04em;text-shadow:0 1px 0 rgba(255,255,255,.6);-webkit-tap-highlight-color:transparent;transition:scale .2s;
+.pv-bt button{height:52px;width:172px;max-width:44vw;border:0;border-radius:26px;cursor:pointer;color:${INK};font:inherit;letter-spacing:.04em;text-shadow:0 1px 0 rgba(255,255,255,.6);-webkit-tap-highlight-color:transparent;transition:scale .2s,color .25s;
   background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1) 45%,rgba(255,255,255,.18));-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);
   box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.9),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 10px rgba(255,255,255,.28),0 0 0 .5px rgba(30,34,45,.14),0 10px 26px -10px rgba(30,34,45,.38)}
-.pv-bt button:active{scale:.96}`+(PH?`
+.pv-bt button:active{scale:.96}
+.pv-bt button.ink-w{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+/* 進出場：圖鑑與通行證交叉淡入淡出，卡片浮出、按鈕跟著升上來 */
+#dexp{transition:transform .36s cubic-bezier(.2,.8,.2,1)}
+body.dx-v #dexw{opacity:0!important;visibility:hidden!important;transition:opacity .28s ease,visibility 0s .28s}
+body.dx-v #dexp{transform:scale(.95)!important}
+body.dx-back #hud,body.dx-back #snd,body.dx-back #dexb,body.dx-back #dext{animation:pvfade .4s ease both}@keyframes pvfade{from{opacity:0}}
+.pv-bg,.pv-sh{opacity:0;transition:opacity .35s ease}
+.pv-st{transform:translateY(34px) scale(.6);transition:opacity .34s ease,transform .8s cubic-bezier(.2,.9,.25,1)}
+.pv-bt button{opacity:0;translate:0 22px;transition:opacity .34s ease .24s,translate .5s cubic-bezier(.2,.9,.25,1) .24s,scale .2s,color .25s}
+#dexv.in .pv-bg,#dexv.in .pv-st{opacity:1}#dexv.in .pv-sh{opacity:1;transition:opacity .6s ease .2s}
+#dexv.in .pv-st{transform:none}#dexv.in .pv-bt button{opacity:1;translate:0 0}
+#dexv.out{pointer-events:none}
+#dexv.out .pv-st{transition:opacity .3s ease .06s,transform .38s cubic-bezier(.5,0,.75,.35)}
+#dexv.out .pv-bt button{transition:opacity .2s ease,translate .28s ease}
+#dexpass.busy{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.pv-st,#dexp{transform:none!important}.pv-bt button{translate:none!important}}`+(PH?`
 /* 手機按鈕拉高，避免點到底部手勢區 */
 .pv-bt{bottom:calc(100px + env(safe-area-inset-bottom))}
-@media (max-height:520px){.pv-bt{bottom:12px}.pv-st,.pv-sh{top:42%}}`:'');
+@media (max-height:520px){.pv-bt{bottom:12px}}`:'');
 document.head.appendChild(css);
 const el=(tag,id,html,parent)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;(parent||document.body).appendChild(e);return e};
 const btn=el('button','dexb','<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.600 3.500 5v13.500c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5c-3.500-.4-6.500 0-8.500 1.500zM12 6.500V20"/></svg><em style="font-style:normal">圖鑑</em><span></span><i></i>');
@@ -135,34 +151,54 @@ async function drawBack(cv){
 const card=view.querySelector('.pv-c'),stage=view.querySelector('.pv-st'),faces=view.querySelectorAll('.pv-f'),btnSave=view.querySelector('#dexsave');
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),SPEED=45;
 let ang=-24,vel=SPEED,held=null,raf=0,last=0,url='',file=null,job=0;
-function pose(){card.style.transform='rotateZ(-9deg) rotateX(-6deg) rotateY('+ang+'deg)';
-  faces.forEach((f,i)=>{const t=((ang-i*180)%360+540)%360-180,r=t*Math.PI/180,d=.38*(1-Math.cos(r)),k=.2*Math.sin(r),S=(n,v)=>f.style.setProperty(n,Math.max(0,v).toFixed(3));
+let tw=null,off=0,timers=[];
+const turn=(from,to,dur,ease)=>{tw=calm.matches?null:{from,to,dur,ease,t0:performance.now()};off=calm.matches?0:from};
+function pose(){const y=ang+off;card.style.transform='rotateZ(-9deg) rotateX(-6deg) rotateY('+y+'deg)';
+  faces.forEach((f,i)=>{const t=((y-i*180)%360+540)%360-180,r=t*Math.PI/180,d=.38*(1-Math.cos(r)),k=.2*Math.sin(r),S=(n,v)=>f.style.setProperty(n,Math.max(0,v).toFixed(3));
     S('--d',d);S('--l',d-k);S('--r',d+k);f.style.setProperty('--p',(45+t*.7)+'%')})}
+/* 讀按鈕後方展覽廳的亮度：暗就改白字，亮就改黑字（兩個門檻不同，避免在邊界閃爍） */
+const probe=document.createElement('canvas');probe.width=8;probe.height=4;const pc=probe.getContext('2d',{willReadFrequently:true});let seen=0;
+function tone(){const src=document.querySelector('#stage canvas');if(!src)return;const R=src.getBoundingClientRect(),vg=+(document.getElementById('fx')?.style.getPropertyValue('--vg')||0);
+  view.querySelectorAll('.pv-bt button').forEach(b=>{const r=b.getBoundingClientRect();if(!r.width||!R.width)return;const kx=src.width/R.width,ky=src.height/R.height;let L=0;
+    try{pc.drawImage(src,(r.left-R.left)*kx,(r.top-R.top)*ky,r.width*kx,r.height*ky,0,0,8,4);const d=pc.getImageData(0,0,8,4).data;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];L/=d.length/4}catch(e){return}
+    /* 再扣掉畫面四周的暗角 */
+    const q=Math.hypot((r.left+r.width/2)/innerWidth*2-1,(r.top+r.height/2)/innerHeight*2-1)/Math.SQRT2,s0=.52-vg*.16,va=Math.max(0,Math.min(1,(q-s0)/(1-s0)))*(.28+vg*.3);L*=1-va*.64;
+    if(L<128)b.classList.add('ink-w');else if(L>148)b.classList.remove('ink-w')})}
 function spin(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(!held){const base=calm.matches?0:SPEED;vel+=(base-vel)*Math.min(1,dt*2.2);ang=(ang+vel*dt)%360;pose()}
+  if(tw){const k=Math.min(1,Math.max(0,(now-tw.t0)/tw.dur));off=tw.from+(tw.to-tw.from)*tw.ease(k);if(k>=1&&!tw.to)tw=null}
+  if(!held){const base=calm.matches?0:SPEED;vel+=(base-vel)*Math.min(1,dt*2.2);ang=(ang+vel*dt)%360;pose()}else if(tw)pose();
+  if(now-seen>150){seen=now;tone()}
   raf=requestAnimationFrame(spin)}
-function fit(){const w=Math.min(660,(innerWidth-24)/1.12,(innerHeight-(PH?300:240))*1.25);view.style.setProperty('--w',Math.max(220,w)+'px')}
+function fit(){const bt=view.querySelector('.pv-bt').getBoundingClientRect(),avail=(bt.height?bt.top:innerHeight-116)-36,
+    w=Math.max(180,Math.min(660,(innerWidth-24)/1.14,avail/.975));
+  view.style.setProperty('--w',w+'px');view.style.setProperty('--cy',16+Math.max(0,avail-.96*w)/2+.448*w+'px')}
 addEventListener('resize',()=>{if(view.classList.contains('on'))fit()});
 stage.addEventListener('pointerdown',e=>{held={x:e.clientX,t:e.timeStamp};vel=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(!held)return;const dx=e.clientX-held.x,dt=Math.max(8,e.timeStamp-held.t)/1000;held={x:e.clientX,t:e.timeStamp};ang=(ang+dx*.45)%360;vel=Math.max(-540,Math.min(540,dx*.45/dt));pose()});
 const drop=()=>{held=null};stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
-function hidePass(){job++;cancelAnimationFrame(raf);held=null;view.classList.remove('on','ready');document.body.classList.remove('dx-v')}
+function hidePass(){job++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);held=null;tw=null;off=0;
+  view.classList.remove('on','in','out');document.body.classList.remove('dx-v','dx-back');document.getElementById('dexpass')?.classList.remove('busy')}
+/* 返回圖鑑：卡片縮小淡出的同時，圖鑑淡入 */
+function leavePass(){if(!view.classList.contains('in'))return;job++;view.classList.remove('in');view.classList.add('out');turn(0,120,380,k=>k*k);
+  timers.push(setTimeout(()=>{document.body.classList.add('dx-back');document.body.classList.remove('dx-v')},150),setTimeout(hidePass,620))}
+/* 先在背後把卡片畫好，再一次換場，中間不會空掉 */
 async function showPass(){
-  const me=++job;url='';file=null;ang=-24;vel=calm.matches?0:SPEED;fit();pose();
-  document.body.classList.add('dx-v');view.classList.add('on');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(spin);
+  hidePass();const me=++job,pb=document.getElementById('dexpass');pb?.classList.add('busy');url='';file=null;
   try{const cv=await drawPass();if(me!==job)return;
     const front=faces[0].firstChild.getContext('2d');front.clearRect(0,0,1200,882);front.drawImage(cv,40,40,1200,882,0,0,1200,882);
     await drawBack(faces[1].firstChild);if(me!==job)return;
-    url=cv.toDataURL('image/png');view.classList.add('ready');
+    url=cv.toDataURL('image/png');pb?.classList.remove('busy');
+    ang=-24;vel=calm.matches?0:SPEED;view.classList.add('on');fit();turn(-200,0,1000,k=>1-Math.pow(1-k,3));pose();tone();
+    void view.offsetWidth;view.classList.add('in');document.body.classList.add('dx-v');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(spin);
     cv.toBlob(b=>{if(b&&me===job)try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}},'image/png')
   }catch(e){hidePass();alert('這個瀏覽器無法產生通行證圖片')}}
 const dl=()=>{const a=document.createElement('a');a.href=url;a.download='MingFly-pass.png';document.body.appendChild(a);a.click();a.remove()};
-view.querySelector('#dexback').onclick=()=>{hidePass();paint()};
+view.querySelector('#dexback').onclick=leavePass;
 btnSave.onclick=()=>{if(!url)return;if(PH&&file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')dl()});else dl()};
 const open=()=>{hidePass();paint();wrap.classList.add('on');toast.classList.remove('on')},close=()=>{hidePass();wrap.classList.remove('on')};
 btn.onclick=open;toast.onclick=open;
 wrap.addEventListener('click',e=>{if(e.target.id==='dexpass'){showPass();return}if(e.target===wrap||e.target.id==='dexx')close()});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(view.classList.contains('on')){hidePass();paint()}else close()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(view.classList.contains('on'))leavePass();else close()});
 const queue=[];let tt=0;
 function next(){if(tt||!queue.length)return;const i=queue.shift(),hid=i===-1,all=i===-2,[id,name]=hid?['collapse','崩解']:all?['thief','通行證與限定桌布']:D[i];
   toast.querySelector('img').src=pic(id);toast.querySelector('small').textContent=all?'12 件全部收錄 · 獎勵解鎖':hid?'發現隱藏紀錄 · No.13':'新發現 · '+no(i);toast.querySelector('div div').textContent=name;
