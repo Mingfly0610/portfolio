@@ -4060,7 +4060,9 @@ function onPointerMove(e){ if(e.pointerType!=='mouse') return; r.domElement.styl
 r.domElement.addEventListener('pointerdown',onPointerDown);
 r.domElement.addEventListener('pointermove',onPointerMove);
 // 開場期間攔下鍵盤：網站本身的快捷鍵（例如 F 全螢幕）不會被觸發
-function onKey(e){ if(finished) return; e.stopImmediatePropagation();
+function onKey(e){ if(finished) return;
+  if(e.code==='KeyF'&&!canType()&&!e.ctrlKey&&!e.metaKey&&!e.altKey) return;   // 筆電蓋著（看不到鍵盤）時，F 交給全螢幕；打開後 F 才是鍵盤
+  e.stopImmediatePropagation();
   if(document.activeElement===skip&&/^(Enter|NumpadEnter|Space)$/.test(e.code)) return;   // 用鍵盤按「略過」
   if(!canType()||((e.metaKey||e.ctrlKey||e.altKey)&&!/^(Meta|Control|Alt)/.test(e.code))) return;
   const k=keyByCode[e.code]; if(k){ e.preventDefault(); press(k); } }
