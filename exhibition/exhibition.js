@@ -7,6 +7,8 @@ const wrap=document.getElementById('stage'), tip=document.getElementById('tip');
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,PH?1.5:2)); renderer.setSize(wrap.clientWidth,wrap.clientHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.VSMShadowMap; wrap.appendChild(renderer.domElement);
+// 手機通行證開著時：背景照常動，但降解析度、陰影不重算，讓卡片轉得順
+window.__lite=on=>{renderer.setPixelRatio(on?.75:Math.min(devicePixelRatio,PH?1.5:2));renderer.shadowMap.autoUpdate=!on};
 const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,PH?58:16,PH?170:78);
 const cam=new T.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,150);
 const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN}; window.__ctl=ctl;
