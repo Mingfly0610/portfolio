@@ -16,9 +16,9 @@ const css=document.createElement('style');css.textContent=`
 .mk{display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;padding:0}
 .big{background:linear-gradient(165deg,rgba(255,255,255,var(--big)),rgba(236,240,250,calc(var(--big) - .16)) 55%,rgba(244,246,252,calc(var(--big) - .08)))!important;-webkit-backdrop-filter:blur(var(--bb)) saturate(1.35) brightness(1.12)!important;backdrop-filter:blur(var(--bb)) saturate(1.35) brightness(1.12)!important}
 .mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.r{width:44px;height:44px;border-radius:22px;top:8px}
-#hud{left:50%!important;top:8px!important;transform:translateX(-50%)!important;height:44px;padding:0 16px!important;border-radius:22px!important;display:flex;align-items:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:scale .2s}#hud:active{scale:.96}#hud b{font-size:13px!important}
-#snd{right:12px!important;top:8px!important;width:44px!important;height:44px!important;border-radius:22px!important}
+.r{width:44px;height:44px;border-radius:22px;top:16px}
+#hud{left:50%!important;top:16px!important;transform:translateX(-50%)!important;height:44px;padding:0 16px!important;border-radius:22px!important;display:flex;align-items:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:scale .2s}#hud:active{scale:.96}#hud b{font-size:13px!important}
+#snd{right:12px!important;top:16px!important;width:44px!important;height:44px!important;border-radius:22px!important}
 .tabs{left:12px;right:12px;bottom:36px;height:52px;border-radius:26px;padding:4px!important;justify-content:flex-start;touch-action:none}
 .tabs span{position:relative;z-index:1;flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:12px}.tabs span.on{font-weight:700}
 .th{position:absolute;top:4px;left:4px;height:44px;width:calc((100% - 8px)/5);border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.05);transition:transform .35s cubic-bezier(.3,1.3,.5,1),scale .2s,background .2s}

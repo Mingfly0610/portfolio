@@ -49,9 +49,9 @@ const css=document.createElement('style');css.textContent=`
 .dx-r button{flex:0 0 auto;border:0;border-radius:22px;height:44px;padding:0 20px;background:${INK};color:#fff;font:700 13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;cursor:pointer}
 #dexx{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:#55585f;font:300 24px/1 -apple-system,sans-serif;cursor:pointer}
 #dexu{display:none;width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.16);margin:0 auto 12px}`+(PH?`
-#dexb{right:64px;top:8px;width:44px;height:44px;padding:0;border-radius:22px}#dexb em,#dexb span{display:none}
+#dexb{right:64px;top:16px;width:44px;height:44px;padding:0;border-radius:22px}#dexb em,#dexb span{display:none}
 #dexb i{display:block;position:absolute;right:-2px;top:-2px;min-width:16px;background:${INK};color:#fff;font:700 10px/16px sans-serif;border-radius:8px;padding:0 3px}
-#dext{top:62px}#dexw{align-items:flex-end;padding:0}
+#dext{top:70px}#dexw{align-items:flex-end;padding:0}
 #dexp{max-height:86%;border-radius:22px 22px 0 0;padding:10px 14px calc(22px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s}#dexw.on #dexp{transform:none}
 #dexu{display:block}#dexx{top:18px;right:8px}
 .dx-s{margin:10px 0 6px}.dx-x{padding:8px}.dx-x img{width:48px;height:48px}
