@@ -745,6 +745,7 @@ addEventListener('message',e=>{if(e.data&&e.data.mf==='exh-collapse')startCollap
 {let lastA=0;const act=()=>{const n=performance.now();if(n-lastA<800)return;lastA=n;try{parent!==window&&parent.postMessage({mf:'exh-act'},'*')}catch(e){}};
  ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}))}
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
+  if(window.__hold)return;
   if(WK.ready&&!window.__pause)wUpdate(dt);
   if(WK.ready&&!window.__pause)thiefUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}

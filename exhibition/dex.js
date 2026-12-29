@@ -95,6 +95,8 @@ body.dx-back #hud,body.dx-back #snd,body.dx-back #dexb,body.dx-back #dext{animat
 #dexv.out .pv-bt button{transition:opacity .2s ease,translate .28s ease}
 #dexpass.busy{opacity:.6;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pv-st,#dexp{transform:none!important}.pv-bt button{translate:none!important}}`+(PH?`
+/* 背景已停格，改成直接模糊畫面，不必每格重算 */
+.pv-bg{-webkit-backdrop-filter:none;backdrop-filter:none}body.dx-v #stage canvas{filter:blur(1.5px)}
 /* 手機按鈕拉高，避免點到底部手勢區 */
 .pv-bt{bottom:calc(100px + env(safe-area-inset-bottom))}
 @media (max-height:520px){.pv-bt{bottom:12px}}`:'');
@@ -153,7 +155,9 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)'),SPEED=45;
 let ang=-24,vel=SPEED,held=null,raf=0,last=0,url='',file=null,job=0;
 let tw=null,off=0,timers=[];
 const turn=(from,to,dur,ease)=>{tw=calm.matches?null:{from,to,dur,ease,t0:performance.now()};off=calm.matches?0:from};
+let tick=0;
 function pose(){const y=ang+off;card.style.transform='rotateZ(-9deg) rotateX(-6deg) rotateY('+y+'deg)';
+  if(PH&&tick++%3)return; // 手機的明暗每 3 格更新一次，轉動仍是每格
   faces.forEach((f,i)=>{const t=((y-i*180)%360+540)%360-180,r=t*Math.PI/180,d=.38*(1-Math.cos(r)),k=.2*Math.sin(r),S=(n,v)=>f.style.setProperty(n,Math.max(0,v).toFixed(3));
     S('--d',d);S('--l',d-k);S('--r',d+k);f.style.setProperty('--p',(45+t*.7)+'%')})}
 /* 讀按鈕後方展覽廳的亮度：暗就改白字，亮就改黑字（兩個門檻不同，避免在邊界閃爍） */
@@ -167,7 +171,7 @@ function tone(){const src=document.querySelector('#stage canvas');if(!src)return
 function spin(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(tw){const k=Math.min(1,Math.max(0,(now-tw.t0)/tw.dur));off=tw.from+(tw.to-tw.from)*tw.ease(k);if(k>=1&&!tw.to)tw=null}
   if(!held){const base=calm.matches?0:SPEED;vel+=(base-vel)*Math.min(1,dt*2.2);ang=(ang+vel*dt)%360;pose()}else if(tw)pose();
-  if(now-seen>150){seen=now;tone()}
+  if(!PH&&now-seen>150){seen=now;tone()}
   raf=requestAnimationFrame(spin)}
 function fit(){const bt=view.querySelector('.pv-bt').getBoundingClientRect(),avail=(bt.height?bt.top:innerHeight-116)-36,
     w=Math.max(180,Math.min(660,(innerWidth-24)/1.14,avail/.975));
@@ -177,20 +181,21 @@ stage.addEventListener('pointerdown',e=>{held={x:e.clientX,t:e.timeStamp};vel=0;
 stage.addEventListener('pointermove',e=>{if(!held)return;const dx=e.clientX-held.x,dt=Math.max(8,e.timeStamp-held.t)/1000;held={x:e.clientX,t:e.timeStamp};ang=(ang+dx*.45)%360;vel=Math.max(-540,Math.min(540,dx*.45/dt));pose()});
 const drop=()=>{held=null};stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
 function hidePass(){job++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);held=null;tw=null;off=0;
-  view.classList.remove('on','in','out');document.body.classList.remove('dx-v','dx-back');document.getElementById('dexpass')?.classList.remove('busy')}
+  window.__hold=false;view.classList.remove('on','in','out');document.body.classList.remove('dx-v','dx-back');document.getElementById('dexpass')?.classList.remove('busy')}
 /* 返回圖鑑：卡片縮小淡出的同時，圖鑑淡入 */
 function leavePass(){if(!view.classList.contains('in'))return;job++;view.classList.remove('in');view.classList.add('out');turn(0,120,380,k=>k*k);
   timers.push(setTimeout(()=>{document.body.classList.add('dx-back');document.body.classList.remove('dx-v')},150),setTimeout(hidePass,620))}
 /* 先在背後把卡片畫好，再一次換場，中間不會空掉 */
 async function showPass(){
-  hidePass();const me=++job,pb=document.getElementById('dexpass');pb?.classList.add('busy');url='';file=null;
+  hidePass();const me=++job,pb=document.getElementById('dexpass');window.__hold=PH;pb?.classList.add('busy');url='';file=null;
   try{const cv=await drawPass();if(me!==job)return;
     const front=faces[0].firstChild.getContext('2d');front.clearRect(0,0,1200,882);front.drawImage(cv,40,40,1200,882,0,0,1200,882);
     await drawBack(faces[1].firstChild);if(me!==job)return;
-    url=cv.toDataURL('image/png');pb?.classList.remove('busy');
+    if(!PH)url=cv.toDataURL('image/png');pb?.classList.remove('busy');
     ang=-24;vel=calm.matches?0:SPEED;view.classList.add('on');fit();turn(-200,0,1000,k=>1-Math.pow(1-k,3));pose();tone();
     void view.offsetWidth;view.classList.add('in');document.body.classList.add('dx-v');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(spin);
-    cv.toBlob(b=>{if(b&&me===job)try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}},'image/png')
+    const pack=()=>cv.toBlob(b=>{if(b&&me===job){if(PH)url=URL.createObjectURL(b);try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}}},'image/png');
+    if(PH)timers.push(setTimeout(pack,1100));else pack() // 手機等進場動畫跑完再壓圖
   }catch(e){hidePass();alert('這個瀏覽器無法產生通行證圖片')}}
 const dl=()=>{const a=document.createElement('a');a.href=url;a.download='MingFly-pass.png';document.body.appendChild(a);a.click();a.remove()};
 view.querySelector('#dexback').onclick=leavePass;
