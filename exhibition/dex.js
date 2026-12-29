@@ -99,6 +99,7 @@ body.dx-back #hud,body.dx-back #snd,body.dx-back #dexb,body.dx-back #dext{animat
 .pv-bg{-webkit-backdrop-filter:none;backdrop-filter:none}body.dx-v #stage canvas{filter:blur(1.5px)}
 /* 手機按鈕拉高，避免點到底部手勢區 */
 .pv-bt{bottom:calc(100px + env(safe-area-inset-bottom))}
+.pv-bt button{width:120px}
 @media (max-height:520px){.pv-bt{bottom:12px}}`:'');
 document.head.appendChild(css);
 const el=(tag,id,html,parent)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;(parent||document.body).appendChild(e);return e};
