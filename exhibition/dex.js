@@ -95,8 +95,8 @@ body.dx-back #hud,body.dx-back #snd,body.dx-back #dexb,body.dx-back #dext{animat
 #dexv.out .pv-bt button{transition:opacity .2s ease,translate .28s ease}
 #dexpass.busy{opacity:.6;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pv-st,#dexp{transform:none!important}.pv-bt button{translate:none!important}}`+(PH?`
-/* 背景降了解析度本身就柔和，不再疊一層全螢幕模糊 */
-.pv-bg{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* 柔焦直接模糊展覽廳畫面（程度同原本的 1.5px） */
+.pv-bg{-webkit-backdrop-filter:none;backdrop-filter:none}body.dx-v #stage canvas{filter:blur(1.5px)}
 /* 手機按鈕拉高，避免點到底部手勢區 */
 .pv-bt{bottom:calc(100px + env(safe-area-inset-bottom))}
 @media (max-height:520px){.pv-bt{bottom:12px}}`:'');
