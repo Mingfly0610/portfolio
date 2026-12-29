@@ -20,9 +20,12 @@ const css=document.createElement('style');css.textContent=`
 #hud{left:50%!important;top:16px!important;transform:translateX(-50%)!important;height:44px;padding:0 16px!important;border-radius:22px!important;display:flex;align-items:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:scale .2s}#hud:active{scale:.96}#hud b{font-size:13px!important}
 #snd{right:12px!important;top:16px!important;width:44px!important;height:44px!important;border-radius:22px!important}
 .tabs{left:12px;right:12px;bottom:36px;height:52px;border-radius:26px;padding:4px!important;justify-content:flex-start;touch-action:none}
-.tabs span{position:relative;z-index:1;flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:12px}.tabs span.on{font-weight:700}
-.th{position:absolute;top:4px;left:4px;height:44px;width:calc((100% - 8px)/5);border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.05);transition:transform .35s cubic-bezier(.3,1.3,.5,1),scale .2s,background .2s}
-.th.lens{scale:1.1 1.18;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(.8px) saturate(1.5) brightness(1.1);backdrop-filter:blur(.8px) saturate(1.5) brightness(1.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -6px 10px -4px rgba(255,255,255,.8),0 6px 16px -4px rgba(17,24,39,.3)}
+.mk.tabs{background:rgba(232,232,235,.7)!important}
+.tabs span{position:relative;flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:400;color:#5c6272}
+.th{position:absolute;left:4px;top:4px;height:44px;z-index:2;border-radius:99px;pointer-events:none;display:flex;align-items:center;justify-content:center;font-style:normal;color:#1d1d1f;white-space:nowrap;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.05);transition:background .18s,box-shadow .18s}
+.th b{font-weight:400;transition:opacity .1s}
+.th.lens{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(.8px) saturate(1.5) brightness(1.1);backdrop-filter:blur(.8px) saturate(1.5) brightness(1.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 2px 2px 1.5px -1px rgba(255,255,255,.95),inset -2px -2px 1.5px -1px rgba(255,255,255,.65),inset 0 0 12px rgba(255,255,255,.3),inset 0 -6px 10px -6px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.08),0 12px 20px -8px rgba(17,24,39,.42)}
+.th.lens b{opacity:0}
 .hint{left:50%;transform:translateX(-50%);bottom:100px;height:32px;padding:0 14px;border-radius:16px;font-size:12px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
 .card{left:12px;right:12px;bottom:98px;min-height:76px;border-radius:26px;padding:0 10px;justify-content:space-between;text-align:center;transition:opacity .25s,transform .25s}
 .card b{display:block;font-size:17px;color:#1d1d1f}.card small{color:#5a6070;font-weight:500;font-size:12px}
@@ -42,14 +45,24 @@ document.addEventListener('pointerdown',e=>{if(!sheet.contains(e.target)&&!hud.c
 const hint=el('mk hint','左右滑動旋轉・雙指縮放');let ht;
 const say=t=>{hint.textContent=t;hint.classList.remove('off-v');clearTimeout(ht);ht=setTimeout(()=>hint.classList.add('off-v'),4000)};say(hint.textContent);
 // 底部分頁：點選或按住拖曳，按住時滑塊變成透明透鏡
-const tabs=el('mk tabs','<i class="th"></i>'+TABS.map(t=>`<span>${t}</span>`).join('')),th=tabs.firstChild,sp=[...tabs.querySelectorAll('span')];
-let tab=0,drag=false;
-const paint=i=>{tab=i;th.style.transform=`translateX(${i*100}%)`;sp.forEach((s,k)=>s.classList.toggle('on',k===i))};paint(0);
-const at=e=>{const r=tabs.getBoundingClientRect();return Math.max(0,Math.min(4,Math.floor((e.clientX-r.left-4)/((r.width-8)/5))))};
-tabs.addEventListener('pointerdown',e=>{drag=true;try{tabs.setPointerCapture(e.pointerId)}catch(_){}th.classList.add('lens');paint(at(e))});
+const tabs=el('mk tabs','<i class="th"><b></b></i>'+TABS.map(t=>`<span>${t}</span>`).join('')),th=tabs.firstChild,tt=th.firstChild,sp=[...tabs.querySelectorAll('span')];
+// 滑塊跟「設定」的分段切換同一套：按住放大成透明玻璃、跟著手指走，放開吸附後變回白色
+let tab=0,drag=false,cx=0,tx=0,tw=0,thh=44,raf=0,last=0,since=0;
+const box=i=>({c:sp[i].offsetLeft+sp[i].offsetWidth/2,w:sp[i].offsetWidth});
+const place=()=>{th.style.width=tw+'px';th.style.height=thh+'px';th.style.left=(tx-tw/2)+'px';th.style.top=(26-thh/2)+'px'};
+const rest=()=>{const b=box(tab);tx=b.c;tw=b.w;thh=44;place()};
+function tick(now){const dt=Math.min(.05,(now-last)/1000||.016);last=now;const b=box(tab),T=drag?{c:cx,w:b.w+18,h:58}:{c:b.c,w:b.w,h:44},k=Math.min(1,dt*(drag?20:14));
+ tx+=(T.c-tx)*k;tw+=(T.w-tw)*k;thh+=(T.h-thh)*k;place();
+ if(!drag&&Math.abs(b.c-tx)<6&&now-since>220)th.classList.remove('lens');
+ if(drag||th.classList.contains('lens')||Math.abs(T.c-tx)>.3||Math.abs(T.w-tw)>.3||Math.abs(T.h-thh)>.3)raf=requestAnimationFrame(tick);else{raf=0;rest()}}
+const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+const paint=i=>{tab=i;tt.textContent=TABS[i];go()};tt.textContent=TABS[0];
+new ResizeObserver(()=>{if(!raf&&sp[0].offsetWidth)rest()}).observe(tabs);
+const at=e=>{const r=tabs.getBoundingClientRect(),x=e.clientX-r.left;cx=Math.max(box(0).c,Math.min(box(4).c,x));return Math.max(0,Math.min(4,Math.floor((x-4)/((r.width-8)/5))))};
+tabs.addEventListener('pointerdown',e=>{drag=true;since=performance.now();try{tabs.setPointerCapture(e.pointerId)}catch(_){}th.classList.add('lens');paint(at(e))});
 tabs.addEventListener('pointermove',e=>{if(drag)paint(at(e))});
-tabs.addEventListener('pointerup',e=>{if(!drag)return;drag=false;th.classList.remove('lens');const i=at(e);paint(i);turned=false;if(i){M.face(i-1);say('點一下公仔看近一點')}else{M.all();say('左右滑動旋轉・雙指縮放')}});
-tabs.addEventListener('pointercancel',()=>{drag=false;th.classList.remove('lens')});
+tabs.addEventListener('pointerup',e=>{if(!drag)return;drag=false;const i=at(e);paint(i);turned=false;if(i){M.face(i-1);say('點一下公仔看近一點')}else{M.all();say('左右滑動旋轉・雙指縮放')}});
+tabs.addEventListener('pointercancel',()=>{drag=false;go()});
 // 名稱卡
 const card=el('mk big card off-v',`<button aria-label="上一位">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div><b></b><small></small></div><button aria-label="下一位">${svg('<path d="M9 5l7 7-7 7"/>')}</button>`);
 const [prev,next]=card.querySelectorAll('button');
