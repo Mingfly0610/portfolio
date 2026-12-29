@@ -95,8 +95,8 @@ body.dx-back #hud,body.dx-back #snd,body.dx-back #dexb,body.dx-back #dext{animat
 #dexv.out .pv-bt button{transition:opacity .2s ease,translate .28s ease}
 #dexpass.busy{opacity:.6;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pv-st,#dexp{transform:none!important}.pv-bt button{translate:none!important}}`+(PH?`
-/* 背景已停格，改成直接模糊畫面，不必每格重算 */
-.pv-bg{-webkit-backdrop-filter:none;backdrop-filter:none}body.dx-v #stage canvas{filter:blur(1.5px)}
+/* 背景降了解析度本身就柔和，不再疊一層全螢幕模糊 */
+.pv-bg{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* 手機按鈕拉高，避免點到底部手勢區 */
 .pv-bt{bottom:calc(100px + env(safe-area-inset-bottom))}
 @media (max-height:520px){.pv-bt{bottom:12px}}`:'');
@@ -168,10 +168,24 @@ function tone(){const src=document.querySelector('#stage canvas');if(!src)return
     /* 再扣掉畫面四周的暗角 */
     const q=Math.hypot((r.left+r.width/2)/innerWidth*2-1,(r.top+r.height/2)/innerHeight*2-1)/Math.SQRT2,s0=.52-vg*.16,va=Math.max(0,Math.min(1,(q-s0)/(1-s0)))*(.28+vg*.3);L*=1-va*.64;
     if(L<128)b.classList.add('ink-w');else if(L>148)b.classList.remove('ink-w')})}
+/* 手機版的亮度取樣改成非同步讀取（直接讀畫面會讓動畫頓一下） */
+let fence=null,pbo=[],boxes=[];
+function toneA(now){const src=document.querySelector('#stage canvas'),gl=src&&src.getContext('webgl2');if(!gl)return;
+  if(fence){const s=gl.clientWaitSync(fence,0,0);if(s===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(fence);fence=null;
+    boxes.forEach((o,i)=>{const d=new Uint8Array(o.w*o.h*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo[i]);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,d);let L=0,n=0;
+      for(let k=0;k<d.length;k+=64){L+=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];n++}L=L/n*o.shade;
+      if(L<128)o.b.classList.add('ink-w');else if(L>148)o.b.classList.remove('ink-w')});gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);return}
+  if(now-seen<400)return;seen=now;const R=src.getBoundingClientRect(),vg=+(document.getElementById('fx')?.style.getPropertyValue('--vg')||0),kx=src.width/R.width,ky=src.height/R.height;boxes=[];
+  view.querySelectorAll('.pv-bt button').forEach(b=>{const r=b.getBoundingClientRect();if(!r.width||!R.width)return;
+    const x=Math.max(0,Math.round((r.left-R.left)*kx)),y=Math.max(0,Math.round(src.height-(r.bottom-R.top)*ky)),w=Math.max(1,Math.round(r.width*kx)),h=Math.max(1,Math.round(r.height*ky)),i=boxes.length;
+    const q=Math.hypot((r.left+r.width/2)/innerWidth*2-1,(r.top+r.height/2)/innerHeight*2-1)/Math.SQRT2,s0=.52-vg*.16,va=Math.max(0,Math.min(1,(q-s0)/(1-s0)))*(.28+vg*.3);
+    pbo[i]=pbo[i]||gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo[i]);gl.bufferData(gl.PIXEL_PACK_BUFFER,w*h*4,gl.STREAM_READ);gl.readPixels(x,y,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);
+    boxes.push({b,w,h,shade:1-va*.64})});
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
 function spin(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(tw){const k=Math.min(1,Math.max(0,(now-tw.t0)/tw.dur));off=tw.from+(tw.to-tw.from)*tw.ease(k);if(k>=1&&!tw.to)tw=null}
   if(!held){const base=calm.matches?0:SPEED;vel+=(base-vel)*Math.min(1,dt*2.2);ang=(ang+vel*dt)%360;pose()}else if(tw)pose();
-  if(!PH&&now-seen>150){seen=now;tone()}
+  if(PH)toneA(now);else if(now-seen>150){seen=now;tone()}
   raf=requestAnimationFrame(spin)}
 function fit(){const bt=view.querySelector('.pv-bt').getBoundingClientRect(),avail=(bt.height?bt.top:innerHeight-116)-36,
     w=Math.max(180,Math.min(660,(innerWidth-24)/1.14,avail/.975));
@@ -181,18 +195,18 @@ stage.addEventListener('pointerdown',e=>{held={x:e.clientX,t:e.timeStamp};vel=0;
 stage.addEventListener('pointermove',e=>{if(!held)return;const dx=e.clientX-held.x,dt=Math.max(8,e.timeStamp-held.t)/1000;held={x:e.clientX,t:e.timeStamp};ang=(ang+dx*.45)%360;vel=Math.max(-540,Math.min(540,dx*.45/dt));pose()});
 const drop=()=>{held=null};stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
 function hidePass(){job++;timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);held=null;tw=null;off=0;
-  window.__hold=false;view.classList.remove('on','in','out');document.body.classList.remove('dx-v','dx-back');document.getElementById('dexpass')?.classList.remove('busy')}
+  if(PH){window.__lite?.(false);fence=null}view.classList.remove('on','in','out');document.body.classList.remove('dx-v','dx-back');document.getElementById('dexpass')?.classList.remove('busy')}
 /* 返回圖鑑：卡片縮小淡出的同時，圖鑑淡入 */
 function leavePass(){if(!view.classList.contains('in'))return;job++;view.classList.remove('in');view.classList.add('out');turn(0,120,380,k=>k*k);
   timers.push(setTimeout(()=>{document.body.classList.add('dx-back');document.body.classList.remove('dx-v')},150),setTimeout(hidePass,620))}
 /* 先在背後把卡片畫好，再一次換場，中間不會空掉 */
 async function showPass(){
-  hidePass();const me=++job,pb=document.getElementById('dexpass');window.__hold=PH;pb?.classList.add('busy');url='';file=null;
+  hidePass();const me=++job,pb=document.getElementById('dexpass');if(PH)window.__lite?.(true);pb?.classList.add('busy');url='';file=null;
   try{const cv=await drawPass();if(me!==job)return;
     const front=faces[0].firstChild.getContext('2d');front.clearRect(0,0,1200,882);front.drawImage(cv,40,40,1200,882,0,0,1200,882);
     await drawBack(faces[1].firstChild);if(me!==job)return;
     if(!PH)url=cv.toDataURL('image/png');pb?.classList.remove('busy');
-    ang=-24;vel=calm.matches?0:SPEED;view.classList.add('on');fit();turn(-200,0,1000,k=>1-Math.pow(1-k,3));pose();tone();
+    ang=-24;vel=calm.matches?0:SPEED;view.classList.add('on');fit();turn(-200,0,1000,k=>1-Math.pow(1-k,3));pose();if(!PH)tone();else seen=0;
     void view.offsetWidth;view.classList.add('in');document.body.classList.add('dx-v');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(spin);
     const pack=()=>cv.toBlob(b=>{if(b&&me===job){if(PH)url=URL.createObjectURL(b);try{file=new File([b],'MingFly-pass.png',{type:'image/png'})}catch(e){}}},'image/png');
     if(PH)timers.push(setTimeout(pack,1100));else pack() // 手機等進場動畫跑完再壓圖

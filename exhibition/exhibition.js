@@ -7,6 +7,8 @@ const wrap=document.getElementById('stage'), tip=document.getElementById('tip');
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,PH?1.5:2)); renderer.setSize(wrap.clientWidth,wrap.clientHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.VSMShadowMap; wrap.appendChild(renderer.domElement);
+// 手機通行證開著時：背景照常動，但降解析度、陰影不重算，讓卡片轉得順
+window.__lite=on=>{renderer.setPixelRatio(on?.75:Math.min(devicePixelRatio,PH?1.5:2));renderer.shadowMap.autoUpdate=!on};
 const scene=new T.Scene(); scene.background=new T.Color(0xf7f6ec); scene.fog=new T.Fog(0xf7f6ec,PH?58:16,PH?170:78);
 const cam=new T.PerspectiveCamera(36,wrap.clientWidth/wrap.clientHeight,.1,150);
 const ctl=new T.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=true; ctl.screenSpacePanning=true; ctl.panSpeed=.9; ctl.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN}; window.__ctl=ctl;
@@ -745,7 +747,6 @@ addEventListener('message',e=>{if(e.data&&e.data.mf==='exh-collapse')startCollap
 {let lastA=0;const act=()=>{const n=performance.now();if(n-lastA<800)return;lastA=n;try{parent!==window&&parent.postMessage({mf:'exh-act'},'*')}catch(e){}};
  ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}))}
 function loop(fdt){if(!ONCE)requestAnimationFrame(()=>loop());const dt=ONCE?fdt:Math.min(clock.getDelta(),.05);
-  if(window.__hold)return;
   if(WK.ready&&!window.__pause)wUpdate(dt);
   if(WK.ready&&!window.__pause)thiefUpdate(dt);
   if(tween){tween.t=Math.min(1,tween.t+dt*1.7);const k=1-Math.pow(1-tween.t,3);cam.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.t0,tween.t1,k);if(tween.t>=1)tween=null}
