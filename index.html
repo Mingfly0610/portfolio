@@ -3217,7 +3217,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // =================== 手機 ===================
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
   const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
-  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos', 'exhibit'];
+  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'settings', 'gallery', 'exhibit', 'music', 'camera', 'photos', 'mingfly'];
   const DOCK_KEY = 'mingfly-phone-dock-v1', DOCK_DEF = ['askming', 'about', 'resume', 'contact'], DOCK_MAX = 4, ALL_APPS = DOCK_DEF.concat(GRID_DEF).filter(id => APPS[id]);   // 電腦版沒有「相片庫」（只有手機才有），沒定義的 App 不能建圖示，否則整支程式會在這行中斷、後面的桌布等都不會執行
      // Dock 最多 4 個；桌面與 Dock 合起來每個 App 只出現一次
   const uniq = (a, ok) => a.filter((id, i) => ok.includes(id) && a.indexOf(id) === i);
@@ -3950,7 +3950,7 @@ function pose(v,zoom,focus=0){
     const z=ease(zoom);
     cam.position.lerpVectors(camA,camB,z); tg.lerpVectors(tgtA,c,z); cam.lookAt(tg);
   } else { cam.position.copy(camA); cam.lookAt(tgtA); }
-  if(!finished) syncPage();
+  if(!finished&&!box.dataset.fade) syncPage();
   comp.render();
 }
 
@@ -3986,8 +3986,17 @@ box.addEventListener('touchmove',onTouchMove,{passive:false});
 function onResize(){ fitHole(); r.setSize(innerWidth,innerHeight); comp.setSize(innerWidth,innerHeight); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); draw(cur); }
 r.domElement.addEventListener('pointerenter',()=>{ if(r.domElement.width!==Math.round(innerWidth*r.getPixelRatio())) onResize(); });
 addEventListener('resize',onResize);
-function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); } if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
-skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); go(1); clearTimeout(skipT); skipT=setTimeout(end,1600); });   // 略過：快速推進，最多 1.6 秒後直接揭開首頁
+function end(){ if(finished) return; finished=true; if(box.dataset.fade){ delete box.dataset.fade; box.querySelector('.mfi-veil')?.remove(); box.style.opacity=''; B.style.transformOrigin=''; raf=0; fast=false; } doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); } if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
+// 略過：開場淡出，首頁由微放大縮回原位（0.5 秒）
+skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); skip.style.opacity=0; cleanup(); raf=-1; box.dataset.fade='1'; box.style.transition='none';
+  // 螢幕裡已經看得到首頁時（滑到一半才按），先快速暗下再淡入，避免螢幕內容突然放大跳一下
+  const dip=cur>0.05?160:0, dur=dip?400:500; let veil=null, open=false;
+  if(dip){ veil=document.createElement('div'); veil.className='mfi-veil'; veil.style.cssText='position:absolute;inset:0;background:#020203;opacity:0;pointer-events:none'; box.appendChild(veil); }
+  const t0=performance.now(), step=()=>{ if(finished) return; const t=performance.now()-t0;
+    if(t<dip){ veil.style.opacity=t/dip; return requestAnimationFrame(step); }
+    if(!open){ open=true; if(veil) veil.style.opacity=1; releasePage(); B.style.transformOrigin='50% 40%'; }
+    const k=Math.min(1,(t-dip)/dur), e=1-Math.pow(1-k,3); box.style.opacity=1-k*k*(3-2*k); B.style.transform='scale('+(1.05-.05*e)+')'; if(k<1) requestAnimationFrame(step); else end(); };
+  step(); });
 
 // ---- 鍵盤互動：點擊／觸控／實體鍵盤 ----
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let state={v:0,zoom:0}, animRaf=0, actx=null;
@@ -4051,7 +4060,9 @@ function onPointerMove(e){ if(e.pointerType!=='mouse') return; r.domElement.styl
 r.domElement.addEventListener('pointerdown',onPointerDown);
 r.domElement.addEventListener('pointermove',onPointerMove);
 // 開場期間攔下鍵盤：網站本身的快捷鍵（例如 F 全螢幕）不會被觸發
-function onKey(e){ if(finished) return; e.stopImmediatePropagation();
+function onKey(e){ if(finished) return;
+  if(e.code==='KeyF'&&!canType()&&!e.ctrlKey&&!e.metaKey&&!e.altKey) return;   // 筆電蓋著（看不到鍵盤）時，F 交給全螢幕；打開後 F 才是鍵盤
+  e.stopImmediatePropagation();
   if(document.activeElement===skip&&/^(Enter|NumpadEnter|Space)$/.test(e.code)) return;   // 用鍵盤按「略過」
   if(!canType()||((e.metaKey||e.ctrlKey||e.altKey)&&!/^(Meta|Control|Alt)/.test(e.code))) return;
   const k=keyByCode[e.code]; if(k){ e.preventDefault(); press(k); } }
@@ -4340,9 +4351,18 @@ function onResize(){ fitHole(); r.setSize(innerWidth,innerHeight); cam.aspect=in
 addEventListener('resize',onResize);
 const clock=setInterval(()=>{ if(!finished && box.style.display!=='none') draw(cur); },20000);   // 狀態列時間每 20 秒更新
 function cleanup(){ cancelAnimationFrame(raf); raf=0; lastT=0; removeEventListener('resize',onResize); }
-function end(){ if(finished) return; finished=true; doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); }
+function end(){ if(finished) return; finished=true; if(box.dataset.fade){ delete box.dataset.fade; box.querySelector('.mfi-veil')?.remove(); box.style.opacity=''; B.style.transformOrigin=''; raf=0; fast=false; } doneAt=performance.now(); skip.style.opacity=0; clearTimeout(skipT); cleanup(); releasePage(); box.style.transition='none'; box.style.display='none'; if(pendingClick){ const a=pendingClick; pendingClick=null; setTimeout(()=>a.click(),80); }
   if(I.done){ document.documentElement.classList.remove('intro-on'); box.classList.add('is-out'); clearTimeout(I.hideT); I.hideT=setTimeout(()=>{ if(box.classList.contains('is-out')) box.style.display='none'; },750); } else I.finish(); }
-skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); go(1); clearTimeout(skipT); skipT=setTimeout(end,1600); });
+// 略過：開場淡出，首頁由微放大縮回原位（0.5 秒）
+skip.addEventListener('click',()=>{ if(finished||fast) return; fast=true; skip.blur(); skip.style.opacity=0; cleanup(); raf=-1; box.dataset.fade='1'; box.style.transition='none';
+  // 螢幕裡已經看得到首頁時（滑到一半才按），先快速暗下再淡入，避免螢幕內容突然放大跳一下
+  const dip=cur>0.05?160:0, dur=dip?400:500; let veil=null, open=false;
+  if(dip){ veil=document.createElement('div'); veil.className='mfi-veil'; veil.style.cssText='position:absolute;inset:0;background:#020203;opacity:0;pointer-events:none'; box.appendChild(veil); }
+  const t0=performance.now(), step=()=>{ if(finished) return; const t=performance.now()-t0;
+    if(t<dip){ veil.style.opacity=t/dip; return requestAnimationFrame(step); }
+    if(!open){ open=true; if(veil) veil.style.opacity=1; releasePage(); B.style.transformOrigin='50% 40%'; }
+    const k=Math.min(1,(t-dip)/dur), e=1-Math.pow(1-k,3); box.style.opacity=1-k*k*(3-2*k); B.style.transform='scale('+(1.05-.05*e)+')'; if(k<1) requestAnimationFrame(step); else end(); };
+  step(); });
 // 手機版看完或略過開場後就停在主畫面，不提供往下拉回到開場（電腦版保留往上滾回筆電）
 I.dispose=()=>{ try{ clearInterval(clock); r.dispose(); }catch(e){} };
 (()=>{
