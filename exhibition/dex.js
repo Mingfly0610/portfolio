@@ -70,6 +70,7 @@ body.dx-v #hud,body.dx-v #snd,body.dx-v #dexb,body.dx-v #dext,body.dx-v #tip,bod
 .pv-c,.pv-c>*{position:absolute;inset:0;border-radius:calc(var(--w) * .04)}
 .pv-c{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
 .pv-l{background:#b9bcc6}
+.pv-c>.pv-em{inset:auto;border-radius:0;pointer-events:none;filter:brightness(var(--b,1));-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .pv-f{overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95)}
 .pv-f canvas{display:block;width:100%;height:100%}
 .pv-f:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.35);
@@ -150,6 +151,16 @@ async function drawBack(cv){
   c.textAlign='center';c.fillStyle=INK;c.font='800 120px MFSyne,sans-serif';c.fillText('MingFly.',600,452);
   c.letterSpacing='8px';c.fillStyle='#7b7f88';c.font='800 26px MFSyne,sans-serif';c.fillText('EXHIBITION PASS',604,522);c.letterSpacing='0px';
   if(seal){c.save();c.translate(164,736);c.rotate(12*Math.PI/180);c.drawImage(seal,-112,-112,224,224);c.restore()}}
+/* 鋼印的線條一層層疊高，轉到側面看得出壓凸（只凸線條，紙面維持平的） */
+async function relief(src){
+  const m=await loadImg('dex/seal-line.png'),card=view.querySelector('.pv-c');card.querySelectorAll('.pv-em').forEach(e=>e.remove());if(!m)return;
+  const R=112,X=1036,Y=736,S=336,n=12;
+  for(let i=1;i<=n;i++){const t=i/n,cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=cv.height=S;
+    c.drawImage(src,X-R,Y-R,R*2,R*2,0,0,S,S);
+    if(i<n){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(120,128,150,'+(.22-.12*t).toFixed(3)+')';c.fillRect(0,0,S,S)}
+    c.globalCompositeOperation='destination-in';c.drawImage(m,0,0,S,S);
+    cv.className='pv-em';cv.style.cssText='left:'+(X-R)/12+'%;top:'+(Y-R)/8.82+'%;width:'+R/6+'%;height:'+R*2/8.82+'%;transform:translateZ(calc(.6px + min(var(--w) * .0075,3.5px) * '+t.toFixed(3)+'))';
+    card.appendChild(cv)}}
 /* 像地球自轉：軸心微傾、等速轉一圈 8 秒；按住可以撥著轉，放開後接著轉 */
 const card=view.querySelector('.pv-c'),stage=view.querySelector('.pv-st'),faces=view.querySelectorAll('.pv-f'),btnSave=view.querySelector('#dexsave');
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),SPEED=45;
@@ -159,6 +170,7 @@ const turn=(from,to,dur,ease)=>{tw=calm.matches?null:{from,to,dur,ease,t0:perfor
 let tick=0;
 function pose(){const y=ang+off;card.style.transform='rotateZ(-9deg) rotateX(-6deg) rotateY('+y+'deg)';
   if(PH&&tick++%3)return; // 手機的明暗每 3 格更新一次，轉動仍是每格
+  { const r=y*Math.PI/180;card.style.setProperty('--b',(1-(.38*(1-Math.cos(r))+.2*Math.sin(r))*.7).toFixed(3)) }
   faces.forEach((f,i)=>{const t=((y-i*180)%360+540)%360-180,r=t*Math.PI/180,d=.38*(1-Math.cos(r)),k=.2*Math.sin(r),S=(n,v)=>f.style.setProperty(n,Math.max(0,v).toFixed(3));
     S('--d',d);S('--l',d-k);S('--r',d+k);f.style.setProperty('--p',(45+t*.7)+'%')})}
 /* 讀按鈕後方展覽廳的亮度：暗就改白字，亮就改黑字（兩個門檻不同，避免在邊界閃爍） */
@@ -205,7 +217,7 @@ async function showPass(){
   hidePass();const me=++job,pb=document.getElementById('dexpass');if(PH)window.__lite?.(true);pb?.classList.add('busy');url='';file=null;
   try{const cv=await drawPass();if(me!==job)return;
     const front=faces[0].firstChild.getContext('2d');front.clearRect(0,0,1200,882);front.drawImage(cv,40,40,1200,882,0,0,1200,882);
-    await drawBack(faces[1].firstChild);if(me!==job)return;
+    await relief(faces[0].firstChild);await drawBack(faces[1].firstChild);if(me!==job)return;
     if(!PH)url=cv.toDataURL('image/png');pb?.classList.remove('busy');
     ang=-24;vel=calm.matches?0:SPEED;view.classList.add('on');fit();turn(-200,0,1000,k=>1-Math.pow(1-k,3));pose();if(!PH)tone();else seen=0;
     void view.offsetWidth;view.classList.add('in');document.body.classList.add('dx-v');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(spin);
