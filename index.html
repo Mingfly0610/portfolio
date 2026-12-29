@@ -3217,7 +3217,7 @@ html[data-theme=dark] .mf-robot-bubble { color: #eceef5; --glass: linear-gradien
   // =================== 手機 ===================
   const grid = document.getElementById('grid'), pdock = document.getElementById('pdock'), ios = document.getElementById('ios');
   const GRID_KEY = 'mingfly-phone-grid-v1';   // 主畫面圖示順序（長按拖曳排的，存在這支手機的瀏覽器）
-  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'mingfly', 'settings', 'gallery', 'music', 'camera', 'photos', 'exhibit'];
+  const GRID_DEF = ['works', 'code', 'motion', 'visual', 'play', 'settings', 'gallery', 'exhibit', 'music', 'camera', 'photos', 'mingfly'];
   const DOCK_KEY = 'mingfly-phone-dock-v1', DOCK_DEF = ['askming', 'about', 'resume', 'contact'], DOCK_MAX = 4, ALL_APPS = DOCK_DEF.concat(GRID_DEF).filter(id => APPS[id]);   // 電腦版沒有「相片庫」（只有手機才有），沒定義的 App 不能建圖示，否則整支程式會在這行中斷、後面的桌布等都不會執行
      // Dock 最多 4 個；桌面與 Dock 合起來每個 App 只出現一次
   const uniq = (a, ok) => a.filter((id, i) => ok.includes(id) && a.indexOf(id) === i);
